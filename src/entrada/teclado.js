@@ -5,7 +5,7 @@ const MOVER = {
   ArrowLeft: [1, 'izq'], ArrowRight: [1, 'der'], ArrowUp: [1, 'salta'],
 };
 
-/** acciones = { jugando(), enCartel(), seguir(), pausa(), reiniciar(), sonido() } */
+/** acciones = { jugando(), enCartel(), enAyuda(), seguir(), pausa(), reiniciar(), sonido() } */
 export function escuchaTeclado(acciones) {
   const ATAJO = {
     KeyP: acciones.pausa, Escape: acciones.pausa,
@@ -13,6 +13,7 @@ export function escuchaTeclado(acciones) {
   };
   addEventListener('keydown', e => {
     if (e.ctrlKey || e.metaKey || e.altKey) return;
+    if (acciones.enAyuda()) return;      // Escape y Enter son de la ventana, no del juego
     const mover = MOVER[e.code];
     if (mover && acciones.jugando()) {
       e.preventDefault();

@@ -12,6 +12,7 @@
 
 .pantalla {
   position: relative;
+  container-type: inline-size;      /* el cartel se mide con cqw, según el tamaño del juego */
   margin-top: -18px;
   background: #ffb9a8;
   aspect-ratio: 1.6;

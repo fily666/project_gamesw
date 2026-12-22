@@ -1,15 +1,42 @@
+/* La ventana de ayuda, que se abre encima del juego */
 .ayuda {
-  padding-block: 34px 48px;
+  width: min(100% - 24px, 780px);
+  max-height: calc(100dvh - 24px);
+  padding: 0;
+  border: 0;
+  border-radius: 16px;
+  background: var(--crema);
+  color: #3b0c2b;
+  overflow: auto;
+  overscroll-behavior: contain;
+}
+
+.ayuda::backdrop {
+  background: #3b0c2bb3;
+}
+
+/* Queda fijo arriba para poder cerrar aunque la ventana tenga scroll. */
+.encabezado {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 12px 14px 12px 22px;
+  background: var(--crema);
+}
+
+.cuerpo {
   display: grid;
-  gap: 26px;
+  gap: 22px;
+  padding: 22px 22px 24px;
 }
 
 .dos {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(min(100%,270px),1fr));
-  gap: 0;
-  border-radius: 16px;
-  overflow: hidden;
 }
 
 .dos>div {
@@ -47,7 +74,7 @@ kbd {
   padding: 0;
   list-style: none;
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(100%,230px),1fr));
+  grid-template-columns: repeat(auto-fit, minmax(min(100%,270px),1fr));
   gap: 20px 28px;
 }
 
@@ -65,4 +92,10 @@ kbd {
 
 .reglas b {
   display: block;
+}
+
+.atajos {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px 22px;
 }

@@ -21,6 +21,11 @@
   min-width: 0;
 }
 
+/* Sin esto, un display propio le gana al atributo hidden. */
+[hidden] {
+  display: none !important;
+}
+
 body {
   margin: 0;
   background: var(--bg);
@@ -52,7 +57,7 @@ p {
   margin: 0;
 }
 
-header,main,.ayuda {
+header,main {
   width: min(100% - 32px, var(--ancho));
   margin-inline: auto;
 }

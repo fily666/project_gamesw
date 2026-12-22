@@ -49,3 +49,16 @@
 .tactil .mora {
   background: var(--mora);
 }
+
+/* Cada quien lee solo las instrucciones que le sirven. */
+@media (pointer: fine), (pointer: none) {
+  .con-dedos {
+    display: none;
+  }
+}
+
+@media (pointer: coarse) {
+  .con-teclas {
+    display: none !important;
+  }
+}

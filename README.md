@@ -17,7 +17,7 @@ Abre http://localhost:5173. Si ese puerto está ocupado: `PUERTO=5174 npm start`
 | Limón | A y D | W |
 | Mora | ← y → | ↑ |
 
-P pausa, R reinicia, M quita el sonido. En pantalla táctil aparecen botones.
+P pausa, R reinicia, M quita el sonido. Las instrucciones completas están en el botón Ayuda, que aparece al empezar y en la pausa. En pantalla táctil aparecen botones.
 
 ## Probar
 
@@ -43,7 +43,7 @@ src/
     mundo.js          un paso de juego, perder, ganar y resultado
   dibujo/           pinta el mundo, nunca lo cambia
   entrada/          teclado y pantalla táctil
-  interfaz/         carteles, marcador y textos
+  interfaz/         carteles, ayuda, marcador y textos
   sonido.js
   guardado.js       mejor partida, en el navegador
 pruebas/
@@ -58,6 +58,7 @@ herramientas/       servidor local
 | Mover una plataforma o un botón | `src/niveles/nivel-1.js` |
 | Cambiar la cara de una fruta | `src/dibujo/frutas.js` |
 | Cambiar un mensaje | `src/interfaz/textos.js` |
+| Cambiar las instrucciones | `index.html`, dentro de `<dialog id="ayuda">` |
 | Cambiar un sonido | `src/sonido.js` |
 
 ## Agregar un nivel

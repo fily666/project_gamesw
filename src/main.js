@@ -6,6 +6,7 @@ import { escuchaTeclado } from './entrada/teclado.js';
 import { DT } from './fisica/constantes.js';
 import { calcosDe, crearMundo, paso, resultado } from './fisica/mundo.js';
 import { guardaMejor } from './guardado.js';
+import { ayudaAbierta, escuchaAyuda } from './interfaz/ayuda.js';
 import { cartel } from './interfaz/cartel.js';
 import { marcador } from './interfaz/marcador.js';
 import { NOMBRES, PAUSA, textoGana, textoPierde } from './interfaz/textos.js';
@@ -108,10 +109,12 @@ $('breinicia').addEventListener('click', reiniciar);
 $('bsonido').addEventListener('click', alternaSonido);
 addEventListener('blur', () => { sueltaTodo(); pausaSiJuega(); });
 document.addEventListener('visibilitychange', () => { if (document.hidden) pausaSiJuega(); });
+escuchaAyuda();
 escuchaTactil($('tactil'), NOMBRES);
 escuchaTeclado({
   jugando: () => mundo.estado.fase === 'juega',
   enCartel: cartel.visible,
+  enAyuda: ayudaAbierta,
   seguir, pausa, reiniciar, sonido: alternaSonido,
 });
 
