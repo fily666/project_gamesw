@@ -17,7 +17,7 @@ export function mueveFruta(mundo, i, mando, eventos) {
       f.vx = Math.max(-VELOCIDAD, Math.min(VELOCIDAD, f.vx + impulso));
     }
   } else {
-    f.vx *= Math.exp(-FRENO * DT);
+    f.vx *= FRENO;
   }
 
   // El salto siempre mide lo mismo y hay que soltar la tecla para repetirlo.

@@ -1,0 +1,186 @@
+/* Un grupo de botones por fruta. En línea solo se muestra el propio. */
+.tactil {
+  display: none;
+  gap: 16px;
+  margin-block: 12px 20px;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+.tactil.ver {
+  display: flex;
+}
+
+.mando {
+  flex: 1;
+  display: flex;
+  gap: 6px;
+}
+
+.mando button {
+  flex: 1;
+  min-height: 72px;
+  padding: 0;
+  font-size: 20px;
+  background: var(--limon);
+  color: #3b0c2b;
+  touch-action: none;
+}
+
+.mando button.on {
+  background: #ffe889;
+}
+
+.mando[data-fruta="1"] button {
+  background: var(--mora);
+  color: #fff;
+}
+
+.mando[data-fruta="1"] button.on {
+  background: #9656e8;
+}
+
+[data-frutas="0"] [data-fruta="1"],
+[data-frutas="1"] [data-fruta="0"] {
+  display: none;
+}
+
+/* Con una sola fruta: caminar con un pulgar y saltar con el otro. */
+:is([data-frutas="0"], [data-frutas="1"]) button {
+  flex: 0 1 92px;
+}
+
+:is([data-frutas="0"], [data-frutas="1"]) [data-t=salta] {
+  margin-left: auto;
+}
+
+@media (pointer: coarse) {
+  :root {
+    --ancho: max(300px, min(1120px, calc((100dvh - 290px)*1.6)));
+  }
+
+  html {
+    overscroll-behavior: none;
+  }
+
+  .tactil {
+    display: flex;
+  }
+}
+
+/* Celular acostado: el juego al centro y los controles a los lados. */
+@media (pointer: coarse) and (orientation: landscape) and (max-height: 520px) {
+  :root {
+    --ancho: min(calc((100dvh - 58px)*1.6), calc(100vw - 292px));
+  }
+
+  header, .toldo {
+    display: none;
+  }
+
+  .pantalla {
+    margin-top: 0;
+  }
+
+  .barra {
+    flex-wrap: nowrap;
+    gap: 12px;
+    padding: 5px 10px;
+  }
+
+  .dato {
+    font-size: 16px;
+    gap: 5px;
+  }
+
+  .botones {
+    gap: 6px;
+  }
+
+  .barra button {
+    padding: 0 9px;
+    font-size: 14px;
+    white-space: nowrap;
+  }
+
+  @media (max-width: 760px) {
+    .barra {
+      gap: 8px;
+      padding-inline: 8px;
+    }
+
+    .dato i {
+      width: 16px;
+      height: 16px;
+      border-width: 2px;
+    }
+
+    .botones {
+      gap: 4px;
+    }
+
+    .barra button {
+      padding: 0 6px;
+      font-size: 13px;
+    }
+  }
+
+  .tactil {
+    position: fixed;
+    inset: auto max(6px, env(safe-area-inset-right)) 14px max(6px, env(safe-area-inset-left));
+    margin: 0;
+    justify-content: space-between;
+    pointer-events: none;
+  }
+
+  .mando {
+    flex: 0 0 134px;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+  }
+
+  .mando button {
+    pointer-events: auto;
+    min-height: 64px;
+  }
+
+  .mando [data-t=salta] {
+    grid-area: 1/1/2/3;
+  }
+
+  :is([data-frutas="0"], [data-frutas="1"]) .mando {
+    display: contents;
+  }
+
+  :is([data-frutas="0"], [data-frutas="1"]) :is([data-fruta="0"], [data-fruta="1"]) button {
+    flex: 0 0 64px;
+    align-self: end;
+  }
+
+  :is([data-frutas="0"], [data-frutas="1"]) [data-t=salta] {
+    min-width: 92px;
+    min-height: 92px;
+  }
+
+  .tactil:not([data-frutas="01"]) {
+    gap: 6px;
+  }
+
+  [data-frutas="0"] [data-fruta="1"],
+  [data-frutas="1"] [data-fruta="0"] {
+    display: none !important;
+  }
+}
+
+/* Cada quien lee solo las instrucciones que le sirven. */
+@media (pointer: fine), (pointer: none) {
+  .con-dedos {
+    display: none;
+  }
+}
+
+@media (pointer: coarse) {
+  .con-teclas {
+    display: none !important;
+  }
+}

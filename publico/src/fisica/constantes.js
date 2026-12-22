@@ -7,7 +7,9 @@ export const SALTO = 13;            // sube unas 3,1 casillas
 export const VELOCIDAD = 7;
 export const ACELERACION = 21.4;
 export const GIRO = 3;              // multiplica la aceleración al cambiar de sentido
-export const FRENO = 8.8;
+// Lo que queda de la velocidad en cada paso al soltar las teclas: Math.exp(-8.8 * DT). Va escrito porque
+// Math.exp puede variar en el último decimal entre navegadores, y en línea los dos deben calcular lo mismo.
+export const FRENO = 0.8635817900415641;
 
 export const MARGEN_BORDE = .08;    // aún puede saltar justo después de dejar el piso
 export const MARGEN_SALTO = .1;     // guarda el salto pedido justo antes de tocar el piso

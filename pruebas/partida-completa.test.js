@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { resultado } from '../src/fisica/mundo.js';
+import { resultado } from '../publico/src/fisica/mundo.js';
 import { juegaNivel1 } from './ayudas/bot-nivel-1.js';
 
 test('el nivel 1 se puede ganar con los tres vasos', () => {

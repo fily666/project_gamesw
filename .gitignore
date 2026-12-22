@@ -1,2 +1,7 @@
 node_modules/
+.vercel/
+.env*
+!.env.example
 .DS_Store
+# Se genera desde .env
+publico/src/en-linea/config.js

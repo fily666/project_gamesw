@@ -1,8 +1,8 @@
 // Revisa que cada nivel esté bien armado. Corre solo sobre todos los de src/niveles/index.js.
 import assert from 'node:assert/strict';
 import { describe, test } from 'node:test';
-import { casilla } from '../src/fisica/colisiones.js';
-import { NIVELES } from '../src/niveles/index.js';
+import { casilla } from '../publico/src/fisica/colisiones.js';
+import { NIVELES } from '../publico/src/niveles/index.js';
 
 test('no hay dos niveles con el mismo id', () => {
   assert.equal(new Set(NIVELES.map(n => n.id)).size, NIVELES.length);

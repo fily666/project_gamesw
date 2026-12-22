@@ -3,7 +3,12 @@
 <head>
 <meta charset="utf-8">
 <title>Limón y Mora</title>
-<meta name="claude:search" content="Juego cooperativo de plataformas y puzzles para dos jugadores en un mismo teclado, o uno solo con las dos manos. Hay que llevar a un limón y una mora hasta sus vasos esquivando el jugo contrario y el jabón, con botones, una palanca, un ascensor y una caja. Estilo ilustrado de puesto de jugos, rosado guayaba, amarillo y morado. Parecido a los juegos clásicos de dos personajes con debilidades opuestas.">
+<meta name="description" content="Juego de plataformas y acertijos para dos: lleven al limón y a la mora hasta sus vasos. En un mismo dispositivo o cada quien en el suyo, con un código.">
+<meta property="og:title" content="Limón y Mora">
+<meta property="og:description" content="Un juego para dos. Uno mueve al limón, el otro a la mora, y tienen que llegar juntos.">
+<meta property="og:type" content="website">
+<meta name="theme-color" content="#f98873">
+<link rel="icon" href="icono.svg" type="image/svg+xml">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@500;700;800&family=Shrikhand&display=swap">
@@ -24,14 +29,18 @@
   <div class="pantalla">
     <canvas id="lienzo" tabindex="0" role="img" aria-label="Nivel del juego: tres pisos de un puesto de jugos, con charcos, botones, una palanca, un ascensor, una caja y dos vasos arriba a la derecha"></canvas>
     <div class="cartel" id="cartel"><div>
-      <h2 id="titulo">¿Listos?</h2>
-      <p id="texto"><span class="con-teclas">Limón se mueve con A, W y D. Mora, con las flechas.</span><span class="con-dedos">Mueve una fruta a la vez con los botones de abajo.</span></p>
+      <h2 id="titulo">Cargando…</h2>
+      <p class="codigo" id="codigo" hidden></p>
+      <p id="texto"></p>
       <ul class="vasos" id="vasos" hidden></ul>
-      <div class="acciones" id="acciones">
-        <button id="seguir" type="button">Jugar</button>
-        <button id="bayuda" type="button" aria-haspopup="dialog">Ayuda</button>
-      </div>
+      <form class="entrada" id="entrada" hidden>
+        <label for="casilla">Código de la sala</label>
+        <input id="casilla" maxlength="6" autocomplete="off" autocapitalize="characters" autocorrect="off" spellcheck="false" enterkeyhint="go">
+        <button type="submit">Entrar</button>
+      </form>
+      <div class="acciones" id="acciones"></div>
     </div></div>
+    <p class="espera" id="espera" hidden></p>
   </div>
   <div class="barra">
     <span class="dato"><span class="sr">Tiempo</span><span id="reloj">0:00</span></span>
@@ -43,10 +52,17 @@
       <button id="bsonido" type="button" aria-pressed="true">Sonido: sí</button>
     </span>
   </div>
-  <div class="tactil" id="tactil" aria-label="Controles táctiles">
-    <div><button type="button" data-t="izq" aria-label="Izquierda">◀</button><button type="button" data-t="der" aria-label="Derecha">▶</button></div>
-    <button type="button" data-t="cambio" id="cambio">Mueves a Limón. Cambiar</button>
-    <div><button type="button" data-t="salta" aria-label="Saltar">▲</button></div>
+  <div class="tactil" id="tactil" data-frutas="01">
+    <div class="mando" data-fruta="0" role="group" aria-label="Limón">
+      <button type="button" data-t="izq" aria-label="Limón, izquierda">◀</button>
+      <button type="button" data-t="der" aria-label="Limón, derecha">▶</button>
+      <button type="button" data-t="salta" aria-label="Limón, saltar">▲</button>
+    </div>
+    <div class="mando" data-fruta="1" role="group" aria-label="Mora">
+      <button type="button" data-t="izq" aria-label="Mora, izquierda">◀</button>
+      <button type="button" data-t="der" aria-label="Mora, derecha">▶</button>
+      <button type="button" data-t="salta" aria-label="Mora, saltar">▲</button>
+    </div>
   </div>
   <p class="sr" id="aviso" aria-live="polite"></p>
 </main>
@@ -62,27 +78,21 @@
       <div class="m"><h3>Mora</h3><p class="con-teclas"><kbd>←</kbd> <kbd>→</kbd> caminar &nbsp; <kbd>↑</kbd> saltar</p><p>Camina por el jugo de mora. El de limón la arruina y pierden.</p></div>
     </div>
     <div class="cuerpo">
-      <p class="con-dedos">Con ◀ y ▶ caminas y con ▲ saltas. El botón del medio cambia de fruta.</p>
+      <p class="con-dedos">Cada fruta tiene sus botones: ◀ y ▶ para caminar, ▲ para saltar.</p>
       <ul class="reglas">
         <li><svg viewBox="0 0 52 44" aria-hidden="true"><rect y="14" width="52" height="30" rx="4" fill="#4b1236"/><path d="M6 18h40v8a8 8 0 0 1-8 8H14a8 8 0 0 1-8-8z" fill="#8fe8ee"/><g fill="#fff"><circle cx="15" cy="17" r="6"/><circle cx="26" cy="14" r="8"/><circle cx="37" cy="17" r="6"/></g></svg><p><b>Jabón</b>No lo pisa ninguna de las dos.</p></li>
         <li><svg viewBox="0 0 52 44" aria-hidden="true"><rect y="28" width="52" height="16" rx="4" fill="#4b1236"/><rect x="10" y="20" width="32" height="9" rx="4" fill="#00a7a0"/></svg><p><b>Botón</b>Abre la persiana del mismo color solo mientras algo lo pisa.</p></li>
         <li><svg viewBox="0 0 52 44" aria-hidden="true"><rect y="34" width="52" height="10" rx="4" fill="#4b1236"/><path d="M26 34 14 12" stroke="#a04a7c" stroke-width="6" stroke-linecap="round"/><circle cx="13" cy="11" r="8" fill="#5cb531"/></svg><p><b>Palanca</b>Empújala al caminar. Hacia la izquierda sube el ascensor; hacia la derecha lo baja.</p></li>
         <li><svg viewBox="0 0 52 44" aria-hidden="true"><rect x="8" y="6" width="36" height="36" rx="3" fill="#c9793a"/><path d="M8 18h36M8 30h36" stroke="#8a4a1c" stroke-width="3"/></svg><p><b>Caja</b>Empújala para que pise un botón por ustedes.</p></li>
       </ul>
-      <p>Ganas un vaso por terminar, otro por hacerlo en 60 segundos o menos y otro por juntar las 8 calcomanías. <span class="con-teclas">Si juegas solo, usa una mano para cada fruta.</span></p>
+      <p>Ganas un vaso por terminar, otro por hacerlo en 60 segundos o menos y otro por juntar las 8 calcomanías. Si juegas solo, usa una mano para cada fruta.</p>
+      <p><b>En dos dispositivos</b> uno crea la sala y le pasa el código al otro. Cada quien mueve una sola fruta<span class="con-teclas">, con las flechas o con A, W y D</span>.</p>
       <p class="con-teclas atajos"><span><kbd>P</kbd> pausa</span> <span><kbd>R</kbd> reiniciar</span> <span><kbd>M</kbd> sonido</span></p>
     </div>
   </div>
 </dialog>
 
-<script>
-  // Los módulos no cargan desde file://. Sin este aviso, los botones no harían nada.
-  if (location.protocol === 'file:') {
-    document.getElementById('titulo').textContent = 'Falta el servidor';
-    document.getElementById('texto').textContent = 'Abre una terminal en la carpeta del proyecto, escribe npm start y entra a http://localhost:5173';
-    document.getElementById('acciones').hidden = true;
-  }
-</script>
+<script src="src/sin-servidor.js"></script>
 <script type="module" src="src/main.js"></script>
 </body>
 </html>

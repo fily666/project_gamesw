@@ -1,6 +1,6 @@
-import { crearMundo, paso } from '../../src/fisica/mundo.js';
-import { DT } from '../../src/fisica/constantes.js';
-import nivel1 from '../../src/niveles/nivel-1.js';
+import { crearMundo, paso } from '../../publico/src/fisica/mundo.js';
+import { DT } from '../../publico/src/fisica/constantes.js';
+import nivel1 from '../../publico/src/niveles/nivel-1.js';
 
 export const QUIETA = {}, DER = { der: true }, IZQ = { izq: true }, SALTA = { salta: true };
 

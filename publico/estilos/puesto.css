@@ -12,11 +12,22 @@
 
 .pantalla {
   position: relative;
-  container-type: inline-size;      /* el cartel se mide con cqw, según el tamaño del juego */
   margin-top: -18px;
   background: #ffb9a8;
   aspect-ratio: 1.6;
   overflow: hidden;
+}
+
+.espera {
+  position: absolute;
+  inset: auto 0 14px;
+  width: fit-content;
+  margin-inline: auto;
+  padding: 8px 16px;
+  border-radius: 99px;
+  background: var(--vino);
+  color: var(--crema);
+  font-weight: 700;
 }
 
 canvas {
@@ -47,6 +58,7 @@ canvas {
 }
 
 .dato i {
+  flex: none;
   width: 22px;
   height: 22px;
   border-radius: 50%;

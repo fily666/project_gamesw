@@ -1,17 +1,18 @@
 // Un bot que termina el nivel 1. Si un cambio en la física o en el mapa lo vuelve imposible,
 // el bot se atasca y el error dice dónde.
-import { crearMundo, paso } from '../../src/fisica/mundo.js';
-import nivel1 from '../../src/niveles/nivel-1.js';
+import { crearMundo, paso } from '../../publico/src/fisica/mundo.js';
+import nivel1 from '../../publico/src/niveles/nivel-1.js';
 
 const quieta = () => ({ izq: false, der: false, salta: false });
 
 export function juegaNivel1(alAvanzar = () => {}) {
   const mundo = crearMundo(nivel1), { estado } = mundo, { frutas } = estado;
-  const mandos = [quieta(), quieta()], eventos = [];
+  const mandos = [quieta(), quieta()], eventos = [], teclas = [];
   estado.fase = 'juega';
 
   function hasta(listo, maximo, que) {
     for (let n = 0; !listo(); n++) {
+      teclas.push(structuredClone(mandos));
       eventos.push(...paso(mundo, mandos));
       alAvanzar(mundo);
       const donde = frutas.map(f => `${f.x.toFixed(1)},${f.y.toFixed(1)}`).join(' y ');
@@ -55,5 +56,5 @@ export function juegaNivel1(alAvanzar = () => {}) {
   ve(0, 23.3, [19.4]); ve(0, 26.4, [23.35, 24.3]);
   ve(1, 23.3, [19.4]); ve(1, 29, [23.35, 24.3]);
   hasta(() => estado.fase === 'gana', 4, 'llenar los vasos');
-  return { mundo, eventos };
+  return { mundo, eventos, teclas };
 }

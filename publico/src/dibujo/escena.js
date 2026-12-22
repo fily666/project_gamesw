@@ -7,7 +7,6 @@ import { mecanismos } from './mecanismos.js';
 import { calco, vaso } from './objetos.js';
 import { bloque, T, VINO } from './pincel.js';
 
-const TECLAS = [['A', 'W', 'D'], ['←', '↑', '→']];
 const GIRO_PALANCA = .6;
 
 export function crearEscena(lienzo) {
@@ -16,7 +15,7 @@ export function crearEscena(lienzo) {
   let fondo = null, escala = 1, reloj = 0, giros = [];
 
   /** `alfa` (0 a 1) es cuánto se avanzó hacia el siguiente paso de física. */
-  function dibuja(mundo, alfa, dt, conTeclas) {
+  function dibuja(mundo, alfa, dt, pistas = null) {
     const { nivel, estado } = mundo;
     if (!calma.matches) reloj += dt;
     giros = nivel.palancas.map((_, i) => {
@@ -35,7 +34,7 @@ export function crearEscena(lienzo) {
     fruta(c, estado, 0, alfa, reloj);
     charcos(c, nivel, reloj);
     chispas.dibuja(c, dt);
-    if (conTeclas) ayudaTeclas(c, estado);
+    if (pistas) letreros(c, estado, pistas);
   }
 
   /** Ajusta la resolución al tamaño en pantalla y repinta el fondo. */
@@ -45,7 +44,7 @@ export function crearEscena(lienzo) {
     lienzo.height = Math.round(ancho * densidad / 1.6);
     escala = lienzo.width / (mundo.nivel.mapa[0].length * T);
     fondo = pintaFondo(mundo.nivel, lienzo.width, lienzo.height, escala);
-    dibuja(mundo, 1, 0, false);
+    dibuja(mundo, 1, 0);
   }
 
   return {
@@ -55,17 +54,18 @@ export function crearEscena(lienzo) {
   };
 }
 
-/** Teclas flotando sobre cada fruta al empezar, hasta que se mueva. */
-function ayudaTeclas(c, estado) {
+/** Letreros sobre cada fruta al empezar, hasta que se mueva: sus tres teclas, o «Tú» si se juega en línea. */
+function letreros(c, estado, pistas) {
   if (estado.fase !== 'juega' || estado.t > 6) return;
   c.globalAlpha = Math.min(1, 6 - estado.t);
   c.font = '800 13px Figtree,sans-serif'; c.textAlign = 'center'; c.textBaseline = 'middle';
   estado.frutas.forEach((f, i) => {
-    if (f.zancada > .8) return;
-    TECLAS[i].forEach((letra, k) => {
-      const x = f.x * T + (k - 1) * 21, y = f.y * T - (k === 1 ? 82 : 64);
-      bloque(c, x - 9.5, y - 8, 19, 19, 5, VINO);
-      bloque(c, x - 9.5, y - 10, 19, 19, 5, '#fff');
+    if (!pistas[i] || f.zancada > .8) return;
+    const solo = pistas[i].length === 1, ancho = solo ? 30 : 19;
+    pistas[i].forEach((letra, k) => {
+      const x = f.x * T + (solo ? 0 : (k - 1) * 21), y = f.y * T - (k === 1 ? 82 : 64);
+      bloque(c, x - ancho / 2, y - 8, ancho, 19, 5, VINO);
+      bloque(c, x - ancho / 2, y - 10, ancho, 19, 5, '#fff');
       c.fillStyle = '#3b0c2b'; c.fillText(letra, x, y);
     });
   });
