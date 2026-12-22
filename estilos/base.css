@@ -1,0 +1,78 @@
+:root {
+  color-scheme: light dark;
+  --bg: light-dark(#f98873, #2d0a22);
+  --ink: light-dark(#3b0c2b,#ffdccf);
+  --limon: #ffd21f;
+  --mora: #6a2bb8;
+  --vino: #4b1236;
+  --crema: #fff1e0;
+}
+
+:root[data-theme=light] {
+  color-scheme: light;
+}
+
+:root[data-theme=dark] {
+  color-scheme: dark;
+}
+
+* {
+  box-sizing: border-box;
+  min-width: 0;
+}
+
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--ink);
+  font: 500 16px/1.5 Figtree,system-ui,sans-serif;
+  overflow-x: clip;
+}
+
+h1,h2,h3 {
+  font-family: Shrikhand,Georgia,serif;
+  font-weight: 400;
+  line-height: 1.05;
+  margin: 0;
+}
+
+h1 {
+  font-size: clamp(32px,5vw,46px);
+}
+
+h2 {
+  font-size: 28px;
+}
+
+h3 {
+  font-size: 22px;
+}
+
+p {
+  margin: 0;
+}
+
+header,main,.ayuda {
+  width: min(100% - 32px, var(--ancho));
+  margin-inline: auto;
+}
+
+:root {
+  --ancho: max(300px, min(1120px, calc((100dvh - 205px)*1.6)));
+}
+
+header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 2px 18px;
+  padding-block: 14px 12px;
+}
+
+.sr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}

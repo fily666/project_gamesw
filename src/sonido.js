@@ -1,0 +1,43 @@
+// Efectos hechos con osciladores: no hay archivos de audio que descargar.
+let audio = null, activo = true;
+
+/** El navegador solo permite audio después de un clic o una tecla. */
+export function despierta() {
+  try {
+    audio ??= new (window.AudioContext || window.webkitAudioContext)();
+    audio.resume();
+  } catch { /* sin audio el juego sigue igual */ }
+}
+
+export function alterna() { activo = !activo; return activo; }
+
+function tono(desde, hasta, dura, { onda = 'triangle', volumen = .12, espera = 0 } = {}) {
+  if (!audio || !activo) return;
+  const o = audio.createOscillator(), g = audio.createGain(), t = audio.currentTime + espera;
+  o.type = onda;
+  o.frequency.setValueAtTime(desde, t); o.frequency.exponentialRampToValueAtTime(hasta, t + dura);
+  g.gain.setValueAtTime(volumen, t); g.gain.exponentialRampToValueAtTime(.001, t + dura);
+  o.connect(g).connect(audio.destination);
+  o.start(t); o.stop(t + dura);
+}
+
+const EFECTOS = {
+  salta: i => tono(i ? 330 : 260, i ? 660 : 520, .14),
+  pisa: () => tono(130, 80, .07, { onda: 'sine', volumen: .15 }),
+  calco: () => { tono(880, 880, .08); tono(1320, 1320, .16, { espera: .07 }); },
+  boton: () => tono(220, 160, .08, { onda: 'square', volumen: .06 }),
+  suelta: () => tono(160, 220, .08, { onda: 'square', volumen: .04 }),
+  palanca: () => {
+    tono(300, 180, .06, { onda: 'square', volumen: .07 });
+    tono(200, 420, .3, { onda: 'sine', volumen: .08, espera: .06 });
+  },
+  caja: () => tono(110, 60, .16, { onda: 'square', volumen: .1 }),
+  lleno: i => tono(i ? 500 : 400, i ? 1000 : 800, .25, { onda: 'sine', volumen: .14 }),
+  cae: () => {
+    tono(500, 70, .5, { onda: 'sawtooth', volumen: .09 });
+    tono(240, 50, .4, { onda: 'sine', volumen: .2, espera: .05 });
+  },
+  gana: () => [523, 659, 784, 1047].forEach((f, i) => tono(f, f, .25, { volumen: .13, espera: i * .12 })),
+};
+
+export const suena = ({ tipo, fruta }) => EFECTOS[tipo]?.(fruta);

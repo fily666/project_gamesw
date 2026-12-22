@@ -1,0 +1,35 @@
+import { mandos } from './mandos.js';
+
+const MOVER = {
+  KeyA: [0, 'izq'], KeyD: [0, 'der'], KeyW: [0, 'salta'],
+  ArrowLeft: [1, 'izq'], ArrowRight: [1, 'der'], ArrowUp: [1, 'salta'],
+};
+
+/** acciones = { jugando(), enCartel(), seguir(), pausa(), reiniciar(), sonido() } */
+export function escuchaTeclado(acciones) {
+  const ATAJO = {
+    KeyP: acciones.pausa, Escape: acciones.pausa,
+    KeyR: acciones.reiniciar, KeyM: acciones.sonido,
+  };
+  addEventListener('keydown', e => {
+    if (e.ctrlKey || e.metaKey || e.altKey) return;
+    const mover = MOVER[e.code];
+    if (mover && acciones.jugando()) {
+      e.preventDefault();
+      mandos[mover[0]][mover[1]] = true;
+      return;
+    }
+    if (e.repeat) return;
+    const confirma = e.code === 'Enter' || e.code === 'Space';
+    if (confirma && acciones.enCartel() && e.target.tagName !== 'BUTTON') {
+      e.preventDefault();
+      acciones.seguir();
+    } else {
+      ATAJO[e.code]?.();
+    }
+  });
+  addEventListener('keyup', e => {
+    const mover = MOVER[e.code];
+    if (mover) mandos[mover[0]][mover[1]] = false;
+  });
+}

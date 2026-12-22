@@ -1,0 +1,24 @@
+// Unidades: casillas y segundos. Los números de movimiento salen de ../logica-del-juego.md.
+export const DT = 1 / 60;
+
+export const GRAVEDAD = 26;
+export const CAIDA_MAX = 18;
+export const SALTO = 13;            // sube unas 3,1 casillas
+export const VELOCIDAD = 7;
+export const ACELERACION = 21.4;
+export const GIRO = 3;              // multiplica la aceleración al cambiar de sentido
+export const FRENO = 8.8;
+
+export const MARGEN_BORDE = .08;    // aún puede saltar justo después de dejar el piso
+export const MARGEN_SALTO = .1;     // guarda el salto pedido justo antes de tocar el piso
+
+export const FRUTA = { medio: .4, alto: 1.35 };
+export const CAJA = { medio: .8, alto: 1.6, empuje: 3.2 };
+
+export const HONDURA_CHARCO = .3;
+export const HONDURA_ASCENSOR = .5;
+export const ESCALON = HONDURA_CHARCO + .1;   // desnivel que se sube caminando
+
+export const PERSIANA = { medio: .25, minimo: .35, sube: 4, baja: 10 };
+export const ASCENSOR = { grosor: .5, velocidad: 2.4, aviso: .9, retroceso: .8 };
+export const LLENAR_VASO = .85;
