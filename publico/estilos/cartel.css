@@ -139,7 +139,11 @@
   border-radius: 10px;
   background: #fff;
   color: #3b0c2b;
-  font: 800 24px/1 Figtree, system-ui, sans-serif;
+  font: 800 22px/1 Figtree, system-ui, sans-serif;
+}
+
+.entrada[data-tipo=codigo] input {
+  font-size: 24px;
   letter-spacing: .16em;
   text-transform: uppercase;
 }
@@ -151,7 +155,7 @@
 }
 
 /* En una ventana chica el cartel usa todo el espacio. */
-@media (max-width: 600px), (max-height: 520px) {
+@media (max-width: 600px), (max-height: 700px) {
   .cartel {
     position: fixed;
     z-index: 6;

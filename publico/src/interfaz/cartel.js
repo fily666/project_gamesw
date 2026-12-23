@@ -1,11 +1,10 @@
-// El aviso que aparece sobre el juego: elegir modo o nivel, sala, pausa, perder y ganar.
-import { esTactil } from '../entrada/tactil.js';
-import { limpiaCodigo, LETRAS } from '../en-linea/codigo.js';
+// El aviso que aparece sobre el juego: nombre, inicio, niveles, sala, pausa, perder y ganar.
 import { abreAyuda } from './ayuda.js';
+import { enfocaEntrada, ponEntrada } from './entrada.js';
+import { pantallaInicio } from './inicio.js';
 import { tarjetas } from './niveles.js';
 
 const $ = id => document.getElementById(id);
-let alEntrar = null;
 
 const dibujoVaso = ({ ganado, nombre, color }) => `
   <li>
@@ -24,7 +23,7 @@ function boton({ texto, al, suave, celular }) {
   return b;
 }
 
-const primero = () => $('niveles').querySelector('[data-primero]') ?? $('acciones').querySelector('button');
+const primero = () => $('cartel').querySelector('[data-primero]') ?? $('acciones').querySelector('button');
 
 /** Si las tarjetas no caben, muestra de una vez la del nivel que toca. */
 function acomoda() {
@@ -36,16 +35,17 @@ function acomoda() {
 export const cartel = {
   visible: () => !$('cartel').hidden,
   oculta() { $('cartel').hidden = true; },
-  /** Lo que hace Enter: el nivel que toca o el primer botón. */
+  /** Lo que hace Enter: el nivel que toca, el primer tipo de juego o el primer botón. */
   principal() { primero()?.click(); },
   enfoca() { primero()?.focus({ preventScroll: true }); },
 
   /**
    * `botones` es [{ texto, al, suave, celular }]; siempre se agrega Ayuda. `celular` es solo para ese tamaño.
    * `niveles(nivel)` muestra las tarjetas y recibe el que se elija.
-   * `entrada` es { valor, al(texto) } para pedir el código de una sala.
+   * `entrada` es { tipo, valor, al(texto) } para escribir un código o un nombre.
+   * `inicio` es { perfil, modos, alNombre }: los tipos de juego y el panel de quien juega.
    */
-  muestra({ titulo, texto = '', codigo, vasos, niveles, entrada, botones = [] }) {
+  muestra({ titulo, texto = '', codigo, vasos, niveles, inicio, entrada, botones = [] }) {
     $('titulo').textContent = titulo;
     $('texto').textContent = texto;
     $('texto').hidden = !texto;
@@ -55,28 +55,14 @@ export const cartel = {
     if (vasos) $('vasos').innerHTML = vasos.map(dibujoVaso).join('');
     $('niveles').hidden = !niveles;
     $('niveles').replaceChildren(...niveles ? tarjetas(niveles) : []);
-    $('entrada').hidden = !entrada;
-    if (entrada) { $('casilla').value = entrada.valor ?? ''; $('casilla').readOnly = esTactil(); alEntrar = entrada.al; }
+    $('inicio').hidden = !inicio;
+    $('inicio').replaceChildren(...inicio ? pantallaInicio(inicio) : []);
+    const escribe = ponEntrada(entrada);
     $('acciones').replaceChildren(...[...botones, { texto: 'Ayuda', al: abreAyuda, suave: true }].map(boton));
     $('cartel').hidden = false;
     acomoda();
     // Para lectores de pantalla. El código va separado para que lo deletreen.
     $('aviso').textContent = `${titulo}. ${codigo ? [...codigo].join(' ') + '. ' : ''}${texto}`;
-    if (entrada && !esTactil()) $('casilla').focus({ preventScroll: true }); else cartel.enfoca();
+    if (escribe) enfocaEntrada(); else cartel.enfoca();
   },
 };
-
-$('entrada').addEventListener('submit', e => { e.preventDefault(); alEntrar?.($('casilla').value); });
-
-/* En pantalla táctil el código se escribe con estas teclas: solo están las letras que se usan, y el
-   teclado del celular no tapa el juego. */
-$('letras').append(...[...LETRAS, '⌫'].map(letra => {
-  const borra = letra === '⌫', b = document.createElement('button');
-  b.type = 'button'; b.textContent = letra;
-  if (borra) { b.className = 'borra'; b.setAttribute('aria-label', 'Borrar'); }
-  b.addEventListener('click', () => {
-    const { value } = $('casilla');
-    $('casilla').value = borra ? value.slice(0, -1) : limpiaCodigo(value + letra);
-  });
-  return b;
-}));

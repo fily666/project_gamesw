@@ -258,7 +258,88 @@
     font-size: 16px;
   }
 
-  /* Escribir el código: las opciones a la izquierda y las letras a la derecha. */
+  .cartel>div:has(.inicio:not([hidden])) {
+    max-width: 780px;
+  }
+
+  .inicio {
+    grid-template-columns: 1fr 226px;
+    gap: 12px;
+    padding: 0;
+  }
+
+  .modos {
+    gap: 10px;
+  }
+
+  .cartel .modo {
+    padding: 10px;
+    gap: 3px;
+    font-size: 13px;
+    line-height: 1.25;
+  }
+
+  .modo canvas {
+    max-width: min(100%, calc((100cqh - 230px)*2));
+    margin-bottom: 2px;
+  }
+
+  .modo b {
+    font-size: 17px;
+  }
+
+  .recibo {
+    gap: 4px;
+    padding: 10px 14px 18px;
+  }
+
+  .recibo h3 {
+    font-size: 21px;
+  }
+
+  .recibo dl div {
+    padding: 5px 0;
+  }
+
+  .recibo dt {
+    font-size: 13px;
+  }
+
+  .recibo small {
+    display: none;
+  }
+
+  .recibo dd {
+    font-size: 16px;
+  }
+
+  .cartel .recibo .suave {
+    min-height: 40px;
+    font-size: 14px;
+  }
+
+  @container (max-height: 380px) {
+    .cartel>div:has(.inicio:not([hidden])) {
+      --borde: 12px;
+      gap: 8px;
+    }
+
+    .recibo dl div {
+      padding: 4px 0;
+    }
+
+    .cartel .recibo .suave {
+      min-height: 36px;
+    }
+  }
+
+  @container (max-height: 336px) {
+    .cartel>div:has(.inicio:not([hidden])) #titulo {
+      display: none;
+    }
+  }
+
+  /* Escribir el código o el nombre: las opciones a la izquierda y las letras a la derecha. */
   .cartel>div:has(.entrada:not([hidden])) {
     max-width: 780px;
     grid-template: "titulo entrada" auto "texto entrada" 1fr "acciones entrada" auto / 1fr 1.35fr;
@@ -313,9 +394,23 @@
     box-shadow: 0 2px 0 #3b0c2b33;
   }
 
-  .cartel .letras .borra {
-    grid-column: span 2;
+  .cartel .letras [data-tecla] {
     background: #f3d3c0;
+  }
+
+  [data-tipo=codigo] .letras [data-tecla=borrar] {
+    grid-column: span 2;
+  }
+
+  /* La barra espaciadora: una raya con las puntas hacia arriba. */
+  .letras [data-tecla=espacio]::after {
+    content: "";
+    display: block;
+    width: 16px;
+    height: 6px;
+    margin: 6px auto 0;
+    border: solid;
+    border-width: 0 2.5px 2.5px;
   }
 
   .entrada {

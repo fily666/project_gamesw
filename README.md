@@ -23,6 +23,17 @@ Abre http://localhost:5173. Si ese puerto está ocupado: `PUERTO=5174 npm start`
 
 En dos dispositivos cada quien mueve su fruta con cualquiera de los dos grupos de teclas.
 
+### Nombre y estadísticas
+
+La primera vez el juego pide un nombre. El inicio muestra los dos tipos de juego y el panel de quien juega: tiempo en juego, partidas ganadas, partidas perdidas y el nivel más alto que ha jugado. El nombre se cambia ahí mismo.
+
+- El tiempo solo corre mientras se juega, no en pausa ni en los menús.
+- Reiniciar un nivel no cuenta como partida perdida.
+- Todo se guarda en ese navegador. En otro dispositivo, o si se borran los datos del navegador, empieza de cero.
+- Jugando en dos dispositivos, cada quien ve el nombre de la otra persona.
+
+### Teclas
+
 P pausa, R reinicia, M quita el sonido. Las instrucciones completas están en el botón Ayuda, que aparece al empezar y en la pausa. En pantalla táctil cada fruta tiene sus botones.
 
 ### En el celular
@@ -73,9 +84,10 @@ publico/            lo único que se publica
       sincronia.js      que los dos vean la misma partida
     dibujo/           pinta el mundo, nunca lo cambia; los adornos de fondo están en adornos.js y adornos-viaje.js
     entrada/          teclado y pantalla táctil
-    interfaz/         carteles, niveles, ayuda, marcador, textos y pantalla horizontal
+    interfaz/         carteles, inicio, niveles, ayuda, marcador, textos y pantalla horizontal
     sonido.js
-    guardado.js       mejor partida, en el navegador
+    perfil.js         nombre y estadísticas, en el navegador
+    guardado.js       mejor partida de cada nivel, en el navegador
 pruebas/
 herramientas/       servidor local, paso de .env a config.js y librería
 .env                datos de tu proyecto de Supabase; no se sube a git
@@ -91,6 +103,7 @@ vercel.json         cómo se publica
 | Dar más o menos tiempo en un nivel | `metaSegundos`, en ese mismo archivo |
 | Cambiar los botones del celular | `publico/estilos/celular.css` |
 | Cambiar la cara de una fruta | `publico/src/dibujo/frutas.js` |
+| Cambiar el inicio o el panel de estadísticas | `publico/src/interfaz/inicio.js` y `publico/estilos/inicio.css` |
 | Cambiar un mensaje | `publico/src/interfaz/textos.js` |
 | Cambiar las instrucciones | `publico/index.html`, dentro de `<dialog id="ayuda">` |
 | Cambiar un sonido | `publico/src/sonido.js` |

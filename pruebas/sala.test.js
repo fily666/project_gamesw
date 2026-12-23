@@ -14,10 +14,10 @@ before(async () => { supabase = await supabaseSimulado(); });
 after(() => supabase.cierra());
 
 /** Abre una sala y deja esperar cada aviso: await a.oye('lista'). */
-function jugador(codigo, url = supabase.url, ficha = { valor: null }) {
+function jugador(codigo, url = supabase.url, ficha = { valor: null }, nombre) {
   const avisos = [], esperan = [];
   const sala = abreSala({
-    codigo,
+    codigo, nombre,
     memoria: { lee: () => ficha.valor, guarda: v => { ficha.valor = v; }, borra: () => { ficha.valor = null; } },
     creaCliente: async () => new RealtimeClient(`${url.replace('http', 'ws')}/realtime/v1`, { params: { apikey: 'x' }, accessToken: async () => 'x' }),
     avisa(que, dato) {
@@ -57,6 +57,25 @@ describe('salas', { concurrency: true }, () => {
     assert.deepEqual(await llega, { t: 'hola' });
     assert.ok(!dos.mora.avisos.some(a => a.que === 'mensaje'));
     salen(uno.limon, uno.mora, dos.limon, dos.mora);
+  });
+
+  test('cada quien sabe cómo se llama la otra persona, y lo recuerda si se va', async () => {
+    const limon = jugador('', undefined, undefined, 'Ana María'), codigo = await limon.oye('codigo');
+    const mora = jugador(codigo, undefined, undefined, '<b>Wil</b>');
+    await Promise.all([limon.oye('juntas'), mora.oye('juntas')]);
+    assert.equal(mora.sala.companero, 'Ana María');
+    assert.equal(limon.sala.companero, 'bWilb', 'lo que llega de afuera se limpia');
+    const cae = limon.oye('caida');
+    salen(mora);
+    await cae;
+    assert.equal(limon.sala.companero, 'bWilb');
+    salen(limon);
+  });
+
+  test('sin nombre no falla: queda vacío', async () => {
+    const { limon, mora } = await pareja();
+    assert.deepEqual([limon.sala.companero, mora.sala.companero], ['', '']);
+    salen(limon, mora);
   });
 
   test('la tercera persona no entra', async () => {

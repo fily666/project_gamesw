@@ -76,4 +76,4 @@ Hazlo con **dos dispositivos en redes distintas**, por ejemplo un computador con
 
 ## Privacidad
 
-El juego no pide ni guarda datos de nadie. En la conexión directa los dos dispositivos se intercambian su dirección IP, como en una videollamada; para encontrarla le preguntan a un servidor de Google y a uno de Cloudflare.
+El juego pide un nombre, que puede ser inventado, y lleva unas estadísticas. Se guardan solo en el navegador de cada quien. Al jugar en dos dispositivos, el nombre pasa por Supabase para que lo vea la otra persona; no queda guardado allá. En la conexión directa los dos dispositivos se intercambian su dirección IP, como en una videollamada; para encontrarla le preguntan a un servidor de Google y a uno de Cloudflare.

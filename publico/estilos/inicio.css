@@ -1,0 +1,135 @@
+/* El inicio: los dos tipos de juego y el recibo con las estadísticas de quien juega */
+.cartel>div:has(.inicio:not([hidden])) {
+  max-width: 860px;
+  width: 100%;
+}
+
+.inicio {
+  display: grid;
+  grid-template-columns: 1fr 256px;
+  gap: 18px;
+  width: 100%;
+  padding-top: 4px;
+}
+
+.modos {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 14px;
+}
+
+.cartel .modo {
+  display: grid;
+  align-content: center;
+  justify-items: center;
+  gap: 6px;
+  text-wrap: balance;
+  padding: 18px 14px;
+  border-radius: 14px;
+  background: var(--limon);
+  color: #3b0c2b;
+  font-weight: 500;
+  font-size: 15px;
+  line-height: 1.35;
+}
+
+.cartel .modo + .modo {
+  background: var(--mora);
+  color: #fff;
+}
+
+@media (hover: hover) {
+  .cartel .modo:hover {
+    background: #ffe05c;
+  }
+
+  .cartel .modo + .modo:hover {
+    background: #7f3bd3;
+  }
+}
+
+.modo canvas {
+  width: 100%;
+  max-width: 260px;
+  height: auto;
+  margin-bottom: 6px;
+}
+
+.modo b {
+  font-size: 20px;
+  font-weight: 800;
+  line-height: 1.15;
+}
+
+/* Un recibo del puesto, cortado en zigzag por debajo. */
+.recibo {
+  display: grid;
+  align-content: start;
+  gap: 8px;
+  padding: 18px 18px 28px;
+  background: #fff;
+  text-align: left;
+  -webkit-mask: conic-gradient(from -45deg at bottom, #0000, #000 1deg 89deg, #0000 90deg) 50%/14px 100%;
+  mask: conic-gradient(from -45deg at bottom, #0000, #000 1deg 89deg, #0000 90deg) 50%/14px 100%;
+}
+
+.recibo h3 {
+  font-size: 25px;
+  overflow-wrap: anywhere;
+}
+
+.recibo dl {
+  margin: 0;
+}
+
+.recibo dl div {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 10px;
+  padding: 8px 0;
+  border-top: 2px dashed #ecd3c6;
+}
+
+.recibo dt {
+  white-space: nowrap;
+  font-size: 15px;
+  line-height: 1.2;
+}
+
+.recibo dd {
+  flex: none;
+  margin: 0;
+  text-align: right;
+  font-size: 19px;
+  line-height: 1.1;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.recibo small {
+  display: block;
+  margin-top: 3px;
+  font-size: 13px;
+  font-weight: 500;
+}
+
+.recibo .suave {
+  font-size: 15px;
+  min-height: 44px;
+  padding: 0 12px;
+}
+
+@media (max-width: 760px) {
+  .inicio {
+    grid-template-columns: 1fr 236px;
+    gap: 12px;
+  }
+}
+
+@media (max-width: 600px) {
+  .inicio {
+    grid-template-columns: 1fr;
+  }
+}

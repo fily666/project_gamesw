@@ -2,6 +2,7 @@
 // presentes dice quién está. No hay tablas: cuando los dos se van, la sala deja de existir.
 //
 // Una vez juntos se intenta la conexión directa. Si su red no la permite, la partida pasa por Supabase.
+import { limpiaNombre } from '../perfil.js';
 import { azar, codigoNuevo } from './codigo.js';
 import { SUPABASE } from './config.js';
 import { crearDirecto, hayDirecto } from './directo.js';
@@ -27,16 +28,17 @@ async function clienteDeSupabase() {
 }
 
 /**
- * Sin `codigo` crea una sala nueva; con él, entra. `avisa(que, dato)` cuenta lo que pasa:
+ * Sin `codigo` crea una sala nueva; con él, entra. `nombre` es el que verá la otra persona. `avisa(que, dato)` cuenta lo que pasa:
  *   'codigo' c   la sala está abierta y espera         'juntas'       llegó la otra persona
  *   'lista' via  ya se puede jugar                     'mensaje' m    algo que mandó el otro lado
  *   'caida'      se perdió el contacto                 'llena' | 'sin-red'   no se pudo entrar
  */
-export function abreSala({ codigo = '', avisa, creaCliente = clienteDeSupabase, memoria = memoriaDeSesion, plazoDirecto = PLAZO_DIRECTO }) {
+export function abreSala({ codigo = '', nombre = '', avisa, creaCliente = clienteDeSupabase, memoria = memoriaDeSesion, plazoDirecto = PLAZO_DIRECTO }) {
   const antes = memoria.lee(), vuelve = codigo && antes?.codigo === codigo;
   const yo = vuelve ? antes : { id: azar(4).join('-'), puesto: codigo ? 1 : 0, desde: Date.now(), codigo };
   let cliente, canal, cerrada = false, entro = false, duda = null;
   let otro = null, presente = false, ignora = null;      // la otra persona
+  let companero = '';                                    // su nombre; se recuerda aunque se vaya
   let via = null, directo = null, ronda = 0, plazo = 0, pedido = null;
   let oido = 0, dicho = 0;                               // último mensaje recibido y mandado, en ms
 
@@ -51,7 +53,7 @@ export function abreSala({ codigo = '', avisa, creaCliente = clienteDeSupabase, 
     canal.on('broadcast', { event: 'x' }, ({ payload }) => { if (canal === mio) llega(payload); });
     canal.subscribe(estado => {
       if (cerrada || canal !== mio) return;
-      if (estado === 'SUBSCRIBED') canal.track({ puesto: yo.puesto, desde: yo.desde });
+      if (estado === 'SUBSCRIBED') canal.track({ puesto: yo.puesto, desde: yo.desde, nombre });
       else if (!entro && estado !== 'CLOSED') { cierra(); avisa('sin-red'); }
     });
   }
@@ -82,7 +84,7 @@ export function abreSala({ codigo = '', avisa, creaCliente = clienteDeSupabase, 
     presente = !!hallado;
     if (!presente) { ignora = null; if (via !== 'directo' && otro) cae(); return; }
     if (hallado.id === ignora) return;
-    if (hallado.id !== otro?.id) { if (otro) suelta(); otro = hallado; enlaza(); }
+    if (hallado.id !== otro?.id) { if (otro) suelta(); otro = hallado; companero = limpiaNombre(hallado.nombre); enlaza(); }
   }
 
   /* ── Enlazar ── */
@@ -221,6 +223,7 @@ export function abreSala({ codigo = '', avisa, creaCliente = clienteDeSupabase, 
     puesto: yo.puesto,
     get codigo() { return yo.codigo; },
     get via() { return via; },
+    get companero() { return companero; },
     manda,
     /** Sale del todo: ya no se podrá volver al mismo puesto. */
     sale() { memoria.borra(); cierra(); },

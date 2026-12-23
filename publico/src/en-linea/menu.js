@@ -4,6 +4,7 @@ import * as textos from '../interfaz/textos.js';
 import { mantenEncendida } from '../interfaz/pantalla.js';
 import { NIVELES } from '../niveles/index.js';
 import { partidaEnLinea } from '../partida/en-linea.js';
+import { leePerfil } from '../perfil.js';
 import { codigoCompleto, limpiaCodigo } from './codigo.js';
 import { abreSala, hayConfiguracion } from './sala.js';
 
@@ -11,6 +12,8 @@ import { abreSala, hayConfiguracion } from './sala.js';
 export function crearMenu({ muestra, usa, avisa, alSalir }) {
   let sala = null, partida = null, jugaron = false;
 
+  /** El nombre de la otra persona, o el de su fruta si su juego no lo mandó. */
+  const companero = () => sala?.companero || textos.NOMBRES[1 - (sala?.puesto ?? 0)];
   const salir = texto => ({ texto, al: sale, suave: true });
 
   function abre(error, valor = '') {
@@ -30,7 +33,7 @@ export function crearMenu({ muestra, usa, avisa, alSalir }) {
     if (!hayConfiguracion()) return abre();
     cierra();
     muestra({ ...textos.CONECTANDO, botones: [salir('Cancelar')] });
-    const esta = sala = abreSala({ codigo, avisa: (que, dato) => { if (sala === esta) atiende[que]?.(dato); } });
+    const esta = sala = abreSala({ codigo, nombre: leePerfil().nombre, avisa: (que, dato) => { if (sala === esta) atiende[que]?.(dato); } });
     const yo = esta.puesto;
     partida = partidaEnLinea({
       nivel: NIVELES[0], yo, manda: esta.manda,
@@ -48,15 +51,15 @@ export function crearMenu({ muestra, usa, avisa, alSalir }) {
       if (sala.puesto === 1) muestra({ ...textos.buscando(codigo), botones: [salir('Cancelar')] });
       else muestra({ ...textos.SALA_ABIERTA, codigo, botones: [{ texto: esTactil() ? 'Mandar enlace' : 'Copiar enlace', al: comparte }, salir('Cancelar')] });
     },
-    juntas() { muestra({ ...textos.enlazando(1 - sala.puesto), botones: [salir('Salir')] }); },
+    juntas() { muestra({ ...textos.enlazando(companero()), botones: [salir('Salir')] }); },
     lista() {
       if (jugaron) muestra({ ...textos.VOLVIO, botones: [{ texto: 'Seguir', al: () => partida.seguir() }, salir('Salir')] });
-      else muestra({ ...textos.listos(sala.puesto, esTactil()), niveles: n => partida.elige(n), botones: [salir('Salir')] });
+      else muestra({ ...textos.listos(sala.puesto, companero(), esTactil()), niveles: n => partida.elige(n), botones: [salir('Salir')] });
     },
     mensaje(m) { partida.recibe(m); },
     caida() {
       partida.detiene();
-      muestra({ ...textos.seFue(1 - sala.puesto, sala.codigo), botones: [salir('Salir')] });
+      muestra({ ...textos.seFue(companero(), sala.codigo), botones: [salir('Salir')] });
     },
     llena() { sala = null; abre('llena'); },
     'sin-red'() { sala = null; abre('sin-red'); },
@@ -65,7 +68,7 @@ export function crearMenu({ muestra, usa, avisa, alSalir }) {
   async function comparte(boton) {
     const enlace = location.href;
     try {
-      if (esTactil() && navigator.share) await navigator.share({ title: 'Limón y Mora', text: `Juguemos Limón y Mora. Código: ${sala.codigo}`, url: enlace });
+      if (esTactil() && navigator.share) await navigator.share({ title: 'Limón y Mora', text: `${leePerfil().nombre} te invita a jugar Limón y Mora. Código: ${sala.codigo}`, url: enlace });
       else { await navigator.clipboard.writeText(enlace); boton.textContent = 'Enlace copiado'; }
     } catch (error) {
       if (error.name !== 'AbortError') prompt('Copia este enlace:', enlace);
@@ -84,7 +87,7 @@ export function crearMenu({ muestra, usa, avisa, alSalir }) {
   }
 
   return {
-    abre, sale,
+    abre, sale, companero,
     /** Llegó con un enlace ?sala=K7QM. */
     invita(texto) {
       const codigo = limpiaCodigo(texto);

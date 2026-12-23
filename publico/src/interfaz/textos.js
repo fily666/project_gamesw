@@ -2,33 +2,45 @@ export const NOMBRES = ['Limón', 'Mora'];
 
 export const minutos = s => Math.floor(s / 60) + ':' + String(Math.floor(s % 60)).padStart(2, '0');
 
+/** El tiempo de las estadísticas: «45 s», «12 min», «1 h 24 min» o «130 h». */
+export function cuantoTiempo(segundos) {
+  const m = Math.floor(segundos / 60), h = Math.floor(m / 60);
+  if (!m) return `${Math.floor(segundos)} s`;
+  if (!h) return `${m} min`;
+  return h < 100 ? `${h} h ${m % 60} min` : `${h} h`;
+}
+
 /* Los carteles. Los botones con lo que hace cada uno se agregan en main.js y en-linea/menu.js. */
 
-export const inicio = tactil => ({
-  titulo: '¿Cómo van a jugar?',
-  texto: `En este dispositivo comparten ${tactil ? 'la pantalla' : 'el teclado'}. En dos dispositivos se juntan con un código.`,
-});
+export const PIDE_NOMBRE = { titulo: '¿Cómo te llamas?', texto: 'Así te ve la otra persona cuando juegan en dos dispositivos.' };
+export const CAMBIA_NOMBRE = { titulo: 'Cambia tu nombre', texto: 'Tus estadísticas se quedan igual.' };
+export const SIN_NOMBRE = 'Escribe un nombre con letras o números.';
+
+export const INICIO = { titulo: '¿Cómo van a jugar?' };
+export const EN_UNO = tactil => ({ nombre: 'En este dispositivo', detalle: `Las dos frutas aquí. Comparten ${tactil ? 'la pantalla' : 'el teclado'}.` });
+export const EN_DOS = { nombre: 'En dos dispositivos', detalle: 'Cada quien en el suyo. Se juntan con un código.' };
 export const ELIGE_NIVEL = { titulo: 'Elige el nivel' };
 
 export const PAUSA = { titulo: 'En pausa', texto: 'La partida te espera donde la dejaste.' };
-export const pausaAjena = quien => ({ titulo: 'En pausa', texto: `${NOMBRES[quien]} puso pausa.` });
+/* `quien` es el nombre de la otra persona, o el de su fruta si no se sabe. */
+export const pausaAjena = quien => ({ titulo: 'En pausa', texto: `${quien} puso pausa.` });
 
 export const EN_LINEA = { titulo: 'En dos dispositivos', texto: 'Uno crea la sala. El otro escribe el código para entrar.' };
 export const CONECTANDO = { titulo: 'Conectando…', texto: 'Toma unos segundos.' };
 export const SALA_ABIERTA = { titulo: 'Tu sala está lista', texto: 'Pásale este código a la otra persona. Cuando entre, aparece aquí.' };
 export const invitacion = codigo => ({ titulo: 'Te invitaron a jugar', texto: 'Toca Entrar para ir a esta sala.', codigo });
 export const buscando = codigo => ({ titulo: 'Esperando a la otra persona', texto: 'Revisa que el código sea este y pídele que tenga el juego abierto.', codigo });
-export const enlazando = quien => ({ titulo: `Llegó ${NOMBRES[quien]}`, texto: 'Conectando los dos dispositivos…' });
-export const listos = (yo, tactil) => ({
+export const enlazando = quien => ({ titulo: `Llegó ${quien}`, texto: 'Conectando los dos dispositivos…' });
+export const listos = (yo, quien, tactil) => ({
   titulo: '¡Ya están las dos!',
-  texto: `Tú mueves a ${NOMBRES[yo]}${tactil ? '' : ', con las flechas o con A, W y D'}. Cualquiera de los dos elige el nivel.`,
+  texto: `Tú mueves a ${NOMBRES[yo]}${tactil ? '' : ', con las flechas o con A, W y D'}${quien === NOMBRES[1 - yo] ? '' : `, y ${quien} mueve a ${NOMBRES[1 - yo]}`}. Cualquiera de los dos elige el nivel.`,
 });
 export const VOLVIO = { titulo: 'Volvió la conexión', texto: 'La partida sigue donde quedó.' };
 export const seFue = (quien, codigo) => ({
-  titulo: `Se perdió el contacto con ${NOMBRES[quien]}`,
+  titulo: `Se perdió el contacto con ${quien}`,
   texto: 'Si vuelve a entrar con este código, pueden seguir.', codigo,
 });
-export const esperaA = quien => `Esperando a ${NOMBRES[quien]}…`;
+export const esperaA = quien => `Esperando a ${quien}…`;
 
 export const ERRORES = {
   corto: 'El código tiene 4 letras o números.',

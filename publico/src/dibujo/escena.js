@@ -78,14 +78,14 @@ export function miniatura(nivel, ancho) {
   return lamina;
 }
 
-/** Letreros sobre cada fruta al empezar, hasta que se mueva: sus tres teclas, o «Tú» si se juega en línea. */
+/** Letreros sobre cada fruta al empezar, hasta que se mueva: sus tres teclas, o quién la mueve si se juega en línea. */
 function letreros(c, estado, pistas) {
   if (estado.fase !== 'juega' || estado.t > 6) return;
   c.globalAlpha = Math.min(1, 6 - estado.t);
   c.font = '800 13px Figtree,sans-serif'; c.textAlign = 'center'; c.textBaseline = 'middle';
   estado.frutas.forEach((f, i) => {
     if (!pistas[i] || f.zancada > .8) return;
-    const solo = pistas[i].length === 1, ancho = solo ? 30 : 19;
+    const solo = pistas[i].length === 1, ancho = solo ? c.measureText(pistas[i][0]).width + 14 : 19;
     pistas[i].forEach((letra, k) => {
       const x = f.x * T + (solo ? 0 : (k - 1) * 21), y = f.y * T - (k === 1 ? 82 : 64);
       bloque(c, x - ancho / 2, y - 8, ancho, 19, 5, VINO);
