@@ -2,7 +2,7 @@
 
 Juego cooperativo para dos frutas en un puesto de jugos. Cada una camina por su propio jugo, el de la otra la arruina y el jabón arruina a las dos. Se gana cuando ambas llenan su vaso a la vez.
 
-Tiene quince niveles, cada uno con su lugar: del puesto de jugos a la gran fiesta. Los cinco primeros enseñan los botones, las palancas, los ascensores y las cajas. Desde el 6 aparecen la **gelatina**, que lanza muy alto; los **botones con reloj**, que siguen activos unos segundos; y los **ventiladores**, que suben a quien se pare encima.
+Tiene treinta niveles, cada uno con su lugar: del puesto de jugos a la gran fiesta, y de ahí un viaje del muelle a la luna. Los cinco primeros enseñan los botones, las palancas, los ascensores y las cajas. Desde el 6 aparecen la **gelatina**, que lanza muy alto; los **botones con reloj**, que siguen activos unos segundos; y los **ventiladores**, que suben a quien se pare encima. Del 16 en adelante no hay piezas nuevas, sino maneras nuevas de usarlas: una caja que hace de puente en el charco ajeno, lanchas que suben por turnos, palancas que toca saltar para no moverlas.
 
 Se juega de dos formas: las dos frutas **en un dispositivo**, o una **en cada dispositivo**, que se juntan con un código de 4 letras o invitando a un amigo.
 
@@ -75,7 +75,7 @@ npm install
 npm test
 ```
 
-Un bot juega los quince niveles completos y gana los tres vasos en cada uno. Otras pruebas revisan las reglas, que cada nivel esté bien armado, que las salas junten a los jugadores correctos y que en línea los dos vean la misma partida aunque la red sea mala. Las de cuentas corren `supabase/instalar.sql` en una base de datos Postgres de verdad, dentro de la prueba. No necesitan internet ni tu proyecto de Supabase.
+Un bot juega los treinta niveles completos y gana los tres vasos en cada uno. Otras pruebas revisan las reglas, que cada nivel esté bien armado, que las salas junten a los jugadores correctos y que en línea los dos vean la misma partida aunque la red sea mala. Las de cuentas corren `supabase/instalar.sql` en una base de datos Postgres de verdad, dentro de la prueba. No necesitan internet ni tu proyecto de Supabase.
 
 ## Carpetas
 
@@ -112,7 +112,7 @@ publico/            lo único que se publica
       sala.js           junta a dos jugadores con un código
       directo.js        conexión directa entre los dos navegadores
       sincronia.js      que los dos vean la misma partida
-    dibujo/           pinta el mundo, nunca lo cambia; los adornos de fondo están en adornos.js y adornos-viaje.js
+    dibujo/           pinta el mundo, nunca lo cambia; los adornos de fondo están en adornos.js, adornos-viaje.js y adornos-mundo.js
     entrada/          teclado y pantalla táctil
     interfaz/         carteles, avisos, niveles, ayuda, marcador, textos y pantalla horizontal
     sonido.js
@@ -131,7 +131,7 @@ vercel.json         cómo se publica
 | Quiero… | Archivo |
 |---|---|
 | Que salten más, corran menos o reboten más | `publico/src/fisica/constantes.js` |
-| Mover una plataforma o un botón | `publico/src/niveles/nivel-1.js` … `nivel-15.js` |
+| Mover una plataforma o un botón | `publico/src/niveles/nivel-1.js` … `nivel-30.js` |
 | Dar más o menos tiempo en un nivel | `metaSegundos`, en ese mismo archivo |
 | Cambiar los botones del celular | `publico/estilos/celular.css` |
 | Cambiar la cara de Limón o de Mora en la partida | `publico/src/dibujo/frutas.js` |
@@ -162,10 +162,10 @@ Por eso todo lo que hay en `fisica/` debe dar **exactamente** lo mismo en cualqu
 
 ## Agregar un nivel
 
-1. Copia `publico/src/niveles/nivel-1.js` como `nivel-16.js`, cámbiale el `id` y dibuja el mapa. La leyenda está arriba del archivo.
+1. Copia `publico/src/niveles/nivel-1.js` como `nivel-31.js`, cámbiale el `id` y dibuja el mapa. La leyenda está arriba del archivo.
 2. Conecta los mecanismos por color: un botón **da** `'turquesa'` y una persiana, un ascensor o un ventilador **oye** `'turquesa'`. Hay cuatro colores: turquesa, tomate, lima y azul.
 3. Agrégalo a la lista de `publico/src/niveles/index.js`. Con eso ya sale en la pantalla de niveles. Sube también `niveles` en `reglas()` de `supabase/instalar.sql` y pégalo otra vez en Supabase: sin eso, la cuenta no guarda el nivel nuevo.
 4. Escribe en `pruebas/ayudas/guiones.js` cómo se gana: a dónde va cada fruta y en qué orden. El bot busca solo qué teclas presionar para llegar.
 5. Corre `npm test`: avisa si el mapa quedó mal cerrado, si algo no tiene piso, si un botón no abre nada o si el nivel no se puede ganar.
 
-Para que nadie quede atrapado, piensa qué pasa si una fruta avanza sin la otra. En el nivel 3, por ejemplo, hay un botón arriba para que Limón le abra a Mora si subió solo. Con las cajas, un escalón de una casilla evita que las empujen hasta donde ya no sirven, como en el nivel 11.
+Para que nadie quede atrapado, piensa qué pasa si una fruta avanza sin la otra. En el nivel 3, por ejemplo, hay un botón arriba para que Limón le abra a Mora si subió solo. Con las cajas, un escalón de una casilla evita que las empujen hasta donde ya no sirven, como en el nivel 11. Y ojo con las que caen: si las dos frutas empujan a la vez, la caja llega hasta 4 casillas más allá del borde.

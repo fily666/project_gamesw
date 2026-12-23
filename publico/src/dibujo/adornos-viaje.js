@@ -1,16 +1,5 @@
-// Los adornos de los niveles 6 en adelante. Igual que los otros: apagados, para que no parezcan parte del juego.
-import { azar, bloque, disco, ovalo, TAU } from './pincel.js';
-
-/** Pinta con transparencia, moviendo el origen a `x, y`. */
-function apagado(c, x, y, alfa, pinta) {
-  c.save(); c.translate(x, y); c.globalAlpha = alfa; pinta(); c.restore();
-}
-
-function poligono(c, color, ...puntos) {
-  c.fillStyle = color; c.beginPath();
-  puntos.forEach(([x, y]) => c.lineTo(x, y));
-  c.closePath(); c.fill();
-}
+// Los adornos que aparecen en los niveles 6 a 15. Igual que los otros: apagados, para que no parezcan parte del juego.
+import { apagado, azar, bloque, disco, ovalo, poligono, TAU } from './pincel.js';
 
 /** Un cono enorme. `y` es la punta de abajo. */
 function cono(c, { x, y, alto, sabores }) {

@@ -47,7 +47,7 @@ test('al inscribirse se recibe un ID de 8 números y se trae lo ya jugado', asyn
 
 test('la basura en lo ya jugado no daña nada', async () => {
   const { yo } = await persona('Basura', { segundos: 'x', ganadas: -5, perdidas: 1e99, maximo: 700, niveles: [1, 2] });
-  assert.deepEqual([yo.segundos, yo.ganadas, yo.perdidas, yo.maximo], [0, 0, 10000, 15]);
+  assert.deepEqual([yo.segundos, yo.ganadas, yo.perdidas, yo.maximo], [0, 0, 10000, NIVELES.length]);
 });
 
 test('no se inscribe sin nombre, con clave corta o con piezas que no son suyas', async () => {

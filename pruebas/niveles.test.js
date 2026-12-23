@@ -9,11 +9,11 @@ test('no hay dos niveles con el mismo id', () => {
   assert.equal(new Set(NIVELES.map(n => n.id)).size, NIVELES.length);
 });
 
-test('son quince, en orden, y el último no tiene siguiente', () => {
-  assert.deepEqual(NIVELES.map(n => n.id), [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15]);
+test('son treinta, en orden, y el último no tiene siguiente', () => {
+  assert.deepEqual(NIVELES.map(n => n.id), Array.from({ length: 30 }, (_, i) => i + 1));
   assert.equal(siguienteDe(nivelDe(1)).id, 2);
-  assert.equal(siguienteDe(nivelDe(15)), undefined);
-  assert.equal(nivelDe(16), undefined);
+  assert.equal(siguienteDe(nivelDe(30)), undefined);
+  assert.equal(nivelDe(31), undefined);
 });
 
 for (const nivel of NIVELES) describe(`nivel ${nivel.id}`, () => {

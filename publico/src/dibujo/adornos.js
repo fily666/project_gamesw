@@ -1,4 +1,5 @@
 // Lo que decora la pared de cada nivel. Va detrás de todo y en tonos apagados, para que no parezca parte del juego.
+import { CERCANOS, LEJANOS } from './adornos-mundo.js';
 import { DEL_VIAJE } from './adornos-viaje.js';
 import { azar, bloque, disco, ovalo, rodaja, T, VINO } from './pincel.js';
 
@@ -99,5 +100,5 @@ export function hielo(c, x, y, semilla) {
 
 /** Se pintan en este orden. La clave es el nombre con que los pide `decorado`. */
 export const ADORNOS = {
-  ciudad, ...DEL_VIAJE, licuadoras: licuadora, barriles: barril, repisas: repisa, luces: guirnalda, lamparas: lampara,
+  ...LEJANOS, ciudad, ...DEL_VIAJE, ...CERCANOS, licuadoras: licuadora, barriles: barril, repisas: repisa, luces: guirnalda, lamparas: lampara,
 };

@@ -195,4 +195,141 @@ export const GUIONES = {
     calcos(1, 6); a(1, 26.8, 4); calcos(1, 7); a(1, 25.6, 4);
     a(0, 4.6, 4); calcos(0, 3); a(1, 14.7, 4); a(0, 17.3, 4);
   },
+  16({ a, calcos, espera, estado }) {
+    const sube = (i, y) => espera(() => estado.ascensores[i].y === y, 'esperar la lancha');
+    // Limón alterna los dos botones y Mora va de lancha en lancha.
+    calcos(0, 0); a(0, 5, 18); a(1, 12.5, 16); a(0, 3.3, 18); sube(0, 12);
+    calcos(1, 4); a(1, 17.5, 12); calcos(1, 5); a(1, 17.5, 12); a(0, 7.3, 18); sube(1, 8);
+    calcos(1, 6); a(1, 21.6, 8);
+    // Ahora le toca a ella subirlo.
+    a(0, 12.5, 16); a(1, 23, 8); sube(0, 12);
+    a(0, 17.5, 12); calcos(0, 1); a(0, 17.5, 12); a(1, 28.4, 8); sube(1, 8);
+    calcos(0, 2, 3); a(0, 9, 8); calcos(1, 7); a(1, 3.9, 8); a(0, 1.8, 8);
+  },
+  17({ a, calcos, presiona, estado }) {
+    // La caja cae al charco de mora y ella la acomoda; en el de limón es al revés.
+    presiona(0, { der: true }, () => estado.cajas[0].y > 18, 'tirar la caja al charco');
+    presiona(1, { der: true }, () => estado.cajas[0].x > 15.2, 'acomodar la caja');
+    calcos(1, 4); a(1, 24, 18); calcos(0, 0); a(0, 22, 18);
+    a(1, 25.5, 13); presiona(1, { izq: true }, () => estado.cajas[1].y > 13, 'tirar la otra caja');
+    a(0, 22, 13); presiona(0, { izq: true }, () => estado.cajas[1].x < 15.2, 'acomodar la otra caja');
+    calcos(0, 1); a(0, 6, 13); calcos(1, 5); a(1, 6, 13);
+    // Mora pasa por el techo de la cabina y le abre desde el otro lado.
+    calcos(0, 2); calcos(1, 6, 7); a(1, 26.6, 8);
+    a(0, 14.4, 8); a(1, 18.1, 8); a(1, 14.4, 8); calcos(0, 3); a(0, 15.9, 8); a(1, 18.1, 8);
+  },
+  18({ a, calcos }) {
+    calcos(0, 0, 2, 1); a(0, 2.6, 12);
+    calcos(1, 4, 6, 5, 7); a(1, 13, 7);
+    calcos(0, 3); a(0, 14.8, 7); a(1, 17.2, 7);
+  },
+  19({ a, calcos }) {
+    calcos(0, 0); a(0, 10, 18); calcos(1, 4); a(1, 17.5, 18);
+    calcos(1, 6, 5); a(1, 22.4, 13); a(0, 17.5, 18); calcos(0, 3, 1); a(0, 5.5, 13);
+    calcos(1, 7); calcos(0, 2);
+    // Una pisa el botón de la cueva mientras la otra entra al cuarto de los vasos.
+    a(0, 3, 13); a(1, 6, 8); a(0, 1.8, 8); a(1, 3.9, 8);
+  },
+  20({ a, calcos }) {
+    a(0, 5.4, 5); calcos(1, 4, 5); a(1, 15.6, 18);
+    calcos(0, 0); a(0, 16.4, 5); calcos(1, 6); a(1, 6, 18);
+    calcos(0, 1, 2, 3); a(0, 27.6, 12); calcos(1, 7); a(1, 12.4, 12);
+    a(0, 17, 12); a(1, 14.6, 12);
+  },
+  21({ a, calcos, espera, estado }) {
+    const mueve = (i, y) => espera(() => estado.ascensores[i].y === y, 'esperar el tronco');
+    calcos(0, 0, 1); a(0, 16.5, 13); mueve(0, 7);
+    calcos(1, 4, 5, 6, 7); a(1, 29, 7); mueve(1, 13);
+    calcos(0, 2, 3); a(0, 22.5, 13);
+    // Al soltar el botón, el tronco vuelve a subir con Limón encima.
+    a(1, 27.6, 7); mueve(1, 7);
+    a(0, 17, 7); a(1, 14.9, 7);
+  },
+  22({ a, calcos, presiona, estado }) {
+    const caja = estado.cajas[0];
+    calcos(0, 0); a(0, 5, 6); a(1, 6.6, 6);
+    presiona(1, { der: true }, () => caja.x > 17, 'llevar la caja al botón');
+    calcos(1, 4); a(0, 15.2, 6); presiona(0, { der: true }, () => caja.y > 11, 'bajar la caja');
+    calcos(1, 5, 6); a(1, 11.6, 12); calcos(0, 1);
+    a(0, 28.4, 11); presiona(0, { izq: true }, () => caja.x < 13.4, 'cruzar el puente con la caja');
+    a(1, 17, 12); calcos(0, 2); a(0, 16, 12); presiona(0, { izq: true }, () => caja.y > 17, 'bajar la caja otra vez');
+    calcos(1, 7); a(0, 3.4, 17); a(1, 3.4, 17);
+    presiona(0, { der: true }, () => caja.x > 20.6, 'llevar la caja al altar');
+    calcos(0, 3); a(1, 29.3, 17); a(0, 27, 17);
+  },
+  23({ a, calcos, espera, estado }) {
+    const sube = (i, y) => espera(() => estado.ascensores[i].y === y, 'esperar el ascensor');
+    calcos(0, 0, 1); calcos(1, 4, 5); a(1, 30, 18);
+    calcos(0, 2); a(0, 9.4, 13); a(1, 26.5, 18); a(0, 7.8, 13); sube(0, 13);
+    calcos(1, 6); a(1, 24.5, 13); a(0, 13.4, 8);
+    a(1, 22.5, 13); a(0, 12, 8); sube(1, 8);
+    calcos(1, 7); a(1, 17, 5); calcos(0, 3); a(0, 14.7, 5);
+  },
+  24({ a, calcos, espera, estado }) {
+    const sube = (i, y) => espera(() => estado.ascensores[i].y === y, 'esperar que se mueva');
+    a(1, 26, 18); sube(0, 13); calcos(0, 0); a(0, 18.6, 13);
+    calcos(1, 4, 6, 5); calcos(0, 1);
+    a(0, 29.5, 13); a(1, 24, 13); sube(1, 8); calcos(0, 2);
+    a(0, 27, 8); sube(1, 8); a(1, 26, 13); sube(1, 13); a(1, 29.5, 13); a(0, 25.6, 8); sube(1, 8);
+    a(1, 21, 8); calcos(0, 3); a(0, 20, 4); calcos(1, 7); a(1, 26.4, 4); a(0, 24, 4);
+  },
+  25({ a, calcos }) {
+    calcos(0, 0, 3, 1, 2); a(0, 6.5, 6);
+    calcos(1, 4, 7, 5, 6); a(1, 25.5, 6);
+    a(1, 17, 18); a(0, 14.7, 18);
+  },
+  26({ a, calcos, logra, espera, estado }) {
+    const sube = (i, y) => espera(() => estado.ascensores[i].y === y, 'esperar el carro');
+    const { palancas } = estado;
+    const prende = (i, k, x, y) => palancas[k] || logra(i, e => e.palancas[k], `prender la palanca ${k}`, x, y);
+    const apaga = (i, k, x, y) => palancas[k] && logra(i, e => !e.palancas[k], `apagar la palanca ${k}`, x, y);
+    // El carro de la derecha: Mora sube a Limón y luego él la sube a ella.
+    calcos(0, 0); a(0, 29.5, 18); prende(1, 0, 10, 18); sube(0, 12);
+    a(0, 26, 12); apaga(1, 0, 10, 18); calcos(1, 4); a(1, 26, 18); sube(0, 18); a(1, 29.5, 18);
+    prende(0, 1, 16.5, 12); sube(0, 12); calcos(1, 6);
+    // El de la izquierda: lo mismo, pero sin tocar de más la palanca azul.
+    calcos(0, 1, 2); apaga(1, 2, 20.5, 12); a(0, 6, 12); sube(1, 12); a(0, 2.5, 12);
+    prende(1, 2, 20.5, 12); sube(1, 6); a(0, 6, 6);
+    calcos(1, 5); apaga(1, 2, 20.5, 12);
+    logra(1, e => !e.palancas[2] && e.frutas[1].suelo && e.frutas[1].x < 7, 'saltar la palanca', 6, 12); sube(1, 12); a(1, 2.5, 12);
+    calcos(0, 3); prende(0, 3, 9, 6); sube(1, 6);
+    calcos(1, 7); a(1, 29, 6); a(0, 26.6, 6);
+  },
+  27({ a, calcos, presiona, estado }) {
+    calcos(0, 0); presiona(1, { der: true }, () => estado.cajas[0].y > 13, 'tirar la caja al vagón');
+    calcos(1, 4, 5); a(0, 12.6, 18); a(1, 15.3, 12); calcos(0, 1);
+    a(1, 19.6, 12); calcos(0, 2); a(0, 15.4, 12);
+    calcos(1, 6, 7); a(1, 28, 18); calcos(0, 3); a(0, 26.5, 12);
+    a(1, 30, 12); a(0, 28, 12);
+  },
+  28({ a, calcos }) {
+    calcos(0, 0); a(0, 5, 14); calcos(1, 4, 5); a(1, 10.4, 14);
+    calcos(0, 1); a(0, 12.6, 14); a(1, 12.4, 9); a(0, 19.6, 9);
+    calcos(0, 2, 3); a(0, 26, 5); calcos(1, 6, 7); a(1, 20.4, 5);
+    a(0, 17, 5); a(1, 14.7, 5);
+  },
+  29({ a, calcos, logra, presiona, espera, estado }) {
+    a(0, 5.4, 18); calcos(1, 4); a(1, 27.8, 11);
+    presiona(1, { izq: true }, () => estado.cajas[1].y > 11, 'tirar la caja de Mora');
+    calcos(1, 5); a(1, 20.6, 11); calcos(0, 0); a(0, 4.2, 11);
+    presiona(0, { der: true }, () => estado.cajas[0].y > 11, 'tirar la caja de Limón');
+    calcos(0, 1); a(0, 11.4, 18); a(1, 17, 18); a(0, 15, 18);
+    // Sale a prender la palanca y vuelve por encima de ella antes de que despegue.
+    logra(0, e => e.palancas[0] && e.frutas[0].suelo && e.frutas[0].x > 14.5 && e.frutas[0].y === e.ascensores[0].y,
+      'prender la palanca y montarse', 14.9, 18);
+    espera(() => estado.ascensores[0].y === 5, 'despegar');
+    calcos(0, 3); a(0, 3.4, 5); calcos(1, 7); a(1, 28.6, 5);
+  },
+  30({ a, calcos, presiona, espera, estado }) {
+    const sube = y => espera(() => estado.ascensores[0].y === y, 'esperar el ascensor');
+    presiona(0, { der: true }, () => estado.cajas[0].y > 18, 'tirar la caja al charco');
+    presiona(1, { der: true }, () => estado.cajas[0].x > 12.6, 'acomodar la caja');
+    calcos(1, 4); a(1, 18.6, 18); calcos(0, 0); a(0, 23.6, 18); calcos(0, 1); a(0, 23.6, 18); a(1, 22.4, 18);
+    a(0, 29.5, 18); a(1, 26, 18); sube(13);
+    a(0, 24.6, 13); a(1, 27.4, 18); sube(18); a(1, 29.5, 18); a(0, 26, 13); sube(13); calcos(1, 5); a(1, 25, 13);
+    // La carrera: quien pasa la puerta le abre a la otra.
+    calcos(0, 2); a(0, 22.8, 13); a(0, 11, 13); a(1, 9, 13);
+    a(0, 7, 13); calcos(1, 6); a(1, 6, 8); calcos(0, 3); a(0, 8.6, 8);
+    calcos(1, 7); a(1, 18.6, 4); a(0, 24.4, 4); a(1, 26.8, 4);
+  },
 };

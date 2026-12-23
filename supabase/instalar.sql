@@ -115,7 +115,7 @@ on conflict (cosa) do update set precio = excluded.precio;
 
 create or replace function limonymora.reglas() returns jsonb language sql immutable set search_path = '' as $$
   select jsonb_build_object(
-    'niveles', 15,                -- cuántos niveles tiene el juego
+    'niveles', 30,                -- cuántos niveles tiene el juego
     'energia', 10,                -- lo máximo que se guarda
     'energia_cada', 480,          -- segundos para que se recargue una
     'llenar', 60,                 -- monedas que cuesta llenarla

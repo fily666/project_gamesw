@@ -19,6 +19,17 @@ export function bloque(c, x, y, ancho, alto, radio, color) {
   c.fillStyle = color; c.beginPath(); c.roundRect(x, y, ancho, alto, radio); c.fill();
 }
 
+/** Pinta con transparencia, moviendo el origen a `x, y`. */
+export function apagado(c, x, y, alfa, pinta) {
+  c.save(); c.translate(x, y); c.globalAlpha = alfa; pinta(); c.restore();
+}
+
+export function poligono(c, color, ...puntos) {
+  c.fillStyle = color; c.beginPath();
+  puntos.forEach(([x, y]) => c.lineTo(x, y));
+  c.closePath(); c.fill();
+}
+
 /** Azar repetible: la misma semilla da siempre el mismo adorno. */
 export function azar(semilla) {
   const s = Math.sin(semilla * 127.1) * 43758.5453;

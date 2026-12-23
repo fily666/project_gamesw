@@ -1,4 +1,4 @@
-// El último: un poco de todo lo anterior.
+// Un poco de todo lo anterior.
 export default {
   id: 15,
   nombre: 'La gran fiesta',
