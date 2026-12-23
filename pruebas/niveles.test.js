@@ -2,10 +2,17 @@
 import assert from 'node:assert/strict';
 import { describe, test } from 'node:test';
 import { casilla } from '../publico/src/fisica/colisiones.js';
-import { NIVELES } from '../publico/src/niveles/index.js';
+import { NIVELES, nivelDe, siguienteDe } from '../publico/src/niveles/index.js';
 
 test('no hay dos niveles con el mismo id', () => {
   assert.equal(new Set(NIVELES.map(n => n.id)).size, NIVELES.length);
+});
+
+test('son cinco, en orden, y el último no tiene siguiente', () => {
+  assert.deepEqual(NIVELES.map(n => n.id), [1, 2, 3, 4, 5]);
+  assert.equal(siguienteDe(nivelDe(1)).id, 2);
+  assert.equal(siguienteDe(nivelDe(5)), undefined);
+  assert.equal(nivelDe(9), undefined);
 });
 
 for (const nivel of NIVELES) describe(`nivel ${nivel.id}`, () => {
@@ -32,6 +39,12 @@ for (const nivel of NIVELES) describe(`nivel ${nivel.id}`, () => {
 
   test('las calcomanías están en casillas vacías', () => {
     for (const { x, y } of nivel.calcos) assert.equal(casilla(nivel, Math.floor(x), Math.floor(y)), '.', `${x}, ${y}`);
+  });
+
+  test('tiene un vaso y cuatro calcomanías para cada fruta', () => {
+    // La ayuda dice que son 8 en todos los niveles.
+    assert.deepEqual(nivel.vasos.map(v => v.fruta).sort(), [0, 1]);
+    assert.deepEqual([0, 1].map(f => nivel.calcos.filter(c => c.fruta === f).length), [4, 4]);
   });
 
   test('cada señal tiene quien la dé y quien la oiga', () => {

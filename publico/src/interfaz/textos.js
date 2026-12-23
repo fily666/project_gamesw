@@ -6,9 +6,9 @@ export const minutos = s => Math.floor(s / 60) + ':' + String(Math.floor(s % 60)
 
 export const inicio = tactil => ({
   titulo: '¿Cómo van a jugar?',
-  texto: `En este dispositivo comparten ${tactil ? 'la pantalla' : 'el teclado'}. En dos dispositivos se juntan con un código.`
-    + (tactil ? ' Con el celular acostado se ve más grande.' : ''),
+  texto: `En este dispositivo comparten ${tactil ? 'la pantalla' : 'el teclado'}. En dos dispositivos se juntan con un código.`,
 });
+export const ELIGE_NIVEL = { titulo: 'Elige el nivel' };
 
 export const PAUSA = { titulo: 'En pausa', texto: 'La partida te espera donde la dejaste.' };
 export const pausaAjena = quien => ({ titulo: 'En pausa', texto: `${NOMBRES[quien]} puso pausa.` });
@@ -21,7 +21,7 @@ export const buscando = codigo => ({ titulo: 'Esperando a la otra persona', text
 export const enlazando = quien => ({ titulo: `Llegó ${NOMBRES[quien]}`, texto: 'Conectando los dos dispositivos…' });
 export const listos = (yo, tactil) => ({
   titulo: '¡Ya están las dos!',
-  texto: `Tú mueves a ${NOMBRES[yo]}${tactil ? '' : ', con las flechas o con A, W y D'}.`,
+  texto: `Tú mueves a ${NOMBRES[yo]}${tactil ? '' : ', con las flechas o con A, W y D'}. Cualquiera de los dos elige el nivel.`,
 });
 export const VOLVIO = { titulo: 'Volvió la conexión', texto: 'La partida sigue donde quedó.' };
 export const seFue = (quien, codigo) => ({
@@ -43,15 +43,16 @@ export function textoPierde({ fruta, letra }) {
   const consejo = letra === 'J'
     ? 'Ninguna de las dos puede tocarlo: sáltenlo.'
     : `Por ahí solo pasa ${NOMBRES[1 - fruta]}: salta por encima.`;
-  return { titulo: `${NOMBRES[fruta]} se arruinó`, texto: `Pisó ${LIQUIDO[letra]}. ${consejo}`, boton: 'Reintentar' };
+  return { titulo: `${NOMBRES[fruta]} se arruinó`, texto: `Pisó ${LIQUIDO[letra]}. ${consejo}` };
 }
 
-export function textoGana({ vasos, segundos, logros }, juntas, total, meta, { esRecord, mejor }) {
-  const cierre = esRecord ? 'Es tu mejor partida.' : `Tu mejor partida: ${mejor.n} de 3 vasos en ${minutos(mejor.t)}.`;
+/** `sigue` es si hay otro nivel después de este. */
+export function textoGana({ vasos, segundos, logros }, juntas, total, meta, { esRecord, mejor }, sigue) {
+  const cierre = (esRecord ? 'Es tu mejor partida.' : `Tu mejor partida: ${mejor.n} de 3 vasos en ${minutos(mejor.t)}.`)
+    + (sigue ? '' : ' Ese era el último nivel.');
   return {
     titulo: ['', '¡Llegaron las dos!', '¡Muy buen jugo!', '¡Jugo perfecto!'][vasos],
     texto: `Tiempo ${minutos(segundos)}, con ${juntas} de ${total} calcomanías. ${cierre}`,
-    boton: 'Jugar otra vez',
     vasos: [
       { ganado: logros.terminar, nombre: 'Terminar', color: '#ffd21f' },
       { ganado: logros.aTiempo, nombre: `En ${meta} segundos`, color: '#8d4be6' },

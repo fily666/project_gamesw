@@ -13,6 +13,8 @@ const TIPOS = {
   '.css': 'text/css; charset=utf-8',
   '.js': 'text/javascript; charset=utf-8',
   '.svg': 'image/svg+xml',
+  '.png': 'image/png',
+  '.webmanifest': 'application/manifest+json',
 };
 
 // Los mismos encabezados que pone Vercel, para que un bloqueo de seguridad se note aquí y no al publicar.

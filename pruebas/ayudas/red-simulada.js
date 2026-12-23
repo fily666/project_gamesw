@@ -8,8 +8,8 @@ export function azarDe(semilla) {
   return () => (s = s * 16807 % 2147483647) / 2147483647;
 }
 
-export function estadoJugando(prepara) {
-  const { estado } = crearMundo(nivel1);
+export function estadoJugando(prepara, nivel = nivel1) {
+  const { estado } = crearMundo(nivel);
   estado.fase = 'juega';
   prepara?.(estado);
   return estado;
@@ -20,11 +20,11 @@ export function estadoJugando(prepara) {
  * `pierde` es la fracción de mensajes que no llegan.
  * `ritmo[lado]` menor que 1 simula un computador lento. `atraso` es cuánto tarda el lado 1 en arrancar.
  */
-export function juegaEnRed({ estado = estadoJugando(), mando, pasos, demora = 4, varia = 3, pierde = 0, latido = 6, ritmo = [1, 1], atraso = 0, semilla = 1, cadaTic }) {
+export function juegaEnRed({ nivel = nivel1, estado = estadoJugando(null, nivel), mando, pasos, demora = 4, varia = 3, pierde = 0, latido = 6, ritmo = [1, 1], atraso = 0, semilla = 1, cadaTic }) {
   const azar = azarDe(semilla), enCamino = [[], []], eventos = [[], []], usadas = [[], []];
   let tic = 0, mensajes = 0, bytes = 0;
   const lados = [0, 1].map(yo => crearSincronia({
-    nivel: nivel1, estado, yo, latido: () => latido,
+    nivel, estado, yo, latido: () => latido,
     manda: m => {
       const texto = JSON.stringify(m), cola = enCamino[1 - yo];
       mensajes++; bytes += texto.length;

@@ -2,22 +2,15 @@
 // presentes dice quién está. No hay tablas: cuando los dos se van, la sala deja de existir.
 //
 // Una vez juntos se intenta la conexión directa. Si su red no la permite, la partida pasa por Supabase.
+import { azar, codigoNuevo } from './codigo.js';
 import { SUPABASE } from './config.js';
 import { crearDirecto, hayDirecto } from './directo.js';
 
-// Sin vocales, para que no salgan palabras, y sin 0/O ni 1/I/L, que se confunden al dictarlas.
-const LETRAS = 'BCDFGHJKMNPQRSTVWXYZ23456789';
-const LARGO = 4;
 const PLAZO_DIRECTO = 7000;     // ms para lograr la conexión directa
 const SIN_SEÑAL = 7000;         // ms sin oír nada para darla por caída
 const MEMORIA = 'limon-y-mora:sala';
 
 export const hayConfiguracion = () => /^https?:\/\//.test(SUPABASE.url) && !!SUPABASE.clave;
-export const limpiaCodigo = texto => [...String(texto).toUpperCase()].filter(l => LETRAS.includes(l)).slice(0, LARGO).join('');
-export const codigoCompleto = codigo => codigo.length === LARGO;
-
-const azar = cuantos => [...crypto.getRandomValues(new Uint32Array(cuantos))];
-const codigoNuevo = () => azar(LARGO).map(n => LETRAS[n % LETRAS.length]).join('');
 
 // La ficha permite volver al mismo puesto si la página se recarga.
 const memoriaDeSesion = {

@@ -28,9 +28,11 @@ function configura() {
   const dato = nombre => (process.env[nombre] || process.env[`NEXT_PUBLIC_${nombre}`] || '').trim();
   const datos = { url: dato('SUPABASE_URL'), clave: dato('SUPABASE_PUBLISHABLE_KEY') };
   const problema = revisa(datos);
-  if (problema && problema !== 'vacio') { console.error(`Revisa .env: ${problema}`); process.exit(1); }
+  if (problema && problema !== 'vacio') { console.error(`Revisa ${process.env.VERCEL ? 'las variables de Vercel' : '.env'}: ${problema}`); process.exit(1); }
   if (problema) {
-    const aviso = 'Supabase sin configurar: llena .env para jugar en dos dispositivos.';
+    const aviso = process.env.VERCEL
+      ? 'Faltan SUPABASE_URL y SUPABASE_PUBLISHABLE_KEY. Agrégalas en Vercel, en Environment Variables, y vuelve a desplegar.'
+      : 'Supabase sin configurar: llena .env para jugar en dos dispositivos.';
     // Publicar así dejaría el juego a medias sin que nadie se dé cuenta.
     if (process.env.VERCEL || process.argv.includes('--exige')) { console.error(aviso); process.exit(1); }
     console.warn(aviso);

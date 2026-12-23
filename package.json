@@ -1,6 +1,6 @@
 {
   "name": "limon-y-mora",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "description": "Juego cooperativo de plataformas y puzzles para dos frutas",
   "private": true,
   "type": "module",

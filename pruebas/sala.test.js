@@ -1,8 +1,10 @@
 // Las salas: crear, entrar con código, perder el contacto y volver. Contra un Supabase simulado.
 import assert from 'node:assert/strict';
 import { after, before, describe, test } from 'node:test';
-import { abreSala, limpiaCodigo } from '../publico/src/en-linea/sala.js';
+import { limpiaCodigo } from '../publico/src/en-linea/codigo.js';
+import { abreSala } from '../publico/src/en-linea/sala.js';
 import { partidaEnLinea } from '../publico/src/partida/en-linea.js';
+import { nivelDe } from '../publico/src/niveles/index.js';
 import nivel1 from '../publico/src/niveles/nivel-1.js';
 import { RealtimeClient } from '../publico/vendor/supabase-realtime.js';
 import { supabaseSimulado } from './ayudas/supabase-simulado.js';
@@ -137,6 +139,24 @@ describe('salas', { concurrency: true }, () => {
 
     b.reiniciar(); await corre(.4);
     assert.ok(a.mundo.estado.t < .7 && b.mundo.estado.t < .7, 'el reloj debió volver a cero');
+
+    // Cualquiera de los dos elige el nivel.
+    b.elige(nivelDe(3)); await corre(.4);
+    assert.deepEqual([a, b].map(p => p.mundo.nivel.id), [3, 3]);
+    a.elige(nivelDe(5)); await corre(.4);
+    assert.deepEqual([a, b].map(p => p.mundo.nivel.id), [5, 5]);
+    assert.ok(a.jugando && b.jugando);
+
+    // Si Limón recarga la página, Mora le dice en qué nivel iban.
+    b.pausa(); await corre(.1);
+    lados[0].partida = partidaEnLinea({ nivel: nivel1, yo: 0, manda: m => limon.sala.manda(m), avisa() {} });
+    limon.recibe = m => lados[0].partida.recibe(m);
+    b.seguir(); await corre(.4);
+    assert.equal(lados[0].partida.mundo.nivel.id, 5);
+    assert.ok(lados[0].partida.jugando && b.jugando);
+    // Un nivel que no existe no daña nada.
+    limon.recibe({ t: 'pide', q: 'nueva', v: 99 }); await corre(.3);
+    assert.equal(lados[0].partida.mundo.nivel.id, 5);
     salen(limon, mora);
   });
 });

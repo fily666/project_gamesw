@@ -1,6 +1,6 @@
 import { CAJA } from '../fisica/constantes.js';
 import { rectPersiana } from '../fisica/colisiones.js';
-import { bloque, CREMA, disco, rodaja, SEÑAL, T, TAU, VINO } from './pincel.js';
+import { bloque, CREMA, disco, rodaja, SEÑAL, SEÑAL_CLARA, T, TAU, VINO } from './pincel.js';
 
 const entre = (antes, ahora, alfa) => antes + (ahora - antes) * alfa;
 
@@ -18,7 +18,8 @@ function marca(c, x, y, señal, r) {
   c.fillStyle = '#fff'; c.beginPath();
   if (señal === 'turquesa') c.arc(x, y, r, 0, TAU);
   else if (señal === 'tomate') c.rect(x - r * .9, y - r * .9, r * 1.8, r * 1.8);
-  else { c.moveTo(x, y - r * 1.1); c.lineTo(x + r * 1.1, y + r * .9); c.lineTo(x - r * 1.1, y + r * .9); }
+  else if (señal === 'lima') { c.moveTo(x, y - r * 1.1); c.lineTo(x + r * 1.1, y + r * .9); c.lineTo(x - r * 1.1, y + r * .9); }
+  else { c.moveTo(x, y - r * 1.3); c.lineTo(x + r * 1.3, y); c.lineTo(x, y + r * 1.3); c.lineTo(x - r * 1.3, y); }
   c.fill();
 }
 
@@ -38,7 +39,7 @@ function ascensor(c, { x0, x1, abajo, arriba, oye }, a, alfa) {
   const parpadea = a.aviso > 0 && a.aviso * 6 % 1 > .5;
   c.fillStyle = '#4b123640'; c.fillRect(X + w / 2 - 3, arriba * T, 6, (abajo - arriba + 1) * T);
   bloque(c, X, y, w, 15, 5, SEÑAL[oye]);
-  bloque(c, X, y, w, 6, 4, parpadea ? '#fff' : '#a6e07f');
+  bloque(c, X, y, w, 6, 4, parpadea ? '#fff' : SEÑAL_CLARA[oye]);
   marca(c, X + w / 2, y + 10, oye, 3.4);
 }
 

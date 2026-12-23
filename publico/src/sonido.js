@@ -9,6 +9,7 @@ export function despierta() {
   } catch { /* sin audio el juego sigue igual */ }
 }
 
+export const suenaActivo = () => activo;
 export function alterna() { activo = !activo; return activo; }
 
 function tono(desde, hasta, dura, { onda = 'triangle', volumen = .12, espera = 0 } = {}) {

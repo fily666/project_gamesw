@@ -1,6 +1,8 @@
-// El aviso que aparece sobre el juego: elegir modo, sala, pausa, perder y ganar.
+// El aviso que aparece sobre el juego: elegir modo o nivel, sala, pausa, perder y ganar.
 import { esTactil } from '../entrada/tactil.js';
+import { limpiaCodigo, LETRAS } from '../en-linea/codigo.js';
 import { abreAyuda } from './ayuda.js';
+import { tarjetas } from './niveles.js';
 
 const $ = id => document.getElementById(id);
 let alEntrar = null;
@@ -13,41 +15,61 @@ const dibujoVaso = ({ ganado, nombre, color }) => `
     </svg>${nombre}<span class="sr">${ganado ? ', conseguido' : ', no conseguido'}</span>
   </li>`;
 
-function boton({ texto, al, suave }) {
+function boton({ texto, al, suave, celular }) {
   const b = document.createElement('button');
   b.type = 'button'; b.textContent = texto;
-  if (suave) b.className = 'suave';
+  b.classList.toggle('suave', !!suave);
+  b.classList.toggle('solo-celular', !!celular);
   b.addEventListener('click', () => al(b));
   return b;
 }
 
+const primero = () => $('niveles').querySelector('[data-primero]') ?? $('acciones').querySelector('button');
+
 export const cartel = {
   visible: () => !$('cartel').hidden,
   oculta() { $('cartel').hidden = true; },
-  /** Lo que hace Enter: el primer botón. */
-  principal() { $('acciones').querySelector('button')?.click(); },
-  enfoca() { $('acciones').querySelector('button')?.focus({ preventScroll: true }); },
+  /** Lo que hace Enter: el nivel que toca o el primer botón. */
+  principal() { primero()?.click(); },
+  enfoca() { primero()?.focus({ preventScroll: true }); },
 
   /**
-   * `botones` es [{ texto, al, suave }]; siempre se agrega Ayuda.
+   * `botones` es [{ texto, al, suave, celular }]; siempre se agrega Ayuda. `celular` es solo para ese tamaño.
+   * `niveles(nivel)` muestra las tarjetas y recibe el que se elija.
    * `entrada` es { valor, al(texto) } para pedir el código de una sala.
    */
-  muestra({ titulo, texto = '', codigo, vasos, entrada, botones = [] }) {
+  muestra({ titulo, texto = '', codigo, vasos, niveles, entrada, botones = [] }) {
     $('titulo').textContent = titulo;
     $('texto').textContent = texto;
+    $('texto').hidden = !texto;
     $('codigo').hidden = !codigo;
     $('codigo').replaceChildren(...[...codigo ?? ''].map(letra => Object.assign(document.createElement('span'), { textContent: letra })));
     $('vasos').hidden = !vasos;
     if (vasos) $('vasos').innerHTML = vasos.map(dibujoVaso).join('');
+    $('niveles').hidden = !niveles;
+    $('niveles').replaceChildren(...niveles ? tarjetas(niveles) : []);
     $('entrada').hidden = !entrada;
-    if (entrada) { $('casilla').value = entrada.valor ?? ''; alEntrar = entrada.al; }
+    if (entrada) { $('casilla').value = entrada.valor ?? ''; $('casilla').readOnly = esTactil(); alEntrar = entrada.al; }
     $('acciones').replaceChildren(...[...botones, { texto: 'Ayuda', al: abreAyuda, suave: true }].map(boton));
     $('cartel').hidden = false;
+    $('cartel').firstElementChild.scrollTop = 0;
     // Para lectores de pantalla. El código va separado para que lo deletreen.
     $('aviso').textContent = `${titulo}. ${codigo ? [...codigo].join(' ') + '. ' : ''}${texto}`;
-    // En el celular no se enfoca la casilla: el teclado taparía el cartel.
     if (entrada && !esTactil()) $('casilla').focus({ preventScroll: true }); else cartel.enfoca();
   },
 };
 
 $('entrada').addEventListener('submit', e => { e.preventDefault(); alEntrar?.($('casilla').value); });
+
+/* En pantalla táctil el código se escribe con estas teclas: solo están las letras que se usan, y el
+   teclado del celular no tapa el juego. */
+$('letras').append(...[...LETRAS, '⌫'].map(letra => {
+  const borra = letra === '⌫', b = document.createElement('button');
+  b.type = 'button'; b.textContent = letra;
+  if (borra) { b.className = 'borra'; b.setAttribute('aria-label', 'Borrar'); }
+  b.addEventListener('click', () => {
+    const { value } = $('casilla');
+    $('casilla').value = borra ? value.slice(0, -1) : limpiaCodigo(value + letra);
+  });
+  return b;
+}));

@@ -1,11 +1,14 @@
 // Los pasos para jugar en dos dispositivos: crear o entrar a una sala, esperar, jugar y volver si se corta.
 import { esTactil } from '../entrada/tactil.js';
 import * as textos from '../interfaz/textos.js';
+import { mantenEncendida } from '../interfaz/pantalla.js';
+import { NIVELES } from '../niveles/index.js';
 import { partidaEnLinea } from '../partida/en-linea.js';
-import { abreSala, codigoCompleto, hayConfiguracion, limpiaCodigo } from './sala.js';
+import { codigoCompleto, limpiaCodigo } from './codigo.js';
+import { abreSala, hayConfiguracion } from './sala.js';
 
 /** `muestra` pone un cartel, `usa` cambia la partida que se ve y `alSalir` vuelve al inicio. */
-export function crearMenu({ nivel, muestra, usa, avisa, alSalir }) {
+export function crearMenu({ muestra, usa, avisa, alSalir }) {
   let sala = null, partida = null, jugaron = false;
 
   const salir = texto => ({ texto, al: sale, suave: true });
@@ -30,12 +33,13 @@ export function crearMenu({ nivel, muestra, usa, avisa, alSalir }) {
     const esta = sala = abreSala({ codigo, avisa: (que, dato) => { if (sala === esta) atiende[que]?.(dato); } });
     const yo = esta.puesto;
     partida = partidaEnLinea({
-      nivel, yo, manda: esta.manda,
+      nivel: NIVELES[0], yo, manda: esta.manda,
       // Por Supabase se manda menos seguido, para cuidar el cupo de mensajes.
       latido: () => esta.via === 'supabase' ? 12 : 6,
       avisa(que) { if (que === 'juega') jugaron = true; avisa(que); },
     });
     usa(partida);
+    mantenEncendida(true);           // si se apaga mientras espera, se cae la sala
   }
 
   const atiende = {
@@ -46,10 +50,8 @@ export function crearMenu({ nivel, muestra, usa, avisa, alSalir }) {
     },
     juntas() { muestra({ ...textos.enlazando(1 - sala.puesto), botones: [salir('Salir')] }); },
     lista() {
-      muestra({
-        ...jugaron ? textos.VOLVIO : textos.listos(sala.puesto, esTactil()),
-        botones: [{ texto: jugaron ? 'Seguir' : 'Jugar', al: () => partida.seguir() }, salir('Salir')],
-      });
+      if (jugaron) muestra({ ...textos.VOLVIO, botones: [{ texto: 'Seguir', al: () => partida.seguir() }, salir('Salir')] });
+      else muestra({ ...textos.listos(sala.puesto, esTactil()), niveles: n => partida.elige(n), botones: [salir('Salir')] });
     },
     mensaje(m) { partida.recibe(m); },
     caida() {
@@ -73,6 +75,7 @@ export function crearMenu({ nivel, muestra, usa, avisa, alSalir }) {
   function cierra() {
     sala?.sale();
     sala = null; jugaron = false;
+    mantenEncendida(false);
   }
   function sale() {
     cierra();

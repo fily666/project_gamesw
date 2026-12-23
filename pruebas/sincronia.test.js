@@ -4,7 +4,8 @@ import { describe, test } from 'node:test';
 import { RETRASO } from '../publico/src/en-linea/sincronia.js';
 import { crearMundo, paso } from '../publico/src/fisica/mundo.js';
 import nivel1 from '../publico/src/niveles/nivel-1.js';
-import { juegaNivel1 } from './ayudas/bot-nivel-1.js';
+import { NIVELES } from '../publico/src/niveles/index.js';
+import { juega } from './ayudas/bot.js';
 import { pon } from './ayudas/mundo.js';
 import { azarDe, estadoJugando, juegaEnRed } from './ayudas/red-simulada.js';
 
@@ -60,17 +61,17 @@ for (const [nombre, red] of Object.entries(REDES)) test(`con red «${nombre}» l
   assert.ok(comparados >= 20, `muy pocas partidas terminaron: ${comparados}`);
 });
 
-test('el bot gana el nivel 1 en línea, con el mismo tiempo en los dos lados', () => {
+for (const nivel of NIVELES) test(`el bot gana el nivel ${nivel.id} en línea, con el mismo tiempo en los dos lados`, () => {
   // Se graban las teclas del bot y se repiten, cada fruta desde su lado.
-  const { teclas, mundo } = juegaNivel1();
+  const { teclas, mundo } = juega(nivel.id);
   for (const red of Object.values(REDES)) {
     const { lados, eventos } = juegaEnRed({
-      mando: (yo, { ahora }) => teclas[ahora]?.[yo] ?? QUIETA, pasos: 6000, ...red,
+      nivel, mando: (yo, { ahora }) => teclas[ahora]?.[yo] ?? QUIETA, pasos: 6000, ...red,
     });
     for (const yo of [0, 1]) {
       assert.equal(lados[yo].estadoSeguro().fase, 'gana', `lado ${yo}`);
       assert.equal(cuenta(eventos[yo], 'gana'), 1);
-      assert.equal(cuenta(eventos[yo], 'calco'), nivel1.calcos.length);
+      assert.equal(cuenta(eventos[yo], 'calco'), nivel.calcos.length);
       assert.equal(Math.floor(lados[yo].estadoSeguro().t), Math.floor(mundo.estado.t));
     }
     assert.deepEqual(lados[0].estadoSeguro(), lados[1].estadoSeguro());

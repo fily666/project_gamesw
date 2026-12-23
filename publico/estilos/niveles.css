@@ -1,0 +1,80 @@
+/* Las tarjetas para elegir nivel */
+.cartel>div:has(.niveles:not([hidden])) {
+  max-width: 880px;
+  width: 100%;
+}
+
+.niveles {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 14px;
+  width: 100%;
+}
+
+.cartel .niveles button {
+  position: relative;
+  display: grid;
+  align-content: start;
+  justify-items: center;
+  gap: 6px;
+  min-height: 0;
+  padding: 0 0 12px;
+  background: #fff;
+  color: #3b0c2b;
+  font-size: 15px;
+  line-height: 1.15;
+  border-radius: 12px;
+  overflow: hidden;
+}
+
+@media (hover: hover) {
+  .cartel .niveles button:hover {
+    background: #ffe9b0;
+  }
+}
+
+.niveles canvas {
+  width: 100%;
+  height: auto;
+}
+
+.niveles b {
+  position: absolute;
+  top: 6px;
+  left: 6px;
+  display: grid;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  background: var(--limon);
+  font-size: 18px;
+}
+
+.niveles button:nth-child(even) b {
+  background: var(--mora);
+  color: #fff;
+}
+
+.niveles .nombre {
+  padding-inline: 6px;
+  min-height: 2.3em;
+  display: grid;
+  place-items: center;
+}
+
+.ganados {
+  display: flex;
+  gap: 5px;
+}
+
+.ganados svg {
+  width: 17px;
+  height: 20px;
+}
+
+@media (max-width: 640px) {
+  .niveles {
+    grid-template-columns: repeat(auto-fit, minmax(112px, 1fr));
+  }
+}

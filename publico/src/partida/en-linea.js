@@ -1,8 +1,9 @@
-// Una fruta en cada dispositivo. Limón (0) decide cuándo empieza y con qué estado; Mora (1) se lo pide.
+// Una fruta en cada dispositivo. Limón (0) decide cuándo empieza, en qué nivel y con qué estado; Mora (1) se lo pide.
 import { mandos } from '../entrada/mandos.js';
 import { crearSincronia } from '../en-linea/sincronia.js';
 import { DT } from '../fisica/constantes.js';
 import { crearMundo } from '../fisica/mundo.js';
+import { nivelDe } from '../niveles/index.js';
 
 /** Lo que llega de afuera debe parecerse al estado de verdad antes de usarlo. */
 function mismaForma(a, b) {
@@ -14,8 +15,8 @@ function mismaForma(a, b) {
 
 /** Además de 'juega' y 'pausa', avisa 'pausa-ajena' cuando la pide el otro lado. */
 export function partidaEnLinea({ nivel, yo, manda, avisa, latido }) {
-  const nuevo = () => crearMundo(nivel).estado;
-  const sirve = e => mismaForma(e && { ...e, caida: null }, nuevo());
+  const nuevo = (de = nivel) => crearMundo(de).estado;
+  const sirve = (e, de) => mismaForma(e && { ...e, caida: null }, nuevo(de));
   let mundo = crearMundo(nivel), sinc = null, momento = 'lista';
   let numero = 0, orden = null, callado = 0;      // cada arranque lleva un número, para no mezclar mensajes
   let sobra = 0, pendientes = [];
@@ -30,11 +31,12 @@ export function partidaEnLinea({ nivel, yo, manda, avisa, latido }) {
   }
   function ordena(estado) {
     numero = Math.max(Date.now(), numero + 1);
-    orden = { t: 'empieza', p: numero, e: { ...structuredClone(estado), fase: 'juega' } };
+    orden = { t: 'empieza', p: numero, v: nivel.id, e: { ...structuredClone(estado), fase: 'juega' } };
     manda(orden);
     arranca(orden.e);
   }
   const sigue = () => ordena(sinc && momento !== 'final' ? sinc.estadoSeguro() : nuevo());
+  const cambia = otro => { nivel = otro; ordena(nuevo()); };
 
   /** Al corregir una suposición la fruta puede brincar. Se guarda la diferencia y se borra de a poco. */
   function sinBrincos(cambia) {
@@ -79,15 +81,27 @@ export function partidaEnLinea({ nivel, yo, manda, avisa, latido }) {
       return eventos;
     },
     recibe(m) {
-      if (m.t === 'empieza' && yo === 1 && m.p !== numero && Number.isInteger(m.p) && sirve(m.e)) { numero = m.p; arranca(m.e); return; }
-      if (m.t === 'pide' && yo === 0) { if (m.q === 'nueva') ordena(nuevo()); else if (momento !== 'juega') sigue(); return; }
+      if (m.t === 'empieza' && yo === 1) {
+        const de = nivelDe(m.v);
+        if (de && m.p !== numero && Number.isInteger(m.p) && sirve(m.e, de)) { numero = m.p; nivel = de; arranca(m.e); }
+        return;
+      }
+      if (m.t === 'pide' && yo === 0) {
+        const de = nivelDe(m.v) ?? nivel;
+        if (m.q === 'nueva') cambia(de);
+        // Si este lado recargó la página ya no sabe en qué nivel iban: lo dice Mora.
+        else if (!sinc) cambia(de);
+        else if (momento !== 'juega') sigue();
+        return;
+      }
       if (m.p !== numero || !sinc) return;
       if (m.t === 'pausa' && momento === 'juega') { momento = 'pausa'; avisa('pausa-ajena'); return; }
       if (m.t === 'foto' && !sirve(m.e)) return;
       if ((m.t === 'm' || m.t === 'foto') && momento !== 'pausa') pendientes.push(...sinBrincos(() => sinc.recibe(m)));
     },
-    seguir() { if (yo === 0) sigue(); else manda({ t: 'pide', q: 'sigue' }); },
-    reiniciar() { if (yo === 0) ordena(nuevo()); else manda({ t: 'pide', q: 'nueva' }); },
+    seguir() { if (yo === 0) sigue(); else manda({ t: 'pide', q: 'sigue', v: nivel.id }); },
+    reiniciar() { this.elige(nivel); },
+    elige(otro) { if (yo === 0) cambia(otro); else manda({ t: 'pide', q: 'nueva', v: otro.id }); },
     pausa() { if (momento === 'juega') { momento = 'pausa'; manda({ t: 'pausa', p: numero }); avisa('pausa'); } },
     /** Se cayó la conexión: queda en pausa sin avisarle a nadie. */
     detiene() { if (momento === 'juega') momento = 'pausa'; },

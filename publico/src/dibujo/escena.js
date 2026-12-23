@@ -1,4 +1,5 @@
 // Junta todos los dibujos en el orden correcto. Lee el mundo, nunca lo cambia.
+import { crearMundo } from '../fisica/mundo.js';
 import { charcos } from './charcos.js';
 import { crearChispas } from './chispas.js';
 import { pintaFondo } from './fondo.js';
@@ -12,11 +13,12 @@ const GIRO_PALANCA = .6;
 export function crearEscena(lienzo) {
   const c = lienzo.getContext('2d'), chispas = crearChispas();
   const calma = matchMedia('(prefers-reduced-motion: reduce)');
-  let fondo = null, escala = 1, reloj = 0, giros = [];
+  let fondo = null, pintado = null, escala = 1, reloj = 0, giros = [];
 
   /** `alfa` (0 a 1) es cuánto se avanzó hacia el siguiente paso de física. */
   function dibuja(mundo, alfa, dt, pistas = null) {
     const { nivel, estado } = mundo;
+    if (nivel !== pintado) pinta(nivel);
     if (!calma.matches) reloj += dt;
     giros = nivel.palancas.map((_, i) => {
       const antes = giros[i] ?? GIRO_PALANCA;
@@ -42,9 +44,14 @@ export function crearEscena(lienzo) {
     const ancho = lienzo.clientWidth || 960, densidad = Math.min(2.5, devicePixelRatio || 1);
     lienzo.width = Math.round(ancho * densidad);
     lienzo.height = Math.round(ancho * densidad / 1.6);
-    escala = lienzo.width / (mundo.nivel.mapa[0].length * T);
-    fondo = pintaFondo(mundo.nivel, lienzo.width, lienzo.height, escala);
+    pintado = null;
     dibuja(mundo, 1, 0);
+  }
+
+  function pinta(nivel) {
+    escala = lienzo.width / (nivel.mapa[0].length * T);
+    fondo = pintaFondo(nivel, lienzo.width, lienzo.height, escala);
+    pintado = nivel; giros = [];
   }
 
   return {
@@ -52,6 +59,18 @@ export function crearEscena(lienzo) {
     limpia: chispas.limpia,
     salpica: (...datos) => { if (!calma.matches) chispas.salpica(...datos); },
   };
+}
+
+/** El nivel en chiquito, para elegirlo. */
+export function miniatura(nivel, ancho) {
+  const escala = ancho / (nivel.mapa[0].length * T);
+  const lamina = pintaFondo(nivel, ancho, Math.round(ancho / 1.6), escala), c = lamina.getContext('2d');
+  const mundo = crearMundo(nivel);
+  nivel.vasos.forEach(v => vaso(c, v, 1, 0));
+  mecanismos(c, mundo, 1, nivel.palancas.map(() => GIRO_PALANCA));
+  for (const i of [1, 0]) fruta(c, mundo.estado, i, 1, 1);
+  charcos(c, nivel, 0);
+  return lamina;
 }
 
 /** Letreros sobre cada fruta al empezar, hasta que se mueva: sus tres teclas, o «Tú» si se juega en línea. */

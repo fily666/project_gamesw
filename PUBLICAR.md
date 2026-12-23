@@ -70,7 +70,7 @@ Hazlo con **dos dispositivos en redes distintas**, por ejemplo un computador con
 | Mensaje | Qué revisar |
 |---|---|
 | «Falta conectar Supabase» | `.env` está vacío, o no reiniciaste con `npm start` después de llenarlo |
-| Vercel dice «Supabase sin configurar» | Faltan las dos variables en Vercel: `npx vercel env add` |
+| Vercel dice «Faltan SUPABASE_URL…» y «exited with 1» | Agrega las dos variables en **Environment Variables** del proyecto y luego, en **Deployments**, toca **Redeploy** |
 | «No se pudo conectar» | La dirección o la clave en `.env`, si el proyecto de Supabase está pausado y el paso 4 de Supabase |
 | «Esperando a la otra persona» y no avanza | Que el código sea el mismo y que quien creó la sala tenga el juego abierto |
 

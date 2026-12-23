@@ -28,6 +28,7 @@ export function partidaLocal({ nivel, avisa }) {
       juega();
     },
     reiniciar() { mundo = crearMundo(nivel); juega(); },
+    elige(otro) { nivel = otro; mundo = crearMundo(nivel); juega(); },
     pausa() { if (mundo.estado.fase === 'juega') { mundo.estado.fase = 'pausa'; avisa('pausa'); } },
   };
 }

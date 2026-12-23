@@ -2,7 +2,8 @@
 export const T = 30;                 // píxeles de dibujo por casilla
 export const TAU = Math.PI * 2;
 
-export const SEÑAL = { turquesa: '#00a7a0', tomate: '#e8402a', lima: '#5cb531' };
+export const SEÑAL = { turquesa: '#00a7a0', tomate: '#e8402a', lima: '#5cb531', azul: '#2563d9' };
+export const SEÑAL_CLARA = { turquesa: '#7fdcd6', tomate: '#ff9a86', lima: '#a6e07f', azul: '#93b6ff' };
 export const VINO = '#4b1236';
 export const CREMA = '#fff1e0';
 export const LIMON = { base: '#ffd21f', luz: '#fff3a0', sombra: '#f0b000' };

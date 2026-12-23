@@ -48,6 +48,12 @@ canvas {
   border-radius: 0 0 12px 12px;
 }
 
+.datos {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 20px;
+}
+
 .dato {
   display: flex;
   align-items: center;
@@ -83,8 +89,10 @@ button {
   touch-action: manipulation;
 }
 
-button:hover {
-  background: #823165;
+@media (hover: hover) {
+  button:hover {
+    background: #823165;
+  }
 }
 
 :focus-visible {

@@ -48,7 +48,7 @@ export default {
   ],
 
   // Conexiones: botones y palancas DAN una señal; persianas y ascensores la OYEN.
-  // Las señales son los colores de src/dibujo/pincel.js: turquesa, tomate, lima.
+  // Las señales son los colores de src/dibujo/pincel.js: turquesa, tomate, lima, azul.
   botones: [
     { x: 25.4, y: 13, da: 'turquesa' },
     { x: 13, y: 13, da: 'turquesa' },
@@ -62,8 +62,9 @@ export default {
   ascensores: [{ x0: 1, x1: 4, abajo: 13, arriba: 8, oye: 'lima' }],
   cajas: [{ x: 12.3, y: 8 }],
 
-  // Solo adorno, en píxeles de dibujo (30 por casilla).
+  // Solo adorno, en píxeles de dibujo (30 por casilla). Los que hay están en src/dibujo/adornos.js.
   decorado: {
+    pared: { arriba: '#ffc4b2', abajo: '#ffa492' },
     rodajas: [
       { x: 415, y: 122, r: 88, borde: '#ffd9c4', centro: '#ffb79f' },
       { x: 760, y: 84, r: 74, borde: '#ffd9c4', centro: '#ffb79f' },

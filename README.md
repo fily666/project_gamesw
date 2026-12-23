@@ -2,7 +2,7 @@
 
 Juego cooperativo para dos frutas en un puesto de jugos. Cada una camina por su propio jugo, el de la otra la arruina y el jabón arruina a las dos. Se gana cuando ambas llenan su vaso a la vez.
 
-Se juega de dos formas: las dos frutas **en un dispositivo**, o una **en cada dispositivo**, que se juntan con un código de 4 letras.
+Tiene cinco niveles: el puesto de jugos, la nevera, la bodega, la azotea y la gran licuadora. Se juega de dos formas: las dos frutas **en un dispositivo**, o una **en cada dispositivo**, que se juntan con un código de 4 letras.
 
 ## Jugar
 
@@ -23,6 +23,14 @@ En dos dispositivos cada quien mueve su fruta con cualquiera de los dos grupos d
 
 P pausa, R reinicia, M quita el sonido. Las instrucciones completas están en el botón Ayuda, que aparece al empezar y en la pausa. En pantalla táctil cada fruta tiene sus botones.
 
+### En el celular
+
+El juego va siempre horizontal. En Android se pone a pantalla completa al tocar el primer botón. En iPhone el navegador no deja hacerlo, así que la página se gira sola: basta con acostar el celular hacia la izquierda, aunque tenga la rotación bloqueada.
+
+El dedo se puede deslizar de una flecha a la otra sin levantarlo, y tocar entre una flecha y el salto hace las dos cosas. Reiniciar y Sonido están en la pausa.
+
+Si se agrega a la pantalla de inicio, abre como una aplicación, sin las barras del navegador.
+
 Para jugar en dos dispositivos falta conectar Supabase. Ese paso y cómo publicarlo están en [PUBLICAR.md](PUBLICAR.md).
 
 ## Probar
@@ -32,14 +40,15 @@ npm install
 npm test
 ```
 
-Un bot juega el nivel 1 completo. Otras pruebas revisan las reglas, que cada nivel esté bien armado, que las salas junten a los jugadores correctos y que en línea los dos vean la misma partida aunque la red sea mala. No necesitan internet ni cuenta: usan un Supabase simulado.
+Un bot juega los cinco niveles completos y gana los tres vasos en cada uno. Otras pruebas revisan las reglas, que cada nivel esté bien armado, que las salas junten a los jugadores correctos y que en línea los dos vean la misma partida aunque la red sea mala. No necesitan internet ni cuenta: usan un Supabase simulado.
 
 ## Carpetas
 
 ```text
 publico/            lo único que se publica
   index.html          la página
-  estilos/            un archivo por zona de la página
+  app.webmanifest     nombre, icono y posición al agregarlo a la pantalla de inicio
+  estilos/            un archivo por zona de la página; celular.css va de último
   vendor/             la librería oficial de Supabase, empaquetada
   src/
     main.js           arranque y ciclo del juego: conecta todo lo demás
@@ -56,12 +65,13 @@ publico/            lo único que se publica
     en-linea/         jugar en dos dispositivos
       config.js         datos de Supabase; se genera desde .env
       menu.js           los pasos en pantalla: crear, entrar, esperar, volver
+      codigo.js         las letras del código de una sala
       sala.js           junta a dos jugadores con un código
       directo.js        conexión directa entre los dos navegadores
       sincronia.js      que los dos vean la misma partida
     dibujo/           pinta el mundo, nunca lo cambia
     entrada/          teclado y pantalla táctil
-    interfaz/         carteles, ayuda, marcador y textos
+    interfaz/         carteles, niveles, ayuda, marcador, textos y pantalla horizontal
     sonido.js
     guardado.js       mejor partida, en el navegador
 pruebas/
@@ -75,7 +85,9 @@ vercel.json         cómo se publica
 | Quiero… | Archivo |
 |---|---|
 | Que salten más o corran menos | `publico/src/fisica/constantes.js` |
-| Mover una plataforma o un botón | `publico/src/niveles/nivel-1.js` |
+| Mover una plataforma o un botón | `publico/src/niveles/nivel-1.js` … `nivel-5.js` |
+| Dar más o menos tiempo en un nivel | `metaSegundos`, en ese mismo archivo |
+| Cambiar los botones del celular | `publico/estilos/celular.css` |
 | Cambiar la cara de una fruta | `publico/src/dibujo/frutas.js` |
 | Cambiar un mensaje | `publico/src/interfaz/textos.js` |
 | Cambiar las instrucciones | `publico/index.html`, dentro de `<dialog id="ayuda">` |
@@ -89,9 +101,10 @@ Por eso todo lo que hay en `fisica/` debe dar **exactamente** lo mismo en cualqu
 
 ## Agregar un nivel
 
-1. Copia `publico/src/niveles/nivel-1.js` como `nivel-2.js`, cámbiale el `id` y dibuja el mapa. La leyenda está arriba del archivo.
-2. Conecta los mecanismos por color: un botón **da** `'turquesa'` y una persiana **oye** `'turquesa'`.
-3. Agrégalo a la lista de `publico/src/niveles/index.js`.
-4. Corre `npm test`: avisa si el mapa quedó mal cerrado, si algo no tiene piso o si un botón no abre nada.
+1. Copia `publico/src/niveles/nivel-1.js` como `nivel-6.js`, cámbiale el `id` y dibuja el mapa. La leyenda está arriba del archivo.
+2. Conecta los mecanismos por color: un botón **da** `'turquesa'` y una persiana o un ascensor **oye** `'turquesa'`. Hay cuatro colores: turquesa, tomate, lima y azul.
+3. Agrégalo a la lista de `publico/src/niveles/index.js`. Con eso ya sale en la pantalla de niveles.
+4. Escribe en `pruebas/ayudas/guiones.js` cómo se gana. El bot sigue ese guion.
+5. Corre `npm test`: avisa si el mapa quedó mal cerrado, si algo no tiene piso, si un botón no abre nada o si el nivel no se puede ganar.
 
-Todavía falta el paso de un nivel al siguiente: `publico/src/main.js` siempre abre el primero. La ayuda de `publico/index.html` también menciona los 60 segundos y las 8 calcomanías del nivel 1.
+Para que nadie quede atrapado, piensa qué pasa si una fruta avanza sin la otra. En el nivel 3, por ejemplo, hay un botón arriba para que Limón le abra a Mora si subió solo.

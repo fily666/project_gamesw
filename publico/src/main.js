@@ -9,18 +9,20 @@ import { guardaMejor } from './guardado.js';
 import { ayudaAbierta, escuchaAyuda } from './interfaz/ayuda.js';
 import { cartel } from './interfaz/cartel.js';
 import { marcador } from './interfaz/marcador.js';
-import { esperaA, inicio, PAUSA, pausaAjena, textoGana, textoPierde } from './interfaz/textos.js';
-import { NIVELES } from './niveles/index.js';
+import { ponHorizontal } from './interfaz/pantalla.js';
+import { ELIGE_NIVEL, esperaA, inicio, PAUSA, pausaAjena, textoGana, textoPierde } from './interfaz/textos.js';
+import { NIVELES, siguienteDe } from './niveles/index.js';
 import { partidaLocal } from './partida/local.js';
 import * as sonido from './sonido.js';
 
 const TECLAS = [['A', 'W', 'D'], ['←', '↑', '→']];
 
 const $ = id => document.getElementById(id);
-const lienzo = $('lienzo'), escena = crearEscena(lienzo), nivel = NIVELES[0];
+const lienzo = $('lienzo'), escena = crearEscena(lienzo);
 
 let partida;                // la de este dispositivo o la de en línea: se manejan igual
 let detenida = false;       // hay una partida en pausa o terminada, lista para seguir
+let aviso = null;           // el cartel de esa partida, para volver a él desde los niveles
 let ultimo = 0;             // marca del cuadro anterior
 let paraFinal = 0;          // segundos que faltan para mostrar el cartel final
 
@@ -31,29 +33,41 @@ function muestra(contenido, seguible = false) {
   cartel.muestra(contenido);
 }
 const salir = { texto: 'Salir', al: () => partida.enLinea ? menu.sale() : aInicio(), suave: true };
-const conSeguir = (contenido, texto) =>
-  muestra({ ...contenido, botones: [{ texto, al: () => partida.seguir() }, salir] }, true);
+/** Un cartel con la partida detenida detrás: siempre deja ir a los niveles. */
+function conSeguir(contenido, ...botones) {
+  aviso = { ...contenido, botones: [...botones, { texto: 'Niveles', al: eligeNivel, suave: true }] };
+  muestra(aviso, true);
+}
+const seguir = texto => ({ texto, al: () => partida.seguir() });
+
+function eligeNivel() {
+  const botones = detenida
+    ? [{ texto: 'Volver', al: () => muestra(aviso, true), suave: true }, salir]
+    : [{ texto: 'Volver', al: aInicio, suave: true }];
+  muestra({ ...ELIGE_NIVEL, niveles: n => partida.elige(n), botones }, detenida);
+}
 
 function aInicio() {
-  usa(partidaLocal({ nivel, avisa: alCambiar }));
+  usa(partidaLocal({ nivel: partida?.mundo.nivel ?? NIVELES[0], avisa: alCambiar }));
   muestra({
     ...inicio(esTactil()),
     botones: [
-      { texto: 'En este dispositivo', al: () => partida.seguir() },
+      { texto: 'En este dispositivo', al: eligeNivel },
       { texto: 'En dos dispositivos', al: () => menu.abre() },
     ],
   });
 }
 
-const menu = crearMenu({ nivel, muestra, usa, avisa: alCambiar, alSalir: aInicio });
+const menu = crearMenu({ muestra, usa, avisa: alCambiar, alSalir: aInicio });
 
 function muestraFinal() {
-  const { estado } = partida.mundo;
-  if (estado.fase === 'pierde') { const t = textoPierde(estado.caida); return conSeguir(t, t.boton); }
+  const { nivel, estado } = partida.mundo, siguiente = siguienteDe(nivel);
+  if (estado.fase === 'pierde') return conSeguir(textoPierde(estado.caida), seguir('Reintentar'));
   const r = resultado(partida.mundo), record = guardaMejor(nivel.id, r.vasos, r.segundos);
   const juntas = calcosDe(partida.mundo, 0).juntas + calcosDe(partida.mundo, 1).juntas;
-  const t = textoGana(r, juntas, nivel.calcos.length, nivel.metaSegundos, record);
-  conSeguir(t, t.boton);
+  const texto = textoGana(r, juntas, nivel.calcos.length, nivel.metaSegundos, record, !!siguiente);
+  if (!siguiente) return conSeguir(texto, seguir('Jugar otra vez'));
+  conSeguir(texto, { texto: 'Siguiente nivel', al: () => partida.elige(siguiente) }, { ...seguir('Repetir'), suave: true });
 }
 
 /* ── Partida ── */
@@ -69,11 +83,17 @@ function usa(nueva) {
 /** La partida avisa cuando empieza o se detiene, sin importar quién lo pidió. */
 function alCambiar(que) {
   sueltaTodo();
-  if (que === 'pausa') return conSeguir(PAUSA, 'Seguir');
-  if (que === 'pausa-ajena') return conSeguir(pausaAjena(1 - partida.yo), 'Seguir');
+  if (que === 'pausa' || que === 'pausa-ajena') {
+    return conSeguir(que === 'pausa' ? PAUSA : pausaAjena(1 - partida.yo), seguir('Seguir'),
+      // En el celular estos dos no están a la vista, para no tocarlos por error al jugar.
+      { texto: 'Reiniciar', al: reiniciar, suave: true, celular: true },
+      { texto: textoSonido(), al: b => { alternaSonido(); b.textContent = textoSonido(); }, suave: true, celular: true });
+  }
   detenida = false;
   paraFinal = 0;
   escena.limpia();
+  const { id, nombre } = partida.mundo.nivel;
+  lienzo.setAttribute('aria-label', `Nivel ${id}: ${nombre}`);
   cartel.oculta();
   if (ayudaAbierta()) $('ayuda').close();
   lienzo.focus({ preventScroll: true });
@@ -82,9 +102,10 @@ function alCambiar(que) {
 function pausa() { if (partida.jugando) partida.pausa(); else if (detenida) partida.seguir(); }
 function reiniciar() { if (partida.jugando || detenida) partida.reiniciar(); }
 
+const textoSonido = () => `Sonido: ${sonido.suenaActivo() ? 'sí' : 'no'}`;
 function alternaSonido() {
   const activo = sonido.alterna();
-  $('bsonido').textContent = `Sonido: ${activo ? 'sí' : 'no'}`;
+  $('bsonido').textContent = textoSonido();
   $('bsonido').setAttribute('aria-pressed', activo);
   if (partida.jugando) lienzo.focus({ preventScroll: true });
 }
@@ -97,7 +118,7 @@ function atiende(evento) {
   if (tipo === 'calco') escena.salpica('calco', fruta, x, y, 10, 170);
   if (tipo === 'cae') { escena.salpica('cae', fruta, x, y - .4, 34, 330); paraFinal = 1; }
   if (tipo === 'gana') {
-    nivel.vasos.forEach(v => escena.salpica('gana', v.fruta, v.x, v.y - 2, 26, 300));
+    partida.mundo.nivel.vasos.forEach(v => escena.salpica('gana', v.fruta, v.x, v.y - 2, 26, 300));
     paraFinal = 1.1;
   }
 }
@@ -129,6 +150,7 @@ for (const tipo of ['click', 'keydown']) addEventListener(tipo, sonido.despierta
 // En línea se puede mirar otra ventana sin detener al otro; solo se pausa si esta queda oculta.
 addEventListener('blur', () => { sueltaTodo(); if (partida.jugando && !partida.enLinea) partida.pausa(); });
 document.addEventListener('visibilitychange', () => { if (document.hidden && partida.jugando) partida.pausa(); });
+$('cartel').addEventListener('click', e => { if (e.target.closest('button')) ponHorizontal(); });
 escuchaAyuda(cartel.enfoca);
 escuchaTactil($('tactil'));
 escuchaTeclado({
