@@ -1,4 +1,4 @@
-// En el celular el juego va siempre acostado. Donde el navegador lo permite (Android) se pone a pantalla completa y
+// En el celular el inicio se usa como sea que esté y el juego va siempre acostado. Donde el navegador lo permite (Android) se pone a pantalla completa y
 // se fija horizontal. Donde no (iPhone), estilos/celular.css gira la página y basta con girar el celular.
 const celular = matchMedia('(pointer: coarse) and (max-width: 600px), (pointer: coarse) and (max-height: 520px)');
 
@@ -9,6 +9,13 @@ export async function ponHorizontal() {
     await document.documentElement.requestFullscreen({ navigationUI: 'hide' });
     await screen.orientation.lock('landscape');
   } catch { /* sigue con la página girada */ }
+}
+
+/** Al volver al inicio, que se usa parado, se suelta lo anterior. */
+export function sueltaPantalla() {
+  if (!document.fullscreenElement) return;
+  try { screen.orientation.unlock(); } catch { /* no estaba fija */ }
+  document.exitFullscreen().catch(() => {});
 }
 
 let quiere = false, candado = null;

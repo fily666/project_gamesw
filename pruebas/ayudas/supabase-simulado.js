@@ -1,13 +1,32 @@
-// Un Supabase Realtime de mentira, con lo justo para probar las salas sin cuenta ni internet:
-// entrar a un canal, lista de presentes y mensajes. Habla el mismo formato que la librería oficial.
-// Suelto también sirve: node pruebas/ayudas/supabase-simulado.js 5190
+// Un Supabase de mentira, con lo justo para probar sin cuenta ni internet. Realtime: entrar a un canal, lista de
+// presentes y mensajes, en el mismo formato que la librería oficial. Con `cuentas`, también una base de datos de verdad
+// con supabase/instalar.sql, que se llama igual: POST /rest/v1/rpc/lm_...
 import { randomUUID } from 'node:crypto';
-import { fileURLToPath } from 'node:url';
+import { createServer } from 'node:http';
 import { WebSocketServer } from 'ws';
 
-export function supabaseSimulado(puerto = 0) {
+/** `pagina(pedido, respuesta)` atiende lo que no es de Supabase, para que `npm run demo` use un solo puerto. */
+export async function supabaseSimulado(puerto = 0, { cuentas = false, pagina = noHay } = {}) {
   const canales = new Map();                                   // tema → Map(conexión → { clave, datos, ref })
-  const servidor = new WebSocketServer({ port: puerto, host: '127.0.0.1' });
+  const base = cuentas && await (await import('./base-de-datos.js')).baseDeDatos({
+    avisa: (tema, evento, carga) => aTodos(`realtime:${tema}`, 'broadcast', { type: 'broadcast', event: evento, payload: carga }),
+  });
+  const web = createServer(async (pedido, respuesta) => {
+    const [, funcion] = pedido.url.match(/^\/rest\/v1\/rpc\/(\w+)$/) ?? [];
+    if (!funcion) return pagina(pedido, respuesta);
+    respuesta.setHeader('Access-Control-Allow-Origin', '*');
+    respuesta.setHeader('Access-Control-Allow-Headers', '*');
+    respuesta.setHeader('Content-Type', 'application/json');
+    if (pedido.method === 'OPTIONS') return respuesta.end();
+    if (!base) { respuesta.statusCode = 404; return respuesta.end('{"code":"PGRST202"}'); }
+    let cuerpo = '';
+    for await (const parte of pedido) cuerpo += parte;
+    try { respuesta.end(JSON.stringify(await base.llama(funcion, JSON.parse(cuerpo)))); } catch (error) {
+      respuesta.statusCode = 400;
+      respuesta.end(JSON.stringify({ message: error.message }));
+    }
+  });
+  const servidor = new WebSocketServer({ server: web });
   const cuenta = { mensajes: 0 };
 
   const estado = tema => {
@@ -57,12 +76,12 @@ export function supabaseSimulado(puerto = 0) {
     for (const otro of canales.get(nombreTema.toString())?.keys() ?? []) if (otro !== ws) { otro.send(trama); cuenta.mensajes += 2; }
   }
 
-  return new Promise(listo => servidor.on('listening', () => listo({
-    url: `http://127.0.0.1:${servidor.address().port}`, cuenta,
+  return new Promise((listo, falla) => web.on('error', falla).listen(puerto, '127.0.0.1', () => listo({
+    url: `http://127.0.0.1:${web.address().port}`, cuenta, base,
     /** Corta todas las conexiones, como si se fuera internet. */
     corta() { for (const ws of servidor.clients) ws.terminate(); },
-    cierra() { for (const ws of servidor.clients) ws.terminate(); servidor.close(); },
+    cierra() { for (const ws of servidor.clients) ws.terminate(); servidor.close(); web.close(); return base && base.cierra(); },
   })));
 }
 
-if (process.argv[1] === fileURLToPath(import.meta.url)) console.log((await supabaseSimulado(Number(process.argv[2]))).url);
+const noHay = (_, respuesta) => respuesta.writeHead(404).end();

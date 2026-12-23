@@ -1,5 +1,6 @@
 // Junta todos los dibujos en el orden correcto. Lee el mundo, nunca lo cambia.
 import { crearMundo } from '../fisica/mundo.js';
+import { loQueLleva } from '../avatar/puesto.js';
 import { charcos } from './charcos.js';
 import { crearChispas } from './chispas.js';
 import { pintaFondo } from './fondo.js';
@@ -15,6 +16,7 @@ export function crearEscena(lienzo) {
   const c = lienzo.getContext('2d'), chispas = crearChispas();
   const calma = matchMedia('(prefers-reduced-motion: reduce)');
   let fondo = null, pintado = null, escala = 1, reloj = 0, giros = [], rebotes = [];
+  let lleva = [null, null], dichos = [];         // lo puesto en cada fruta y lo que acaba de decir
 
   /** `alfa` (0 a 1) es cuánto se avanzó hacia el siguiente paso de física. */
   function dibuja(mundo, alfa, dt, pistas = null) {
@@ -35,11 +37,13 @@ export function crearEscena(lienzo) {
     nivel.calcos.forEach(({ fruta, x, y }, i) => {
       if (!estado.calcos[i]) calco(c, fruta, x * T, y * T + Math.sin(reloj * 2.5 + i) * 3);
     });
-    fruta(c, estado, 1, alfa, reloj);
-    fruta(c, estado, 0, alfa, reloj);
+    fruta(c, estado, 1, alfa, reloj, lleva[1]);
+    fruta(c, estado, 0, alfa, reloj, lleva[0]);
     charcos(c, nivel, reloj);
     chispas.dibuja(c, dt);
     if (pistas) letreros(c, estado, pistas);
+    dichos = dichos.filter(d => d && performance.now() < d.hasta);
+    for (const d of dichos) bocadillo(c, estado, d, nivel.mapa[0].length * T);
   }
 
   /** Ajusta la resolución al tamaño en pantalla y repinta el fondo. */
@@ -59,6 +63,10 @@ export function crearEscena(lienzo) {
 
   return {
     dibuja, medir,
+    /** Los avatares de Limón y Mora, o null: sus gorros y gafas también salen en el juego. */
+    viste(avatares) { lleva = avatares.map(a => a && loQueLleva(a)); },
+    /** Una frase sobre la fruta de quien la dijo. */
+    dice(fruta, texto) { dichos = [...dichos.filter(d => d.fruta !== fruta), { fruta, texto, hasta: performance.now() + 2600 }]; },
     limpia: chispas.limpia,
     tiembla(x, y) { if (!calma.matches) rebotes = [{ x, y, hace: 0 }, ...rebotes]; },
     salpica: (...datos) => { if (!calma.matches) chispas.salpica(...datos); },
@@ -76,6 +84,17 @@ export function miniatura(nivel, ancho) {
   for (const i of [1, 0]) fruta(c, mundo.estado, i, 1, 1);
   charcos(c, nivel, 0);
   return lamina;
+}
+
+function bocadillo(c, estado, { fruta: i, texto }, ancho) {
+  if (estado.caida?.fruta === i) return;
+  const f = estado.frutas[i];
+  c.font = '800 17px Figtree,sans-serif'; c.textAlign = 'center'; c.textBaseline = 'middle';
+  const w = c.measureText(texto).width + 24, x = f.x * T, y = Math.max(20, f.y * T - 88);
+  const cx = Math.max(w / 2 + 6, Math.min(ancho - w / 2 - 6, x));
+  c.fillStyle = '#fff'; c.beginPath(); c.moveTo(x - 7, y + 12); c.lineTo(x + 7, y + 12); c.lineTo(x, y + 23); c.fill();
+  bloque(c, cx - w / 2, y - 16, w, 31, 13, '#fff');
+  c.fillStyle = '#3b0c2b'; c.fillText(texto, cx, y);
 }
 
 /** Letreros sobre cada fruta al empezar, hasta que se mueva: sus tres teclas, o quién la mueve si se juega en línea. */

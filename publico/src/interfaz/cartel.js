@@ -1,7 +1,6 @@
-// El aviso que aparece sobre el juego: nombre, inicio, niveles, sala, pausa, perder y ganar.
+// El aviso que aparece encima del juego o del inicio: niveles, sala, pausa, perder y ganar.
 import { abreAyuda } from './ayuda.js';
 import { enfocaEntrada, ponEntrada } from './entrada.js';
-import { pantallaInicio } from './inicio.js';
 import { tarjetas } from './niveles.js';
 
 const $ = id => document.getElementById(id);
@@ -35,17 +34,17 @@ function acomoda() {
 export const cartel = {
   visible: () => !$('cartel').hidden,
   oculta() { $('cartel').hidden = true; },
-  /** Lo que hace Enter: el nivel que toca, el primer tipo de juego o el primer botón. */
+  /** Lo que hace Enter: el nivel que toca o el primer botón. */
   principal() { primero()?.click(); },
   enfoca() { primero()?.focus({ preventScroll: true }); },
 
   /**
-   * `botones` es [{ texto, al, suave, celular }]; siempre se agrega Ayuda. `celular` es solo para ese tamaño.
-   * `niveles(nivel)` muestra las tarjetas y recibe el que se elija.
-   * `entrada` es { tipo, valor, al(texto) } para escribir un código o un nombre.
-   * `inicio` es { perfil, modos, alNombre }: los tipos de juego y el panel de quien juega.
+   * `botones` es [{ texto, al, suave, celular }]; durante el juego se agrega Ayuda. `celular` es solo para ese tamaño.
+   * `niveles` es { marcas, al(nivel) }: muestra las tarjetas, con los vasos que ya se ganaron, y recibe el que se elija.
+   * `entrada` es { valor, al(texto) } para escribir un código.
+   * `extra` son nodos que van después del texto: lo que se ganó o los amigos para invitar.
    */
-  muestra({ titulo, texto = '', codigo, vasos, niveles, inicio, entrada, botones = [] }) {
+  muestra({ titulo, texto = '', codigo, vasos, niveles, entrada, extra = [], botones = [] }) {
     $('titulo').textContent = titulo;
     $('texto').textContent = texto;
     $('texto').hidden = !texto;
@@ -55,10 +54,10 @@ export const cartel = {
     if (vasos) $('vasos').innerHTML = vasos.map(dibujoVaso).join('');
     $('niveles').hidden = !niveles;
     $('niveles').replaceChildren(...niveles ? tarjetas(niveles) : []);
-    $('inicio').hidden = !inicio;
-    $('inicio').replaceChildren(...inicio ? pantallaInicio(inicio) : []);
+    $('extra').hidden = !extra.length;
+    $('extra').replaceChildren(...extra);
     const escribe = ponEntrada(entrada);
-    $('acciones').replaceChildren(...[...botones, { texto: 'Ayuda', al: abreAyuda, suave: true }].map(boton));
+    $('acciones').replaceChildren(...[...botones, ...document.documentElement.dataset.vista === 'juego' ? [{ texto: 'Ayuda', al: abreAyuda, suave: true }] : []].map(boton));
     $('cartel').hidden = false;
     acomoda();
     // Para lectores de pantalla. El código va separado para que lo deletreen.

@@ -12,22 +12,16 @@ export function cuantoTiempo(segundos) {
 
 /* Los carteles. Los botones con lo que hace cada uno se agregan en main.js y en-linea/menu.js. */
 
-export const PIDE_NOMBRE = { titulo: '¿Cómo te llamas?', texto: 'Así te ve la otra persona cuando juegan en dos dispositivos.' };
-export const CAMBIA_NOMBRE = { titulo: 'Cambia tu nombre', texto: 'Tus estadísticas se quedan igual.' };
-export const SIN_NOMBRE = 'Escribe un nombre con letras o números.';
-
-export const INICIO = { titulo: '¿Cómo van a jugar?' };
-export const EN_UNO = tactil => ({ nombre: 'En este dispositivo', detalle: `Las dos frutas aquí. Comparten ${tactil ? 'la pantalla' : 'el teclado'}.` });
-export const EN_DOS = { nombre: 'En dos dispositivos', detalle: 'Cada quien en el suyo. Se juntan con un código.' };
 export const ELIGE_NIVEL = { titulo: 'Elige el nivel' };
 
 export const PAUSA = { titulo: 'En pausa', texto: 'La partida te espera donde la dejaste.' };
 /* `quien` es el nombre de la otra persona, o el de su fruta si no se sabe. */
 export const pausaAjena = quien => ({ titulo: 'En pausa', texto: `${quien} puso pausa.` });
 
-export const EN_LINEA = { titulo: 'En dos dispositivos', texto: 'Uno crea la sala. El otro escribe el código para entrar.' };
+export const CON_CODIGO = { titulo: 'Entra a una sala', texto: 'Escribe el código que te pasaron.' };
 export const CONECTANDO = { titulo: 'Conectando…', texto: 'Toma unos segundos.' };
 export const SALA_ABIERTA = { titulo: 'Tu sala está lista', texto: 'Pásale este código a la otra persona. Cuando entre, aparece aquí.' };
+export const invitaste = quien => `Le avisamos a ${quien}. Cuando entre, aparece aquí.`;
 export const invitacion = codigo => ({ titulo: 'Te invitaron a jugar', texto: 'Toca Entrar para ir a esta sala.', codigo });
 export const buscando = codigo => ({ titulo: 'Esperando a la otra persona', texto: 'Revisa que el código sea este y pídele que tenga el juego abierto.', codigo });
 export const enlazando = quien => ({ titulo: `Llegó ${quien}`, texto: 'Conectando los dos dispositivos…' });
@@ -56,6 +50,22 @@ export function textoPierde({ fruta, letra }) {
     ? 'Ninguna de las dos puede tocarlo: sáltenlo.'
     : `Por ahí solo pasa ${NOMBRES[1 - fruta]}: salta por encima.`;
   return { titulo: `${NOMBRES[fruta]} se arruinó`, texto: `Pisó ${LIQUIDO[letra]}. ${consejo}` };
+}
+
+/** Lo que se le puede decir a la otra persona sin dejar de jugar. Viaja el número, así que solo se agregan al final. */
+export const FRASES = ['¡Ven!', '¡Espérame!', '¡Salta!', 'Súbete', '¡Bien!', 'Perdón'];
+
+/** Lo que dejó la partida: `resultado` es { premio } o { falla }, o null si juega sin cuenta. */
+export function lineaPremio(resultado, apagada) {
+  if (!resultado && apagada) return { texto: '' };
+  if (!resultado) return { texto: 'Con tu cuenta ganarías monedas por esto.' };
+  const { premio, falla } = resultado;
+  if (falla) return { texto: falla === 'sesion' ? 'Tu sesión se cerró. Entra de nuevo y esta partida se guarda.' : 'Sin conexión. Tu avance quedó guardado y las monedas llegan cuando vuelva.' };
+  if (!premio) return { texto: '' };
+  return {
+    monedas: premio.monedas + premio.extra, xp: premio.xp,
+    texto: premio.rango ? `¡Subiste al rango ${premio.rango}!` : premio.sin_energia ? 'Sin energía no hay monedas. Se recarga sola.' : '',
+  };
 }
 
 /** `sigue` es si hay otro nivel después de este. */

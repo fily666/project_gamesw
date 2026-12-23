@@ -36,6 +36,9 @@ const EFECTOS = {
   tic: () => tono(1250, 1250, .035, { onda: 'square', volumen: .035 }),
   caja: () => tono(110, 60, .16, { onda: 'square', volumen: .1 }),
   lleno: i => tono(i ? 500 : 400, i ? 1000 : 800, .25, { onda: 'sine', volumen: .14 }),
+  moneda: () => [988, 1319, 1568].forEach((f, i) => tono(f, f, .13, { volumen: .1, espera: i * .07 })),
+  mensaje: () => { tono(620, 830, .1, { onda: 'sine', volumen: .13 }); tono(930, 930, .14, { onda: 'sine', volumen: .1, espera: .09 }); },
+  llaman: () => [523, 659, 784, 659, 784].forEach((f, i) => tono(f, f, .16, { onda: 'sine', volumen: .15, espera: i * .13 })),
   cae: () => {
     tono(500, 70, .5, { onda: 'sawtooth', volumen: .09 });
     tono(240, 50, .4, { onda: 'sine', volumen: .2, espera: .05 });

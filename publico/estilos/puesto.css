@@ -37,6 +37,41 @@ canvas {
   outline-offset: -4px;
 }
 
+/* Lo que se le puede decir a la otra persona */
+.frases-juego {
+  position: absolute;
+  inset: auto 0 10px;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 7px;
+  width: fit-content;
+  max-width: calc(100% - 20px);
+  margin-inline: auto;
+  padding: 8px;
+  border-radius: 18px;
+  background: #4b1236e0;
+}
+
+.frases-juego button {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  border-radius: 12px;
+  background: #fff;
+  color: #3b0c2b;
+}
+
+.frases-juego kbd {
+  min-width: 24px;
+  height: 24px;
+  padding: 0 4px;
+  border-radius: 6px;
+  background: var(--limon);
+  box-shadow: none;
+  font-size: 14px;
+}
+
 .barra {
   background: var(--vino);
   color: var(--crema);

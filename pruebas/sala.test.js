@@ -17,7 +17,7 @@ after(() => supabase.cierra());
 function jugador(codigo, url = supabase.url, ficha = { valor: null }, nombre) {
   const avisos = [], esperan = [];
   const sala = abreSala({
-    codigo, nombre,
+    codigo, yoSoy: { nombre, avatar: { fruta: 'fresa', gorro: '<b>' }, id: 12345678 },
     memoria: { lee: () => ficha.valor, guarda: v => { ficha.valor = v; }, borra: () => { ficha.valor = null; } },
     creaCliente: async () => new RealtimeClient(`${url.replace('http', 'ws')}/realtime/v1`, { params: { apikey: 'x' }, accessToken: async () => 'x' }),
     avisa(que, dato) {
@@ -63,18 +63,19 @@ describe('salas', { concurrency: true }, () => {
     const limon = jugador('', undefined, undefined, 'Ana María'), codigo = await limon.oye('codigo');
     const mora = jugador(codigo, undefined, undefined, '<b>Wil</b>');
     await Promise.all([limon.oye('juntas'), mora.oye('juntas')]);
-    assert.equal(mora.sala.companero, 'Ana María');
-    assert.equal(limon.sala.companero, 'bWilb', 'lo que llega de afuera se limpia');
+    assert.equal(mora.sala.companero.nombre, 'Ana María');
+    assert.deepEqual([mora.sala.companero.id, mora.sala.companero.avatar.fruta, mora.sala.companero.avatar.gorro], [12345678, 'fresa', '']);
+    assert.equal(limon.sala.companero.nombre, 'bWilb', 'lo que llega de afuera se limpia');
     const cae = limon.oye('caida');
     salen(mora);
     await cae;
-    assert.equal(limon.sala.companero, 'bWilb');
+    assert.equal(limon.sala.companero.nombre, 'bWilb');
     salen(limon);
   });
 
   test('sin nombre no falla: queda vacío', async () => {
     const { limon, mora } = await pareja();
-    assert.deepEqual([limon.sala.companero, mora.sala.companero], ['', '']);
+    assert.deepEqual([limon.sala.companero.nombre, mora.sala.companero.nombre], ['', '']);
     salen(limon, mora);
   });
 

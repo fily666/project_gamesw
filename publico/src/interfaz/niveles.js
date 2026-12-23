@@ -1,15 +1,14 @@
-// Las tarjetas para elegir nivel: su dibujo, su nombre y los vasos que ya se ganaron en este navegador.
+// Las tarjetas para elegir nivel: su dibujo, su nombre y los vasos que ya se ganaron.
 import { miniatura } from '../dibujo/escena.js';
-import { leeMejor } from '../guardado.js';
 import { NIVELES } from '../niveles/index.js';
 
 const dibujos = new Map();       // cada miniatura se pinta una sola vez
 
 const VASITO = lleno => `<svg viewBox="0 0 20 24" aria-hidden="true"><path d="M2 2H18L15 22H5Z" fill="${lleno ? '#ffd21f' : 'none'}" stroke="#3b0c2b" stroke-width="2.4" stroke-linejoin="round"/></svg>`;
 
-/** Una por nivel. La primera que falta por ganar queda marcada, para que Enter la abra. */
-export function tarjetas(alElegir) {
-  const ganados = NIVELES.map(n => leeMejor(n.id)?.n ?? 0);
+/** Una por nivel, con sus `marcas` { id: { n } }. La primera que falta por ganar queda marcada, para que Enter la abra. */
+export function tarjetas({ marcas, al }) {
+  const ganados = NIVELES.map(n => marcas[n.id]?.n ?? 0);
   const toca = Math.max(0, ganados.indexOf(0));
   return NIVELES.map((nivel, i) => {
     const boton = document.createElement('button');
@@ -20,7 +19,7 @@ export function tarjetas(alElegir) {
     boton.append(dibujos.get(nivel));
     boton.insertAdjacentHTML('beforeend', `<b>${nivel.id}</b>
       <span class="ganados">${[1, 2, 3].map(n => VASITO(n <= ganados[i])).join('')}</span><span class="nombre">${nivel.nombre}</span>`);
-    boton.addEventListener('click', () => alElegir(nivel));
+    boton.addEventListener('click', () => al(nivel));
     return boton;
   });
 }

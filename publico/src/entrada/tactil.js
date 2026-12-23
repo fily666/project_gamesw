@@ -3,8 +3,8 @@ import { mandos } from './mandos.js';
 import { queToca } from './toque.js';
 
 let usado = false;
-export const tactilUsado = () => usado;
-export const esTactil = () => usado || matchMedia('(pointer: coarse)').matches;
+const dedo = matchMedia('(pointer: coarse)');
+export const esTactil = () => usado || dedo.matches;
 
 export function escuchaTactil(panel) {
   addEventListener('touchstart', () => { usado = true; panel.classList.add('ver'); }, { once: true, passive: true });

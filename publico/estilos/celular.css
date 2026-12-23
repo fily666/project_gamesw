@@ -1,4 +1,4 @@
-/* El celular: siempre acostado, con el juego al centro y los controles a los lados. Todo se mide en cqw y cqh, que
+/* El celular mientras se juega: siempre acostado, con el juego al centro y los controles a los lados. Todo se mide en cqw y cqh, que
    son el ancho y el alto de la página ya girada. Va de último porque cambia lo de los otros archivos. */
 
 .solo-celular {
@@ -103,10 +103,18 @@
     right: calc(var(--der) + 5px);
   }
 
-  .botones #bpausa {
-    flex: 1;
+  .botones {
+    flex-direction: column;
+  }
+
+  .botones button {
     min-height: 46px;
     padding: 0;
+  }
+
+  .frases-juego {
+    top: 8px;
+    bottom: auto;
   }
 
   #breinicia, #bsonido {
@@ -190,10 +198,7 @@
 
   /* Los carteles ocupan toda la pantalla. */
   .cartel {
-    position: fixed;
-    z-index: 6;
     padding: 8px max(10px, var(--der)) 8px max(10px, var(--izq));
-    background: #3b0c2bb3;
   }
 
   .cartel>div {
@@ -258,112 +263,6 @@
     font-size: 16px;
   }
 
-  .cartel>div:has(.inicio:not([hidden])) {
-    max-width: 780px;
-  }
-
-  .inicio {
-    grid-template-columns: 1fr 226px;
-    gap: 12px;
-    padding: 0;
-  }
-
-  .modos {
-    gap: 10px;
-  }
-
-  .cartel .modo {
-    padding: 10px;
-    gap: 3px;
-    font-size: 13px;
-    line-height: 1.25;
-  }
-
-  .modo canvas {
-    max-width: min(100%, calc((100cqh - 230px)*2));
-    margin-bottom: 2px;
-  }
-
-  .modo b {
-    font-size: 17px;
-  }
-
-  .recibo {
-    gap: 4px;
-    padding: 10px 14px 18px;
-  }
-
-  .recibo h3 {
-    font-size: 21px;
-  }
-
-  .recibo dl div {
-    padding: 5px 0;
-  }
-
-  .recibo dt {
-    font-size: 13px;
-  }
-
-  .recibo small {
-    display: none;
-  }
-
-  .recibo dd {
-    font-size: 16px;
-  }
-
-  .cartel .recibo .suave {
-    min-height: 40px;
-    font-size: 14px;
-  }
-
-  @container (max-height: 380px) {
-    .cartel>div:has(.inicio:not([hidden])) {
-      --borde: 12px;
-      gap: 8px;
-    }
-
-    .recibo dl div {
-      padding: 4px 0;
-    }
-
-    .cartel .recibo .suave {
-      min-height: 36px;
-    }
-  }
-
-  @container (max-height: 336px) {
-    .cartel>div:has(.inicio:not([hidden])) #titulo {
-      display: none;
-    }
-  }
-
-  /* Escribir el código o el nombre: las opciones a la izquierda y las letras a la derecha. */
-  .cartel>div:has(.entrada:not([hidden])) {
-    max-width: 780px;
-    grid-template: "titulo entrada" auto "texto entrada" 1fr "acciones entrada" auto / 1fr 1.35fr;
-    column-gap: 22px;
-  }
-
-  .cartel>div:has(.entrada:not([hidden])) :is(#titulo, #texto) {
-    justify-self: start;
-    text-align: left;
-  }
-
-  .cartel>div:has(.entrada:not([hidden])) .acciones {
-    grid-area: acciones;
-    position: static;
-    margin: 0;
-    padding: 0;
-    justify-content: start;
-  }
-
-  .entrada {
-    grid-area: entrada;
-    max-width: none;
-  }
-
   .ayuda {
     width: calc(100dvw - max(20px, var(--izq) + var(--der)));
     max-height: calc(100dvh - 16px);
@@ -371,50 +270,6 @@
 
   .espera {
     bottom: 10px;
-  }
-}
-
-/* El código se escribe con teclas propias en cualquier pantalla táctil. */
-@media (pointer: coarse) {
-  .letras {
-    grid-column: 1/-1;
-    display: grid;
-    grid-template-columns: repeat(10, 1fr);
-    gap: 5px;
-  }
-
-  .cartel .letras button {
-    padding: 0;
-    min-height: 40px;
-    font-size: 18px;
-    font-weight: 800;
-    background: #fff;
-    color: #3b0c2b;
-    border-radius: 8px;
-    box-shadow: 0 2px 0 #3b0c2b33;
-  }
-
-  .cartel .letras [data-tecla] {
-    background: #f3d3c0;
-  }
-
-  [data-tipo=codigo] .letras [data-tecla=borrar] {
-    grid-column: span 2;
-  }
-
-  /* La barra espaciadora: una raya con las puntas hacia arriba. */
-  .letras [data-tecla=espacio]::after {
-    content: "";
-    display: block;
-    width: 16px;
-    height: 6px;
-    margin: 6px auto 0;
-    border: solid;
-    border-width: 0 2.5px 2.5px;
-  }
-
-  .entrada {
-    max-width: 520px;
   }
 }
 

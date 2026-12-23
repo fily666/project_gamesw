@@ -1,6 +1,6 @@
 {
   "name": "limon-y-mora",
-  "version": "0.5.0",
+  "version": "0.6.0",
   "description": "Juego cooperativo de plataformas y puzzles para dos frutas",
   "private": true,
   "type": "module",
@@ -10,6 +10,7 @@
   "scripts": {
     "configura": "node herramientas/configura.js",
     "prestart": "npm run -s configura",
+    "demo": "node herramientas/servidor.js --demo",
     "start": "node herramientas/servidor.js",
     "pretest": "npm run -s configura",
     "test": "node --test --test-timeout=30000 --test-force-exit \"pruebas/**/*.test.js\"",
@@ -17,6 +18,7 @@
     "libreria": "esbuild herramientas/libreria.js --bundle --minify --format=esm --target=es2020 --legal-comments=eof --outfile=publico/vendor/supabase-realtime.js"
   },
   "devDependencies": {
+    "@electric-sql/pglite": "0.6.4",
     "@supabase/realtime-js": "2.121.0",
     "esbuild": "0.28.2",
     "ws": "8.23.4"

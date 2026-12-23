@@ -5,7 +5,7 @@ const MOVER = {
   ArrowLeft: [1, 'izq'], ArrowRight: [1, 'der'], ArrowUp: [1, 'salta'],
 };
 
-/** acciones = { jugando(), enCartel(), enAyuda(), principal(), pausa(), reiniciar(), sonido() } */
+/** acciones = { jugando(), enCartel(), enAyuda(), principal(), pausa(), reiniciar(), sonido(), frase(n) } */
 export function escuchaTeclado(acciones) {
   const ATAJO = {
     KeyP: acciones.pausa, Escape: acciones.pausa,
@@ -14,7 +14,7 @@ export function escuchaTeclado(acciones) {
   addEventListener('keydown', e => {
     if (e.ctrlKey || e.metaKey || e.altKey) return;
     if (acciones.enAyuda()) return;                  // Escape y Enter son de la ventana, no del juego
-    if (e.target.tagName === 'INPUT') return;        // está escribiendo el código
+    if (e.target.tagName === 'INPUT') return;        // está escribiendo
     const mover = MOVER[e.code];
     if (mover && acciones.jugando()) {
       e.preventDefault();
@@ -28,6 +28,7 @@ export function escuchaTeclado(acciones) {
       acciones.principal();
     } else {
       ATAJO[e.code]?.();
+      if (/^Digit[1-9]$/.test(e.code)) acciones.frase(e.code.slice(-1) - 1);
     }
   });
   addEventListener('keyup', e => {

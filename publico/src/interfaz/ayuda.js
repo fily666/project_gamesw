@@ -1,4 +1,4 @@
-// La ventana con las instrucciones. Se abre desde el cartel, así que el juego ya está detenido.
+// La ventana con las instrucciones. Se abre desde el inicio o desde el cartel, así que el juego ya está detenido.
 const $ = id => document.getElementById(id);
 
 export const ayudaAbierta = () => $('ayuda').open;

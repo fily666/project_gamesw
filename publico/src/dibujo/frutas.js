@@ -2,7 +2,8 @@ import { bloque, disco, LIMON, MORA, ovalo, T, TAU } from './pincel.js';
 
 const TINTA = '#2a0820', HOJA = '#4d9a2a';
 
-export function fruta(c, estado, i, alfa, t) {
+/** `lleva` es { gorro, gafas, cual }: lo que trae puesto del avatar, ya dibujado, y qué piezas son. */
+export function fruta(c, estado, i, alfa, t, lleva = null) {
   if (estado.caida?.fruta === i) return;
   const f = estado.frutas[i];
   const x = (f.px + (f.x - f.px) * alfa) * T, y = (f.py + (f.y - f.py) * alfa + f.escalon) * T;
@@ -14,12 +15,19 @@ export function fruta(c, estado, i, alfa, t) {
   c.translate(0, -25);
   c.rotate(f.vx * .018 + (f.empuja ? f.dir * .12 : 0));
   c.scale(1 / estira, estira);
-  if (i) mora(c, f); else limon(c, f);
-  cara(c, f, t, i, i ? -1 : -2);
+  // El gorro y las gafas miran hacia donde camina.
+  const pon = (pieza, x = 0, y = 0) => { if (pieza) { c.save(); c.scale(f.dir || 1, 1); c.drawImage(pieza, x - 30, y - 40, 60, 60); c.restore(); } };
+  const { gorro, gafas, cual } = lleva ?? {}, ojos = i ? -1 : -2;
+  if (cual?.gorro === 'sombrilla') pon(gorro);
+  if (i) mora(c, f, !!gorro); else limon(c, f, !!gorro);
+  if (cual?.gafas === 'antifaz') pon(gafas, 3.2, ojos);
+  cara(c, f, t, i, ojos);
+  if (cual?.gafas !== 'antifaz') pon(gafas, 3.2, ojos);
+  if (cual?.gorro !== 'sombrilla') pon(gorro);
   c.restore();
 }
 
-function limon(c, f) {
+function limon(c, f, conGorro) {
   const silueta = () => {
     c.beginPath(); c.moveTo(0, -20);
     c.bezierCurveTo(5, -18, 8, -16, 12, -11); c.bezierCurveTo(19, -3, 18, 8, 10, 13);
@@ -32,6 +40,7 @@ function limon(c, f) {
   ovalo(c, -9, -8, 3, 5.5, LIMON.luz, .5);
   for (const [x, y] of [[10, 6], [6, 11], [-9, 9], [12, -2]]) disco(c, x, y, 1, '#e09c00');
   c.restore();
+  if (conGorro) return;
 
   c.save(); c.translate(0, -19); c.rotate(-f.vx * .04);
   c.fillStyle = HOJA; c.beginPath(); c.moveTo(0, 0);
@@ -42,7 +51,7 @@ function limon(c, f) {
   c.restore();
 }
 
-function mora(c, f) {
+function mora(c, f, conGorro) {
   ovalo(c, 0, 0, 16, 16.5, '#4a1890');
   for (const [y, cuantas, ancho] of [[-11, 3, 7.5], [-4, 4, 6.8], [3, 4, 6.8], [10, 3, 7]]) {
     for (let k = 0; k < cuantas; k++) {
@@ -52,6 +61,7 @@ function mora(c, f) {
     }
   }
   ovalo(c, f.dir * 3.2, 2, 12, 9.5, MORA.sombra);
+  if (conGorro) return;
   c.fillStyle = HOJA;
   for (let k = -2; k <= 2; k++) {
     c.save(); c.translate(0, -14); c.rotate(k * .55 - f.vx * .03);

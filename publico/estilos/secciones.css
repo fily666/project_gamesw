@@ -1,0 +1,985 @@
+/* Lo de adentro de cada sección: inscripción, tienda, premios, amigos, charla y perfil. */
+.panel {
+  padding: 16px;
+  border-radius: 18px;
+  background: #fff;
+  box-shadow: 0 4px 0 #3b0c2b1f;
+}
+
+.panel h2 {
+  font-size: 23px;
+}
+
+.titulo-vista {
+  font-size: 32px;
+  color: var(--vino);
+}
+
+:is(.premios, .amigos, .perfil) {
+  display: grid;
+  gap: 14px;
+  max-width: 760px;
+  margin: 0 auto;
+  padding: 12px 14px 22px;
+}
+
+.invita-cuenta {
+  display: grid;
+  justify-items: center;
+  gap: 10px;
+  padding: 26px 20px;
+  text-align: center;
+}
+
+.invita-cuenta .icono:first-child {
+  width: 64px;
+  height: 64px;
+  color: var(--mora);
+}
+
+.espera-regalo, .panel > p {
+  line-height: 1.4;
+}
+
+/* Inscribirse y entrar */
+
+.registro {
+  display: grid;
+  align-content: center;
+  justify-items: center;
+  gap: 14px;
+  min-height: 100%;
+  padding: 14px 14px calc(18px + var(--abajo));
+}
+
+.marca {
+  font: 400 34px/1 Shrikhand, Georgia, serif;
+  color: var(--limon);
+  -webkit-text-stroke: 7px var(--vino);
+  paint-order: stroke fill;
+}
+
+.registro .panel {
+  width: min(100%, 440px);
+}
+
+.registro h1 {
+  font-size: 28px;
+}
+
+.inscribe, .inscribe-datos {
+  display: grid;
+  gap: 14px;
+}
+
+.inscribe-cara {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+}
+
+.avatar.grande {
+  width: 132px;
+  height: 132px;
+}
+
+.frutas {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 6px;
+}
+
+.frutas button {
+  min-height: 0;
+  padding: 3px;
+  border-radius: 50%;
+  background: none;
+}
+
+.frutas .avatar {
+  width: 58px;
+  height: 58px;
+}
+
+.frutas [aria-checked=true] {
+  background: var(--mora);
+}
+
+.campo {
+  display: grid;
+  gap: 5px;
+  font-weight: 800;
+}
+
+.campo small {
+  font-size: 14px;
+  font-weight: 500;
+  line-height: 1.3;
+}
+
+.campo-caja {
+  position: relative;
+}
+
+.ver {
+  position: absolute;
+  inset: 6px 6px 6px auto;
+  min-height: 0;
+  border-radius: 9px;
+  background: #f3d3c0;
+  color: #3b0c2b;
+  font-size: 14px;
+}
+
+.campo-caja:has(.ver) input {
+  padding-right: 92px;
+}
+
+.registro .principal {
+  min-height: 52px;
+  font-size: 18px;
+}
+
+.enlaces {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 0 14px;
+}
+
+.enlace {
+  padding: 0;
+  background: none;
+  color: var(--mora);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+@media (hover: hover) {
+  :is(.enlace, .quien, .persona, .mostrador button, .frutas button):hover {
+    background: none;
+  }
+
+  .frutas [aria-checked=true]:hover {
+    background: var(--mora);
+  }
+}
+
+.carnet {
+  display: grid;
+  gap: 14px;
+  justify-items: stretch;
+}
+
+.carnet .fila button {
+  flex: 1 0 auto;
+}
+
+/* El carnet, con el toldo del puesto en la orilla. */
+.carnet-tarjeta {
+  display: grid;
+  grid-template: "a nombre" auto "a id" auto / auto 1fr;
+  align-items: center;
+  gap: 2px 16px;
+  padding: 30px 18px 18px;
+  border-radius: 16px;
+  background: repeating-linear-gradient(90deg, var(--limon) 0 26px, #ffe98f 26px 52px) top/100% 14px no-repeat, var(--mora);
+  color: #fff;
+}
+
+.carnet-tarjeta .avatar {
+  grid-area: a;
+  width: 96px;
+  height: 96px;
+}
+
+.carnet-nombre {
+  grid-area: nombre;
+  align-self: end;
+  font: 400 25px/1.1 Shrikhand, Georgia, serif;
+  overflow-wrap: anywhere;
+}
+
+.carnet-id {
+  grid-area: id;
+  align-self: start;
+  display: grid;
+}
+
+.carnet-id span {
+  font-size: 14px;
+  font-weight: 700;
+}
+
+.carnet-id b {
+  font-size: 30px;
+  line-height: 1.1;
+  font-weight: 800;
+  letter-spacing: .02em;
+  font-variant-numeric: tabular-nums;
+}
+
+/* Tienda */
+
+.vista[data-cual=tienda], .vista[data-cual=charla] {
+  overflow: hidden;
+}
+
+.tienda {
+  display: grid;
+  grid-template-rows: auto auto auto minmax(0, 1fr);
+  gap: 10px;
+  height: 100%;
+  max-width: 900px;
+  margin: 0 auto;
+  padding: 10px 14px 0;
+}
+
+.probador {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 10px 14px;
+}
+
+.probador > div {
+  flex: 1;
+  display: grid;
+  gap: 5px;
+  justify-items: start;
+}
+
+.probador p {
+  line-height: 1.3;
+}
+
+.probador .avatar {
+  width: 118px;
+  height: 118px;
+}
+
+.pestañas {
+  display: flex;
+  gap: 6px;
+  margin-inline: -14px;
+  padding: 0 14px 2px;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+
+.pestañas button {
+  flex: none;
+  min-height: 42px;
+  padding: 0 14px;
+  border-radius: 21px;
+  background: #fff;
+  color: #3b0c2b;
+}
+
+.pestañas [aria-selected=true] {
+  background: var(--vino);
+  color: #fff;
+}
+
+.rejilla {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(104px, 1fr));
+  grid-auto-rows: max-content;
+  gap: 10px;
+  margin-inline: -4px;
+  padding: 4px 4px 20px;
+  overflow: auto;
+  overscroll-behavior: contain;
+}
+
+.pieza {
+  display: grid;
+  justify-items: center;
+  gap: 2px;
+  padding: 8px 4px 9px;
+  border-radius: 16px;
+  background: #fff;
+  box-shadow: 0 4px 0 #3b0c2b1f;
+  color: #3b0c2b;
+  font-size: 14px;
+  line-height: 1.2;
+}
+
+.pieza .avatar {
+  width: 78px;
+  height: 78px;
+}
+
+.pieza-precio {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  min-height: 20px;
+  font-size: 14px;
+  font-weight: 800;
+}
+
+.pieza-precio .icono {
+  width: 17px;
+  height: 17px;
+}
+
+.pieza[aria-pressed=true] {
+  background: #d9f2c8;
+}
+
+.pieza[data-prueba] {
+  background: #ffe98f;
+}
+
+/* Premios */
+
+.premios .panel, .amigos .panel {
+  display: grid;
+  gap: 12px;
+}
+
+.dias {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap: 5px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.dias li {
+  display: grid;
+  justify-items: center;
+  gap: 3px;
+  padding: 7px 0;
+  border-radius: 11px;
+  background: #f6e6da;
+  line-height: 1.1;
+}
+
+.dias small {
+  font-size: 11px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.dias [data-hoy] {
+  background: var(--limon);
+}
+
+.dias [data-cobrado] {
+  background: #d9f2c8;
+}
+
+.misiones, .personas {
+  display: grid;
+  gap: 10px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.mision {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-items: center;
+  gap: 5px 14px;
+  padding: 11px 14px;
+  border-radius: 14px;
+  background: #f6e6da;
+}
+
+.mision[data-lista] {
+  background: #ffe98f;
+}
+
+.mision > p {
+  font-weight: 700;
+  line-height: 1.25;
+}
+
+.mision .avance {
+  grid-column: 1;
+  width: 100%;
+}
+
+.mision small {
+  grid-column: 1;
+  font-size: 13px;
+  line-height: 1.2;
+}
+
+.mision > :last-child {
+  grid-area: 1/2/4/3;
+}
+
+.vale, .cobrada {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  font-weight: 800;
+}
+
+.cobrada {
+  color: #2f6b16;
+}
+
+/* Amigos */
+
+.mi-id {
+  background: var(--mora) !important;
+  color: #fff;
+}
+
+.mi-id p {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  font-weight: 700;
+}
+
+.mi-id b {
+  font-size: 28px;
+  line-height: 1.1;
+  font-variant-numeric: tabular-nums;
+}
+
+.mi-id .fila button {
+  flex: 1;
+}
+
+.buscar, .escribe {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 8px;
+}
+
+.buscar .principal {
+  min-height: 50px;
+}
+
+.hallado:empty {
+  display: none;
+}
+
+.persona-fila {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.persona-fila > div {
+  flex: 1;
+  display: grid;
+  line-height: 1.3;
+}
+
+.persona-fila small {
+  font-size: 13px;
+}
+
+.hallado .persona-fila {
+  padding: 10px;
+  border-radius: 14px;
+  background: #ffe98f;
+}
+
+.abre-charla {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  min-height: 60px;
+  padding: 4px 8px 4px 0;
+  background: none;
+  color: #3b0c2b;
+  text-align: left;
+  font-weight: 500;
+  line-height: 1.3;
+}
+
+@media (hover: hover) {
+  .abre-charla:hover {
+    background: #f6e6da;
+  }
+}
+
+.abre-charla > span:nth-child(2) {
+  flex: 1;
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 1px 8px;
+  align-items: baseline;
+}
+
+.abre-charla b {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 17px;
+}
+
+.abre-charla small {
+  white-space: nowrap;
+}
+
+.ultimo {
+  grid-column: 1/-1;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 15px;
+}
+
+.ultimo[data-nuevo] {
+  font-weight: 800;
+}
+
+.con-punto {
+  position: relative;
+}
+
+.con-punto i {
+  position: absolute;
+  right: 2px;
+  bottom: 2px;
+  width: 15px;
+  height: 15px;
+  border: 3px solid #fff;
+  border-radius: 50%;
+  background: #4fae2c;
+}
+
+.amigos details {
+  padding-top: 4px;
+}
+
+.amigos summary {
+  min-height: 40px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+/* Charla */
+
+.charla {
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr) auto auto;
+  gap: 10px;
+  height: 100%;
+  max-width: 760px;
+  margin: 0 auto;
+  padding: 10px 12px 12px;
+}
+
+.charla-quien {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  padding: 7px 9px;
+  border-radius: 18px;
+  background: #fff;
+  box-shadow: 0 4px 0 #3b0c2b1f;
+}
+
+.charla-quien p {
+  flex: 1;
+  display: grid;
+  line-height: 1.2;
+}
+
+.charla-quien b {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 18px;
+}
+
+.charla-quien [data-si] {
+  color: #2f6b16;
+  font-weight: 700;
+}
+
+.hilo {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  overflow: auto;
+  overscroll-behavior: contain;
+}
+
+/* Con pocos mensajes, quedan abajo. */
+.hilo > :first-child {
+  margin-top: auto;
+}
+
+.burbuja {
+  align-self: start;
+  max-width: 82%;
+  padding: 9px 13px;
+  border-radius: 18px 18px 18px 5px;
+  background: #fff;
+  line-height: 1.3;
+  overflow-wrap: anywhere;
+}
+
+.burbuja[data-mia] {
+  align-self: end;
+  border-radius: 18px 18px 5px 18px;
+  background: var(--mora);
+  color: #fff;
+}
+
+.burbuja[data-enviando] {
+  opacity: .65;
+}
+
+.burbuja small {
+  display: block;
+  margin-top: 2px;
+  font-size: 12px;
+}
+
+.burbuja[data-mia] small {
+  text-align: right;
+}
+
+.burbuja[data-tipo=sala] {
+  display: grid;
+  gap: 7px;
+  background: var(--limon);
+  color: #3b0c2b;
+}
+
+.vacio {
+  align-self: center;
+  max-width: 300px;
+  text-align: center;
+  font-weight: 600;
+}
+
+.frases {
+  display: flex;
+  gap: 7px;
+  margin-inline: -12px;
+  padding-inline: 12px;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+
+.frases .suave {
+  flex: none;
+  min-height: 40px;
+  padding-inline: 14px;
+  border-radius: 20px;
+  background: #fff;
+  box-shadow: none;
+  font-size: 15px;
+}
+
+.escribe .redondo {
+  width: 52px;
+  min-height: 50px;
+  padding: 0 0 2px;
+  border-radius: 14px;
+}
+
+/* Perfil */
+
+.mi-carnet {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+
+.mi-carnet > div {
+  flex: 1;
+  display: grid;
+  gap: 8px;
+  justify-items: start;
+}
+
+.mi-carnet .avance {
+  width: 100%;
+  background: #eadad0;
+}
+
+.cambia-avatar {
+  flex: none;
+  display: grid;
+  justify-items: center;
+  gap: 2px;
+  padding: 0;
+  background: none;
+  color: var(--mora);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.cambia-avatar .avatar {
+  width: 112px;
+  height: 112px;
+}
+
+.cambia-nombre {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  max-width: 100%;
+  min-height: 36px;
+  padding: 0;
+  background: none;
+  color: #3b0c2b;
+  text-align: left;
+}
+
+@media (hover: hover) {
+  :is(.cambia-avatar, .cambia-nombre):hover {
+    background: none;
+  }
+}
+
+.cambia-nombre h2 {
+  font-size: 27px;
+  overflow-wrap: anywhere;
+}
+
+/* Una palabra larga se achica para no partirse en dos renglones. */
+.cambia-nombre .largo {
+  font-size: 19px;
+}
+
+.cambia-nombre .icono {
+  width: 19px;
+  height: 19px;
+  color: var(--mora);
+}
+
+.id-propio {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  font-weight: 700;
+}
+
+.id-propio b {
+  margin-right: 4px;
+  font-size: 20px;
+  font-variant-numeric: tabular-nums;
+}
+
+.id-propio .redondo {
+  width: 40px;
+  min-height: 40px;
+}
+
+/* Un recibo del puesto, cortado en zigzag por debajo. */
+.recibo {
+  display: grid;
+  gap: 8px;
+  padding: 16px 18px 28px;
+  background: #fff;
+  -webkit-mask: conic-gradient(from -45deg at bottom, #0000, #000 1deg 89deg, #0000 90deg) 50%/14px 100%;
+  mask: conic-gradient(from -45deg at bottom, #0000, #000 1deg 89deg, #0000 90deg) 50%/14px 100%;
+}
+
+.recibo h2 {
+  font-size: 23px;
+}
+
+.recibo dl {
+  margin: 0;
+}
+
+.recibo dl div {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 10px;
+  padding: 8px 0;
+  border-top: 2px dashed #ecd3c6;
+}
+
+.recibo dt {
+  line-height: 1.2;
+}
+
+.recibo dd {
+  margin: 0;
+  text-align: right;
+  font-size: 19px;
+  line-height: 1.15;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+}
+
+.recibo small {
+  display: block;
+  font-size: 13px;
+  font-weight: 500;
+}
+
+.ajustes {
+  display: grid;
+  gap: 12px;
+}
+
+@media (max-width: 370px) {
+  .probador .avatar {
+    width: 88px;
+    height: 88px;
+  }
+
+  .carnet-tarjeta .avatar, .cambia-avatar .avatar {
+    width: 78px;
+    height: 78px;
+  }
+
+  .carnet-nombre, .cambia-nombre h2 {
+    font-size: 21px;
+  }
+
+  .cambia-nombre .largo {
+    font-size: 15px;
+  }
+
+  .carnet-id b {
+    font-size: 25px;
+  }
+}
+
+@media (min-width: 660px) {
+  .inscribe:has(.inscribe-cara) {
+    grid-template-columns: auto 1fr;
+    gap: 28px;
+  }
+
+  .registro .panel:has(.inscribe-cara) {
+    width: min(100%, 720px);
+    padding: 22px 26px;
+  }
+
+  .inscribe-cara {
+    flex-direction: column;
+  }
+
+  .inscribe-cara .avatar.grande {
+    width: 176px;
+    height: 176px;
+  }
+
+  .tienda {
+    grid-template: "t t" auto "p s" auto "p r" minmax(0, 1fr) / minmax(200px, 280px) minmax(0, 1fr);
+    gap: 10px 18px;
+  }
+
+  .tienda .titulo-vista {
+    grid-area: t;
+  }
+
+  .probador {
+    grid-area: p;
+    align-self: start;
+    flex-direction: column;
+    text-align: center;
+    padding: 18px;
+  }
+
+  .probador > div {
+    justify-items: center;
+  }
+
+  .probador .avatar {
+    width: 178px;
+    height: 178px;
+  }
+}
+
+@media (min-width: 900px) and (min-height: 560px) {
+  .premios, .perfil {
+    max-width: 980px;
+    grid-template-columns: 1fr 1fr;
+    align-items: start;
+  }
+
+  :is(.premios, .perfil) .titulo-vista, .invita-cuenta, .ajustes {
+    grid-column: 1/-1;
+  }
+
+  .dias li {
+    padding-block: 10px;
+  }
+}
+
+/* Celular acostado */
+@media (max-height: 480px) {
+  .titulo-vista {
+    font-size: 24px;
+  }
+
+  .marca {
+    display: none;
+  }
+
+  .registro {
+    gap: 8px;
+    padding-block: 10px;
+  }
+
+  .registro .panel:has(.inscribe-cara) {
+    padding: 12px 20px;
+  }
+
+  .inscribe-datos {
+    gap: 8px;
+  }
+
+  .registro h1 {
+    font-size: 23px;
+  }
+
+  .inscribe-cara .avatar.grande {
+    width: 110px;
+    height: 110px;
+  }
+
+  .tienda {
+    grid-template: "p s" auto "p r" minmax(0, 1fr) / 210px minmax(0, 1fr);
+    gap: 8px 14px;
+  }
+
+  .tienda .titulo-vista {
+    display: none;
+  }
+
+  .probador {
+    padding: 10px;
+    gap: 6px;
+  }
+
+  .probador .avatar {
+    width: 92px;
+    height: 92px;
+  }
+
+  .probador p {
+    font-size: 14px;
+  }
+
+  .charla {
+    gap: 7px;
+    padding-block: 6px 8px;
+  }
+
+  .charla-quien {
+    padding-block: 3px;
+  }
+
+  .charla-quien .avatar {
+    width: 40px;
+    height: 40px;
+  }
+}

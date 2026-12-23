@@ -2,16 +2,15 @@
 // presentes dice quién está. No hay tablas: cuando los dos se van, la sala deja de existir.
 //
 // Una vez juntos se intenta la conexión directa. Si su red no la permite, la partida pasa por Supabase.
+import { avatarBueno } from '../avatar/catalogo.js';
 import { limpiaNombre } from '../perfil.js';
 import { azar, codigoNuevo } from './codigo.js';
-import { SUPABASE } from './config.js';
+import { clienteDeSupabase } from './cliente.js';
 import { crearDirecto, hayDirecto } from './directo.js';
 
 const PLAZO_DIRECTO = 7000;     // ms para lograr la conexión directa
 const SIN_SEÑAL = 7000;         // ms sin oír nada para darla por caída
 const MEMORIA = 'limon-y-mora:sala';
-
-export const hayConfiguracion = () => /^https?:\/\//.test(SUPABASE.url) && !!SUPABASE.clave;
 
 // La ficha permite volver al mismo puesto si la página se recarga.
 const memoriaDeSesion = {
@@ -20,25 +19,23 @@ const memoriaDeSesion = {
   borra() { try { sessionStorage.removeItem(MEMORIA); } catch { /* modo privado */ } },
 };
 
-async function clienteDeSupabase() {
-  const { RealtimeClient } = await import('../../vendor/supabase-realtime.js');
-  return new RealtimeClient(`${SUPABASE.url.replace(/\/+$/, '').replace(/^http/, 'ws')}/realtime/v1`, {
-    params: { apikey: SUPABASE.clave }, accessToken: async () => SUPABASE.clave,
-  });
-}
+/** Lo que cuenta de sí la otra persona, revisado antes de usarlo. */
+const quienEs = ({ nombre, avatar, cuenta }) => ({
+  nombre: limpiaNombre(nombre), avatar: avatarBueno(avatar), id: Number.isInteger(cuenta) && String(cuenta).length === 8 ? cuenta : null,
+});
 
 /**
- * Sin `codigo` crea una sala nueva; con él, entra. `nombre` es el que verá la otra persona. `avisa(que, dato)` cuenta lo que pasa:
+ * Sin `codigo` crea una sala nueva; con él, entra. `yoSoy` { nombre, avatar, id } es lo que verá la otra persona. `avisa(que, dato)` cuenta lo que pasa:
  *   'codigo' c   la sala está abierta y espera         'juntas'       llegó la otra persona
  *   'lista' via  ya se puede jugar                     'mensaje' m    algo que mandó el otro lado
  *   'caida'      se perdió el contacto                 'llena' | 'sin-red'   no se pudo entrar
  */
-export function abreSala({ codigo = '', nombre = '', avisa, creaCliente = clienteDeSupabase, memoria = memoriaDeSesion, plazoDirecto = PLAZO_DIRECTO }) {
+export function abreSala({ codigo = '', yoSoy = {}, avisa, creaCliente = clienteDeSupabase, memoria = memoriaDeSesion, plazoDirecto = PLAZO_DIRECTO }) {
   const antes = memoria.lee(), vuelve = codigo && antes?.codigo === codigo;
   const yo = vuelve ? antes : { id: azar(4).join('-'), puesto: codigo ? 1 : 0, desde: Date.now(), codigo };
   let cliente, canal, cerrada = false, entro = false, duda = null;
   let otro = null, presente = false, ignora = null;      // la otra persona
-  let companero = '';                                    // su nombre; se recuerda aunque se vaya
+  let companero = quienEs({});                           // quién es; se recuerda aunque se vaya
   let via = null, directo = null, ronda = 0, plazo = 0, pedido = null;
   let oido = 0, dicho = 0;                               // último mensaje recibido y mandado, en ms
 
@@ -53,7 +50,7 @@ export function abreSala({ codigo = '', nombre = '', avisa, creaCliente = client
     canal.on('broadcast', { event: 'x' }, ({ payload }) => { if (canal === mio) llega(payload); });
     canal.subscribe(estado => {
       if (cerrada || canal !== mio) return;
-      if (estado === 'SUBSCRIBED') canal.track({ puesto: yo.puesto, desde: yo.desde, nombre });
+      if (estado === 'SUBSCRIBED') canal.track({ puesto: yo.puesto, desde: yo.desde, nombre: yoSoy.nombre, avatar: yoSoy.avatar, cuenta: yoSoy.id });
       else if (!entro && estado !== 'CLOSED') { cierra(); avisa('sin-red'); }
     });
   }
@@ -84,7 +81,7 @@ export function abreSala({ codigo = '', nombre = '', avisa, creaCliente = client
     presente = !!hallado;
     if (!presente) { ignora = null; if (via !== 'directo' && otro) cae(); return; }
     if (hallado.id === ignora) return;
-    if (hallado.id !== otro?.id) { if (otro) suelta(); otro = hallado; companero = limpiaNombre(hallado.nombre); enlaza(); }
+    if (hallado.id !== otro?.id) { if (otro) suelta(); otro = hallado; companero = quienEs(hallado); enlaza(); }
   }
 
   /* ── Enlazar ── */
