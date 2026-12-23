@@ -18,8 +18,8 @@ export function tarjetas(alElegir) {
     if (i === toca) boton.dataset.primero = '';
     if (!dibujos.has(nivel)) dibujos.set(nivel, miniatura(nivel, 320));
     boton.append(dibujos.get(nivel));
-    boton.insertAdjacentHTML('beforeend', `<b>${nivel.id}</b><span class="nombre">${nivel.nombre}</span>
-      <span class="ganados">${[1, 2, 3].map(n => VASITO(n <= ganados[i])).join('')}</span>`);
+    boton.insertAdjacentHTML('beforeend', `<b>${nivel.id}</b>
+      <span class="ganados">${[1, 2, 3].map(n => VASITO(n <= ganados[i])).join('')}</span><span class="nombre">${nivel.nombre}</span>`);
     boton.addEventListener('click', () => alElegir(nivel));
     return boton;
   });

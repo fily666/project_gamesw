@@ -1,6 +1,6 @@
 /* La ventana de ayuda, que se abre encima del juego */
 .ayuda {
-  width: min(100% - 24px, 780px);
+  width: min(100% - 24px, 940px);
   max-height: calc(100dvh - 24px);
   padding: 0;
   border: 0;
@@ -30,8 +30,8 @@
 
 .cuerpo {
   display: grid;
-  gap: 22px;
-  padding: 22px 22px 24px;
+  gap: 18px;
+  padding: 20px 22px 22px;
 }
 
 .dos {
@@ -40,7 +40,7 @@
 }
 
 .dos>div {
-  padding: 20px 22px;
+  padding: 16px 22px;
   display: grid;
   gap: 10px;
   align-content: start;
@@ -74,8 +74,8 @@ kbd {
   padding: 0;
   list-style: none;
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(100%,270px),1fr));
-  gap: 20px 28px;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%,236px),1fr));
+  gap: 18px 24px;
 }
 
 .reglas li {

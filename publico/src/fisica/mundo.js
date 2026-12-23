@@ -23,6 +23,7 @@ function estadoInicial(nivel) {
     persianas: nivel.persianas.map(() => 0),     // 0 cerrada, 1 abierta
     ascensores: nivel.ascensores.map(a => ({ y: a.abajo, py: a.abajo, destino: a.abajo, aviso: 0, retroceso: 0 })),
     botones: nivel.botones.map(() => false),
+    relojes: nivel.botones.map(() => 0),         // segundos que le quedan a un botón con reloj
     palancas: nivel.palancas.map(() => false),
     cajas: nivel.cajas.map(({ x, y }) => ({ x, y, px: x, py: y, vy: 0 })),
     vasos: nivel.vasos.map(() => 0),             // 0 vacío, 1 lleno
@@ -44,7 +45,7 @@ export function paso(mundo, mandos) {
   const señales = señalesActivas(mundo);
   muevePersianas(mundo, señales);
   mueveAscensores(mundo, señales);
-  estado.frutas.forEach((_, i) => mueveFruta(mundo, i, mandos[i], eventos));
+  estado.frutas.forEach((_, i) => mueveFruta(mundo, i, mandos[i], señales, eventos));
   mueveCajas(mundo, eventos);
   leeBotones(mundo, eventos);
   leePalancas(mundo, eventos);

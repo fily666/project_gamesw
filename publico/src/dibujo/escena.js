@@ -4,6 +4,7 @@ import { charcos } from './charcos.js';
 import { crearChispas } from './chispas.js';
 import { pintaFondo } from './fondo.js';
 import { fruta } from './frutas.js';
+import { gelatinas, siguenTemblando } from './gelatina.js';
 import { mecanismos } from './mecanismos.js';
 import { calco, vaso } from './objetos.js';
 import { bloque, T, VINO } from './pincel.js';
@@ -13,7 +14,7 @@ const GIRO_PALANCA = .6;
 export function crearEscena(lienzo) {
   const c = lienzo.getContext('2d'), chispas = crearChispas();
   const calma = matchMedia('(prefers-reduced-motion: reduce)');
-  let fondo = null, pintado = null, escala = 1, reloj = 0, giros = [];
+  let fondo = null, pintado = null, escala = 1, reloj = 0, giros = [], rebotes = [];
 
   /** `alfa` (0 a 1) es cuánto se avanzó hacia el siguiente paso de física. */
   function dibuja(mundo, alfa, dt, pistas = null) {
@@ -28,7 +29,9 @@ export function crearEscena(lienzo) {
     c.setTransform(1, 0, 0, 1, 0, 0); c.drawImage(fondo, 0, 0);
     c.setTransform(escala, 0, 0, escala, 0, 0);
     nivel.vasos.forEach((v, i) => vaso(c, v, estado.vasos[i], reloj));
-    mecanismos(c, mundo, alfa, giros);
+    rebotes = siguenTemblando(rebotes, dt);
+    gelatinas(c, nivel, reloj, rebotes);
+    mecanismos(c, mundo, alfa, giros, reloj);
     nivel.calcos.forEach(({ fruta, x, y }, i) => {
       if (!estado.calcos[i]) calco(c, fruta, x * T, y * T + Math.sin(reloj * 2.5 + i) * 3);
     });
@@ -51,12 +54,13 @@ export function crearEscena(lienzo) {
   function pinta(nivel) {
     escala = lienzo.width / (nivel.mapa[0].length * T);
     fondo = pintaFondo(nivel, lienzo.width, lienzo.height, escala);
-    pintado = nivel; giros = [];
+    pintado = nivel; giros = []; rebotes = [];
   }
 
   return {
     dibuja, medir,
     limpia: chispas.limpia,
+    tiembla(x, y) { if (!calma.matches) rebotes = [{ x, y, hace: 0 }, ...rebotes]; },
     salpica: (...datos) => { if (!calma.matches) chispas.salpica(...datos); },
   };
 }
@@ -67,6 +71,7 @@ export function miniatura(nivel, ancho) {
   const lamina = pintaFondo(nivel, ancho, Math.round(ancho / 1.6), escala), c = lamina.getContext('2d');
   const mundo = crearMundo(nivel);
   nivel.vasos.forEach(v => vaso(c, v, 1, 0));
+  gelatinas(c, nivel, 0, []);
   mecanismos(c, mundo, 1, nivel.palancas.map(() => GIRO_PALANCA));
   for (const i of [1, 0]) fruta(c, mundo.estado, i, 1, 1);
   charcos(c, nivel, 0);

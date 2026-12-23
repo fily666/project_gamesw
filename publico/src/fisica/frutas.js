@@ -1,11 +1,11 @@
 // Cómo caminan, saltan y empujan las frutas.
 import {
   ACELERACION, CAIDA_MAX, CAJA, DT, ESCALON, FRENO, FRUTA, GIRO, GRAVEDAD,
-  MARGEN_BORDE, MARGEN_SALTO, SALTO, VELOCIDAD,
+  MARGEN_BORDE, MARGEN_SALTO, REBOTE, SALTO, VELOCIDAD, VIENTO,
 } from './constantes.js';
-import { rectCaja, rectFruta, solidos, toca } from './colisiones.js';
+import { casilla, rectCaja, rectFruta, solidos, toca } from './colisiones.js';
 
-export function mueveFruta(mundo, i, mando, eventos) {
+export function mueveFruta(mundo, i, mando, señales, eventos) {
   const f = mundo.estado.frutas[i];
   const sentido = (mando.der ? 1 : 0) - (mando.izq ? 1 : 0);
   if (f.empuja) f.empuja--;
@@ -30,14 +30,24 @@ export function mueveFruta(mundo, i, mando, eventos) {
   }
   f.saltoPedido -= DT;
   f.vy = Math.min(CAIDA_MAX, f.vy + GRAVEDAD * DT);
+  if (f.vy > -VIENTO.maxima && enViento(mundo.nivel, f, señales)) f.vy = Math.max(-VIENTO.maxima, f.vy - VIENTO.empuje * DT);
 
   mueveX(mundo, f, f.vx * DT);
   const caia = f.vy;
   mueveY(mundo, f, f.vy * DT);
-  if (f.suelo && caia > 6) eventos.push({ tipo: 'pisa', fruta: i });
+  if (f.suelo && casilla(mundo.nivel, Math.floor(f.x), Math.floor(f.y + .02)) === 'G') {
+    f.vy = -REBOTE; f.suelo = false; f.saltoPedido = 0; f.enAire = 1;
+    eventos.push({ tipo: 'rebota', fruta: i, x: f.x, y: f.y });
+  } else if (f.suelo && caia > 6) eventos.push({ tipo: 'pisa', fruta: i });
 
   f.zancada += Math.abs(f.x - f.px) * 2.6;
   f.escalon *= .75;
+}
+
+/** Los ventiladores soplan hacia arriba desde `y`. Sin `oye` están siempre prendidos. */
+function enViento(nivel, f, señales) {
+  return (nivel.ventiladores ?? []).some(v => (!v.oye || señales.has(v.oye))
+    && f.x > v.x0 && f.x < v.x1 && f.y > v.y - v.alto && f.y < v.y + .1);
 }
 
 function mueveX(mundo, f, dx) {

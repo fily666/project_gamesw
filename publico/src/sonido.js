@@ -32,6 +32,8 @@ const EFECTOS = {
     tono(300, 180, .06, { onda: 'square', volumen: .07 });
     tono(200, 420, .3, { onda: 'sine', volumen: .08, espera: .06 });
   },
+  rebota: () => tono(170, 760, .24, { onda: 'sine', volumen: .16 }),
+  tic: () => tono(1250, 1250, .035, { onda: 'square', volumen: .035 }),
   caja: () => tono(110, 60, .16, { onda: 'square', volumen: .1 }),
   lleno: i => tono(i ? 500 : 400, i ? 1000 : 800, .25, { onda: 'sine', volumen: .14 }),
   cae: () => {

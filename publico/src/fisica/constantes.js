@@ -23,4 +23,6 @@ export const ESCALON = HONDURA_CHARCO + .1;   // desnivel que se sube caminando
 
 export const PERSIANA = { medio: .25, minimo: .35, sube: 4, baja: 10 };
 export const ASCENSOR = { grosor: .5, velocidad: 2.4, aviso: .9, retroceso: .8 };
+export const REBOTE = 18.6;         // la gelatina lanza unas 6,5 casillas hacia arriba
+export const VIENTO = { empuje: 62, maxima: 7.5 };
 export const LLENAR_VASO = .85;

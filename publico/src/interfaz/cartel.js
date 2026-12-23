@@ -26,6 +26,13 @@ function boton({ texto, al, suave, celular }) {
 
 const primero = () => $('niveles').querySelector('[data-primero]') ?? $('acciones').querySelector('button');
 
+/** Si las tarjetas no caben, muestra de una vez la del nivel que toca. */
+function acomoda() {
+  const caja = $('niveles'), toca = caja.querySelector('[data-primero]');
+  $('cartel').firstElementChild.scrollTop = 0;
+  if (toca) caja.scrollTop = toca.offsetTop - caja.offsetTop - (caja.clientHeight - toca.offsetHeight) / 2;
+}
+
 export const cartel = {
   visible: () => !$('cartel').hidden,
   oculta() { $('cartel').hidden = true; },
@@ -52,7 +59,7 @@ export const cartel = {
     if (entrada) { $('casilla').value = entrada.valor ?? ''; $('casilla').readOnly = esTactil(); alEntrar = entrada.al; }
     $('acciones').replaceChildren(...[...botones, { texto: 'Ayuda', al: abreAyuda, suave: true }].map(boton));
     $('cartel').hidden = false;
-    $('cartel').firstElementChild.scrollTop = 0;
+    acomoda();
     // Para lectores de pantalla. El código va separado para que lo deletreen.
     $('aviso').textContent = `${titulo}. ${codigo ? [...codigo].join(' ') + '. ' : ''}${texto}`;
     if (entrada && !esTactil()) $('casilla').focus({ preventScroll: true }); else cartel.enfoca();

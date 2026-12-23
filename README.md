@@ -2,7 +2,9 @@
 
 Juego cooperativo para dos frutas en un puesto de jugos. Cada una camina por su propio jugo, el de la otra la arruina y el jabón arruina a las dos. Se gana cuando ambas llenan su vaso a la vez.
 
-Tiene cinco niveles: el puesto de jugos, la nevera, la bodega, la azotea y la gran licuadora. Se juega de dos formas: las dos frutas **en un dispositivo**, o una **en cada dispositivo**, que se juntan con un código de 4 letras.
+Tiene quince niveles, cada uno con su lugar: del puesto de jugos a la gran fiesta. Los cinco primeros enseñan los botones, las palancas, los ascensores y las cajas. Desde el 6 aparecen la **gelatina**, que lanza muy alto; los **botones con reloj**, que siguen activos unos segundos; y los **ventiladores**, que suben a quien se pare encima.
+
+Se juega de dos formas: las dos frutas **en un dispositivo**, o una **en cada dispositivo**, que se juntan con un código de 4 letras.
 
 ## Jugar
 
@@ -40,7 +42,7 @@ npm install
 npm test
 ```
 
-Un bot juega los cinco niveles completos y gana los tres vasos en cada uno. Otras pruebas revisan las reglas, que cada nivel esté bien armado, que las salas junten a los jugadores correctos y que en línea los dos vean la misma partida aunque la red sea mala. No necesitan internet ni cuenta: usan un Supabase simulado.
+Un bot juega los quince niveles completos y gana los tres vasos en cada uno. Otras pruebas revisan las reglas, que cada nivel esté bien armado, que las salas junten a los jugadores correctos y que en línea los dos vean la misma partida aunque la red sea mala. No necesitan internet ni cuenta: usan un Supabase simulado.
 
 ## Carpetas
 
@@ -56,8 +58,8 @@ publico/            lo único que se publica
     fisica/           las reglas, sin nada del navegador
       constantes.js     gravedad, salto, velocidades
       colisiones.js     qué toca qué
-      frutas.js         caminar, saltar, empujar
-      mecanismos.js     botones, palancas, persianas, ascensores, cajas
+      frutas.js         caminar, saltar, empujar, rebotar, subir con el viento
+      mecanismos.js     botones, relojes, palancas, persianas, ascensores, cajas
       mundo.js          un paso de juego, perder, ganar y resultado
     partida/          la misma partida, en un dispositivo o en dos
       local.js
@@ -69,7 +71,7 @@ publico/            lo único que se publica
       sala.js           junta a dos jugadores con un código
       directo.js        conexión directa entre los dos navegadores
       sincronia.js      que los dos vean la misma partida
-    dibujo/           pinta el mundo, nunca lo cambia
+    dibujo/           pinta el mundo, nunca lo cambia; los adornos de fondo están en adornos.js y adornos-viaje.js
     entrada/          teclado y pantalla táctil
     interfaz/         carteles, niveles, ayuda, marcador, textos y pantalla horizontal
     sonido.js
@@ -84,8 +86,8 @@ vercel.json         cómo se publica
 
 | Quiero… | Archivo |
 |---|---|
-| Que salten más o corran menos | `publico/src/fisica/constantes.js` |
-| Mover una plataforma o un botón | `publico/src/niveles/nivel-1.js` … `nivel-5.js` |
+| Que salten más, corran menos o reboten más | `publico/src/fisica/constantes.js` |
+| Mover una plataforma o un botón | `publico/src/niveles/nivel-1.js` … `nivel-15.js` |
 | Dar más o menos tiempo en un nivel | `metaSegundos`, en ese mismo archivo |
 | Cambiar los botones del celular | `publico/estilos/celular.css` |
 | Cambiar la cara de una fruta | `publico/src/dibujo/frutas.js` |
@@ -101,10 +103,10 @@ Por eso todo lo que hay en `fisica/` debe dar **exactamente** lo mismo en cualqu
 
 ## Agregar un nivel
 
-1. Copia `publico/src/niveles/nivel-1.js` como `nivel-6.js`, cámbiale el `id` y dibuja el mapa. La leyenda está arriba del archivo.
-2. Conecta los mecanismos por color: un botón **da** `'turquesa'` y una persiana o un ascensor **oye** `'turquesa'`. Hay cuatro colores: turquesa, tomate, lima y azul.
+1. Copia `publico/src/niveles/nivel-1.js` como `nivel-16.js`, cámbiale el `id` y dibuja el mapa. La leyenda está arriba del archivo.
+2. Conecta los mecanismos por color: un botón **da** `'turquesa'` y una persiana, un ascensor o un ventilador **oye** `'turquesa'`. Hay cuatro colores: turquesa, tomate, lima y azul.
 3. Agrégalo a la lista de `publico/src/niveles/index.js`. Con eso ya sale en la pantalla de niveles.
-4. Escribe en `pruebas/ayudas/guiones.js` cómo se gana. El bot sigue ese guion.
+4. Escribe en `pruebas/ayudas/guiones.js` cómo se gana: a dónde va cada fruta y en qué orden. El bot busca solo qué teclas presionar para llegar.
 5. Corre `npm test`: avisa si el mapa quedó mal cerrado, si algo no tiene piso, si un botón no abre nada o si el nivel no se puede ganar.
 
-Para que nadie quede atrapado, piensa qué pasa si una fruta avanza sin la otra. En el nivel 3, por ejemplo, hay un botón arriba para que Limón le abra a Mora si subió solo.
+Para que nadie quede atrapado, piensa qué pasa si una fruta avanza sin la otra. En el nivel 3, por ejemplo, hay un botón arriba para que Limón le abra a Mora si subió solo. Con las cajas, un escalón de una casilla evita que las empujen hasta donde ya no sirven, como en el nivel 11.

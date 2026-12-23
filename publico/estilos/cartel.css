@@ -8,7 +8,8 @@
 }
 
 .cartel>div {
-  background: var(--crema);
+  /* Casi opaco a propósito: con el color sólido y scroll, Chrome pinta blancas las esquinas de abajo. */
+  background: #fff1e0fe;
   color: #3b0c2b;
   border-radius: 16px;
   --borde: clamp(16px, 3vw, 28px);
@@ -32,9 +33,10 @@
   position: sticky;
   bottom: calc(-1*var(--borde));
   justify-self: stretch;
-  padding: 4px var(--lado) var(--borde);
-  margin: 0 calc(-1*var(--lado)) calc(-1*var(--borde));
-  background: var(--crema);
+  padding: 12px var(--lado) var(--borde);
+  margin: -8px calc(-1*var(--lado)) calc(-1*var(--borde));
+  background: linear-gradient(#fff1e000, var(--crema) 12px);
+  border-radius: 0 0 16px 16px;
   display: flex;
   flex-wrap: wrap;
   justify-content: center;

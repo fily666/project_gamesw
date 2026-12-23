@@ -1,6 +1,7 @@
 /* Leyenda del mapa. Cada letra es una casilla; x crece a la derecha, y hacia abajo.
      #  sólido            L  jugo de limón     J  jabón
      .  vacío             M  jugo de mora      _  hueco donde descansa un ascensor
+     G  gelatina (rebota)
    Las posiciones de los objetos van en casillas y marcan su base (y = piso que pisan). */
 export default {
   id: 1,
@@ -47,7 +48,9 @@ export default {
     { fruta: 0, x: 21.5, y: 5.3 },
   ],
 
-  // Conexiones: botones y palancas DAN una señal; persianas y ascensores la OYEN.
+  // Conexiones: botones y palancas DAN una señal; persianas, ascensores y ventiladores la OYEN.
+  // Un botón con `dura: 3` sigue activo 3 segundos después de soltarlo.
+  // ventiladores: [{ x0, x1, y, alto, oye }] sopla desde y hacia arriba. Sin `oye` está siempre prendido.
   // Las señales son los colores de src/dibujo/pincel.js: turquesa, tomate, lima, azul.
   botones: [
     { x: 25.4, y: 13, da: 'turquesa' },

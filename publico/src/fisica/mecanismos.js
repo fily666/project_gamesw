@@ -5,7 +5,7 @@ import { casilla, rectAscensor, rectCaja, rectFruta, rectPersiana, solidos, toca
 /** Señales encendidas. Basta con un emisor activo por señal. */
 export function señalesActivas({ nivel, estado }) {
   const activas = new Set();
-  nivel.botones.forEach((b, i) => { if (estado.botones[i]) activas.add(b.da); });
+  nivel.botones.forEach((b, i) => { if (estado.botones[i] || estado.relojes[i] > 0) activas.add(b.da); });
   nivel.palancas.forEach((p, i) => { if (estado.palancas[i]) activas.add(p.da); });
   return activas;
 }
@@ -25,7 +25,7 @@ export function muevePersianas(mundo, señales) {
   });
 }
 
-/** Avisan antes de arrancar y llevan a quien esté encima. Si bajan sobre alguien, retroceden. */
+/** Avisan antes de arrancar y llevan las cajas y frutas que tengan encima. Si bajan sobre alguien, retroceden. */
 export function mueveAscensores(mundo, señales) {
   const { nivel, estado } = mundo;
   nivel.ascensores.forEach((ascensor, i) => {
@@ -40,13 +40,17 @@ export function mueveAscensores(mundo, señales) {
     if (!d) return;
 
     const rect = rectAscensor(mundo, i), antes = a.y;
-    const encima = estado.frutas.filter(f => f.suelo && Math.abs(f.y - rect.y0) < .02
-      && f.x + FRUTA.medio > rect.x0 && f.x - FRUTA.medio < rect.x1);
+    const apoya = (o, medio, y, x0, x1) => Math.abs(o.y - y) < .02 && o.x + medio > x0 && o.x - medio < x1;
+    const cajas = estado.cajas.filter(c => apoya(c, CAJA.medio, rect.y0, rect.x0, rect.x1));
+    const encima = [...cajas, ...estado.frutas.filter(f => f.suelo && (apoya(f, FRUTA.medio, rect.y0, rect.x0, rect.x1)
+      || cajas.some(c => apoya(f, FRUTA.medio, c.y - CAJA.alto, c.x - CAJA.medio, c.x + CAJA.medio))))];
     a.y += d;
-    encima.forEach(f => f.y += d);
-    if (estado.frutas.some(f => solidos(mundo, rectFruta(f.x, f.y)).length)) {
+    encima.forEach(o => o.y += d);
+    const ahora = rectAscensor(mundo, i);
+    if (estado.frutas.some(f => solidos(mundo, rectFruta(f.x, f.y)).length)
+      || estado.cajas.some((c, k) => cajas.includes(c) ? solidos(mundo, rectCaja(c.x, c.y), k).length : toca(ahora, rectCaja(c.x, c.y)))) {
       a.y = antes;
-      encima.forEach(f => f.y -= d);
+      encima.forEach(o => o.y -= d);
       if (d > 0) a.retroceso = ASCENSOR.retroceso;
     }
   });
@@ -68,8 +72,9 @@ export function mueveCajas(mundo, eventos) {
     } else {
       caja.y += caja.vy * DT;
     }
-    // Si cae al jabón vuelve a su lugar, para que el nivel no quede sin solución.
-    if (casilla(nivel, Math.floor(caja.x), Math.floor(caja.y)) === 'J') {
+    // Si cae al jabón o al hueco de un ascensor vuelve a su lugar, para que el nivel no quede sin solución.
+    const fondo = casilla(nivel, Math.floor(caja.x), Math.floor(caja.y));
+    if (fondo === 'J' || (fondo === '_' && caja.y % 1 > .3)) {
       const { x, y } = nivel.cajas[i];
       Object.assign(caja, { x, y, px: x, py: y, vy: 0 });
       eventos.push({ tipo: 'caja' });
@@ -82,6 +87,11 @@ export function leeBotones({ nivel, estado }, eventos) {
     const pisa = (o, medio) => Math.abs(o.y - boton.y) < .06 && Math.abs(o.x - boton.x) < medio + .5;
     const activo = estado.frutas.some(f => f.suelo && pisa(f, FRUTA.medio))
       || estado.cajas.some(c => pisa(c, CAJA.medio));
+    if (boton.dura) {                    // con reloj: sigue activo unos segundos después de soltarlo
+      const antes = estado.relojes[i];
+      estado.relojes[i] = activo ? boton.dura : Math.max(0, antes - DT);
+      if (!activo && Math.floor(antes) !== Math.floor(estado.relojes[i])) eventos.push({ tipo: 'tic' });
+    }
     if (activo === estado.botones[i]) return;
     estado.botones[i] = activo;
     eventos.push({ tipo: activo ? 'boton' : 'suelta' });

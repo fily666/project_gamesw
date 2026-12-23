@@ -4,9 +4,9 @@ import nivel1 from '../../publico/src/niveles/nivel-1.js';
 
 export const QUIETA = {}, DER = { der: true }, IZQ = { izq: true }, SALTA = { salta: true };
 
-/** Juega `segundos` del nivel 1. `mandos` puede ser fijo o una función (mundo, n) => mandos. */
-export function simula({ prepara, mandos = [QUIETA, QUIETA], segundos, cadaPaso }) {
-  const mundo = crearMundo(nivel1);
+/** Juega `segundos` de un nivel (el 1 si no se dice otro). `mandos` puede ser fijo o una función (mundo, n) => mandos. */
+export function simula({ nivel = nivel1, prepara, mandos = [QUIETA, QUIETA], segundos, cadaPaso }) {
+  const mundo = crearMundo(nivel);
   mundo.estado.fase = 'juega';
   prepara?.(mundo.estado);
   for (let n = 0; n < segundos / DT; n++) {

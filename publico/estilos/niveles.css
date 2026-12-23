@@ -1,14 +1,34 @@
 /* Las tarjetas para elegir nivel */
+/* Si no caben, se deslizan solo las tarjetas: el título y los botones quedan quietos. No se usa sticky porque
+   Safari no lo respeta con la página girada. */
 .cartel>div:has(.niveles:not([hidden])) {
   max-width: 880px;
   width: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  overflow: hidden;
+}
+
+.cartel>div:has(.niveles:not([hidden])) .acciones {
+  position: relative;
+  bottom: 0;
+  align-self: stretch;
 }
 
 .niveles {
   display: grid;
   grid-template-columns: repeat(5, 1fr);
-  gap: 14px;
-  width: 100%;
+  grid-auto-rows: max-content;
+  gap: 12px;
+  flex: 0 1 auto;
+  min-height: 0;
+  overflow: auto;
+  overscroll-behavior: contain;
+  /* Espacio para el borde de la tarjeta enfocada. */
+  width: calc(100% + 12px);
+  padding: 6px;
+  margin: -6px;
 }
 
 .cartel .niveles button {
@@ -16,15 +36,19 @@
   display: grid;
   align-content: start;
   justify-items: center;
-  gap: 6px;
   min-height: 0;
-  padding: 0 0 12px;
+  padding: 0;
   background: #fff;
   color: #3b0c2b;
   font-size: 15px;
   line-height: 1.15;
   border-radius: 12px;
   overflow: hidden;
+}
+
+/* El nivel que toca: el primero sin ganar. */
+.cartel .niveles [data-primero] {
+  background: var(--limon);
 }
 
 @media (hover: hover) {
@@ -34,21 +58,22 @@
 }
 
 .niveles canvas {
+  grid-area: 1/1;
   width: 100%;
   height: auto;
 }
 
 .niveles b {
   position: absolute;
-  top: 6px;
-  left: 6px;
+  top: 5px;
+  left: 5px;
   display: grid;
   place-items: center;
   width: 30px;
   height: 30px;
   border-radius: 50%;
   background: var(--limon);
-  font-size: 18px;
+  font-size: 17px;
 }
 
 .niveles button:nth-child(even) b {
@@ -57,20 +82,25 @@
 }
 
 .niveles .nombre {
-  padding-inline: 6px;
-  min-height: 2.3em;
+  padding: 6px 4px 7px;
+  min-height: 31px;
   display: grid;
   place-items: center;
 }
 
 .ganados {
+  grid-area: 1/1;
+  place-self: end;
   display: flex;
-  gap: 5px;
+  gap: 4px;
+  padding: 4px 7px;
+  border-radius: 10px 0 0 0;
+  background: #fffffff0;
 }
 
 .ganados svg {
-  width: 17px;
-  height: 20px;
+  width: 13px;
+  height: 16px;
 }
 
 @media (max-width: 640px) {

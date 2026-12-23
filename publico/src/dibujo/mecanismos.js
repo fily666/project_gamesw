@@ -1,14 +1,19 @@
 import { CAJA } from '../fisica/constantes.js';
 import { rectPersiana } from '../fisica/colisiones.js';
-import { bloque, CREMA, disco, rodaja, SEÑAL, SEÑAL_CLARA, T, TAU, VINO } from './pincel.js';
+import { señalesActivas } from '../fisica/mecanismos.js';
+import { azar, bloque, CREMA, disco, ovalo, rodaja, SEÑAL, SEÑAL_CLARA, T, TAU, VINO } from './pincel.js';
 
 const entre = (antes, ahora, alfa) => antes + (ahora - antes) * alfa;
 
-export function mecanismos(c, mundo, alfa, giroPalancas) {
+export function mecanismos(c, mundo, alfa, giroPalancas, reloj = 0) {
   const { nivel, estado } = mundo;
+  if (nivel.ventiladores) {
+    const señales = señalesActivas(mundo);
+    nivel.ventiladores.forEach(v => ventilador(c, v, !v.oye || señales.has(v.oye), reloj));
+  }
   nivel.persianas.forEach((p, i) => persiana(c, p, rectPersiana(mundo, i)));
   nivel.ascensores.forEach((a, i) => ascensor(c, a, estado.ascensores[i], alfa));
-  nivel.botones.forEach((b, i) => boton(c, b, estado.botones[i]));
+  nivel.botones.forEach((b, i) => boton(c, b, estado.botones[i], estado.relojes[i]));
   nivel.palancas.forEach((p, i) => palanca(c, p, giroPalancas[i]));
   estado.cajas.forEach(b => caja(c, entre(b.px, b.x, alfa) * T, entre(b.py, b.y, alfa) * T));
 }
@@ -43,11 +48,48 @@ function ascensor(c, { x0, x1, abajo, arriba, oye }, a, alfa) {
   marca(c, X + w / 2, y + 10, oye, 3.4);
 }
 
-function boton(c, { x, y, da }, hundido) {
+/** Uno con reloj sigue contando después de soltarlo: el reloj muestra cuánto le queda. */
+function boton(c, { x, y, da, dura }, hundido, queda) {
   const X = x * T, Y = y * T, h = hundido ? 3 : 8;
   bloque(c, X - 16, Y - h, 32, h + 1, [5, 5, 0, 0], SEÑAL[da]);
   bloque(c, X - 20, Y - 2, 40, 4, 2, VINO);
   if (!hundido) marca(c, X, Y - 5, da, 2.2);
+  if (!dura) return;
+  const cy = Y - 27, r = 10;
+  c.fillStyle = VINO; c.fillRect(X - 1.5, cy + r, 3, 9 - h * .1);
+  disco(c, X, cy, r + 3, VINO); disco(c, X, cy, r, '#fff');
+  if (queda > 0) {
+    c.fillStyle = SEÑAL[da]; c.beginPath(); c.moveTo(X, cy);
+    c.arc(X, cy, r, -TAU / 4 - TAU * queda / dura, -TAU / 4); c.fill();
+  } else {
+    c.strokeStyle = SEÑAL[da]; c.lineWidth = 2.6; c.lineCap = 'round'; c.lineJoin = 'round';
+    c.beginPath(); c.moveTo(X, cy - 6); c.lineTo(X, cy); c.lineTo(X + 4.5, cy + 2.5); c.stroke();
+  }
+}
+
+/** La rejilla en el piso y, si está prendido, las rayas de aire que suben. */
+function ventilador(c, { x0, x1, y, alto, oye }, prendido, t) {
+  const X = x0 * T, Y = y * T, w = (x1 - x0) * T, H = alto * T, color = oye ? SEÑAL[oye] : '#8b7f95';
+  if (prendido) {
+    const aire = c.createLinearGradient(0, Y - H, 0, Y);
+    aire.addColorStop(0, '#ffffff00'); aire.addColorStop(1, '#ffffff8c');
+    c.fillStyle = aire; c.fillRect(X + 4, Y - H, w - 8, H);
+    c.lineWidth = 3; c.lineCap = 'round';
+    const rayas = Math.round(w * H / 1900);
+    for (let i = 0; i < rayas; i++) {
+      const sube = (t * (.8 + azar(i) * .5) * 220 / H + azar(i * 5 + x0)) % 1, largo = 18 + azar(i * 3) * 22;
+      const x = X + 10 + azar(i * 7 + x0) * (w - 20), yy = Y - 8 - sube * (H - largo);
+      c.strokeStyle = `rgb(255 255 255/${(.95 * Math.sin(Math.PI * Math.min(1, sube + .12))).toFixed(2)})`;
+      c.beginPath(); c.moveTo(x, yy); c.lineTo(x + Math.sin(t * 3 + i) * 2, yy - Math.min(largo, H - 8)); c.stroke();
+    }
+  }
+  bloque(c, X + 2, Y - 3, w - 4, 17, 4, VINO);
+  const aspa = w / 2 - 9, giro = prendido ? Math.cos(t * 22) : 1;
+  ovalo(c, X + w / 2 - aspa / 2 * giro, Y + 6, Math.abs(aspa / 2 * giro) + 1, 3.4, '#cfc4d6');
+  ovalo(c, X + w / 2 + aspa / 2 * giro, Y + 6, Math.abs(aspa / 2 * giro) + 1, 3.4, '#efe6f2');
+  bloque(c, X, Y - 4, w, 5, 2.5, color);
+  c.fillStyle = VINO; for (let x = X + 9; x < X + w - 6; x += 9) c.fillRect(x, Y - 4, 2.5, 4);
+  if (oye) { disco(c, X + w / 2, Y + 6, 7.5, color); marca(c, X + w / 2, Y + 6, oye, 3.4); }
 }
 
 function palanca(c, { x, y, da }, giro) {

@@ -7,7 +7,7 @@ export const toca = (a, b) =>
   a.x0 < b.x1 - ROCE && a.x1 > b.x0 + ROCE && a.y0 < b.y1 - ROCE && a.y1 > b.y0 + ROCE;
 
 export const casilla = (nivel, x, y) => (nivel.mapa[y] || '')[x] || '#';
-export const hondura = letra => letra === '#' ? 0 : letra === '_' ? HONDURA_ASCENSOR : HONDURA_CHARCO;
+export const hondura = letra => letra === '#' || letra === 'G' ? 0 : letra === '_' ? HONDURA_ASCENSOR : HONDURA_CHARCO;
 
 export const rectFruta = (x, y) => ({ x0: x - FRUTA.medio, x1: x + FRUTA.medio, y0: y - FRUTA.alto, y1: y });
 export const rectCaja = (x, y) => ({ x0: x - CAJA.medio, x1: x + CAJA.medio, y0: y - CAJA.alto, y1: y });

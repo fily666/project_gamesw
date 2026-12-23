@@ -94,4 +94,105 @@ export const GUIONES = {
     ve(1, 25.6); llega(1, 5);
     ve(0, 14.4, [23.4]); ve(1, 17.2, [23.4]);
   },
+
+  // De aquí en adelante el bot busca solo el camino: a(fruta, x, y) es "llega ahí".
+  6({ a, calcos }) {
+    calcos(1, 0, 1); a(1, 11.5, 13);
+    calcos(0, 2, 3); a(0, 20.5, 13);
+    calcos(1, 7); a(1, 20.9, 8);
+    calcos(0, 4, 6);
+    calcos(1, 5); a(1, 7.4, 8); a(0, 5.1, 8);
+  },
+  7({ a, calcos, presiona, espera, estado }) {
+    a(0, 5.4, 18);
+    calcos(1, 4); a(1, 12, 6);
+    calcos(0, 0); a(0, 14, 18); calcos(0, 1); a(0, 20.5, 18);
+    calcos(1, 5); a(1, 24.2, 6);
+    calcos(0, 2); a(0, 30.5, 14); a(0, 25.5, 12);
+    calcos(1, 6, 7); a(1, 23.5, 12);
+    presiona(1, { izq: true }, () => estado.botones[4], 'empujar la caja al hueco');
+    a(1, 4.4, 12); calcos(0, 3); a(0, 2.1, 12);
+  },
+  8({ a, calcos, espera, estado }) {
+    a(0, 10.4, 18); calcos(0, 0); a(0, 26, 18); calcos(0, 1); a(1, 2.4, 18); a(0, 23, 18);
+    espera(() => estado.ascensores[0].y === 13, 'subir a Mora');
+    calcos(1, 4); a(1, 13.4, 13);
+    a(0, 24.6, 13);
+    a(1, 14.4, 13); calcos(1, 5); a(1, 25.2, 13); calcos(1, 6); a(1, 21.9, 8); a(0, 22.2, 8);
+    calcos(0, 2, 3); a(0, 13, 8); a(1, 20.8, 8);
+    a(0, 6, 8); calcos(1, 7); a(1, 4, 8); a(0, 1.8, 8);
+  },
+  9({ a, calcos, espera, estado }) {
+    calcos(0, 0, 1); a(0, 7.5, 18);
+    espera(() => estado.ascensores[0].y === 13, 'subir la plataforma');
+    calcos(1, 2); a(1, 15, 13); calcos(1, 3);
+    a(0, 14.6, 13);
+    calcos(1, 4); a(1, 25.4, 18);
+    espera(() => estado.ascensores[1].y === 13, 'subir la segunda plataforma');
+    calcos(0, 5); a(0, 29.5, 13);
+    a(1, 19.5, 18);
+    espera(() => estado.ascensores[2].y === 7, 'subir a Limón');
+    a(0, 26.7, 7);
+    a(1, 27.6, 15); espera(() => estado.ascensores[2].y === 13, 'que baje'); a(1, 29.5, 13);
+    a(0, 25.4, 7); espera(() => estado.ascensores[2].y === 7, 'subir a Mora');
+    calcos(1, 6); a(1, 7.3, 7); calcos(0, 7); a(0, 5, 7);
+  },
+  10({ a, calcos }) {
+    calcos(0, 0, 1); a(0, 9.4, 8);
+    calcos(1, 4, 5); a(1, 22.4, 8);
+    calcos(0, 2, 3); a(0, 16, 4);
+    calcos(1, 6, 7); a(1, 14.4, 4); a(0, 17.6, 4);
+  },
+  11({ a, calcos, presiona, espera, estado }) {
+    const sube = y => espera(() => estado.ascensores[0].y === y, 'esperar el ascensor');
+    calcos(0, 0); calcos(1, 1); a(1, 20.5, 17);
+    // Limón mete la caja al ascensor y Mora lo sube.
+    a(0, 6.6, 17); presiona(0, { der: true }, () => estado.cajas[0].x > 14.6, 'meter la caja al ascensor');
+    a(1, 18.8, 18); sube(13);
+    presiona(0, { der: true }, () => estado.cajas[0].x > 23.5, 'dejar la caja sobre el botón');
+    calcos(0, 2); a(0, 19.6, 13);
+    // Ahora Limón la sube a ella.
+    a(1, 11.5, 18); sube(18); a(1, 14.5, 18); a(0, 17.6, 13); sube(13);
+    calcos(1, 3); a(1, 12, 13); a(0, 27, 13); calcos(0, 4);
+    a(1, 27, 13); calcos(1, 5); a(1, 24, 8);
+    presiona(1, { izq: true }, () => estado.cajas[1].x < 16.4, 'dejar la otra caja sobre el botón');
+    a(0, 24, 8); calcos(0, 6); a(0, 1.9, 4); calcos(1, 7); a(1, 4.1, 4);
+  },
+  12({ a, calcos }) {
+    a(0, 6.6, 5); a(1, 5.5, 5);
+    calcos(1, 1); a(1, 24.4, 5); calcos(0, 0); a(0, 23.4, 5);
+    calcos(1, 2); a(1, 22, 18);
+    calcos(0, 3, 4); a(0, 9, 11);
+    calcos(1, 5, 6); a(1, 10.6, 18);
+    a(0, 8, 11); a(1, 5.5, 18);
+    calcos(0, 7); a(1, 4.5, 18); a(0, 2.1, 18);
+  },
+  13({ a, calcos, espera, estado }) {
+    const sube = (i, y) => espera(() => estado.ascensores[i].y === y, 'esperar el ascensor');
+    calcos(1, 1); a(1, 29.5, 18); calcos(0, 0); a(0, 9, 18); sube(0, 12);
+    a(1, 25.5, 12);
+    a(0, 11.5, 14); calcos(0, 2); a(0, 2.4, 14);
+    calcos(1, 3); a(1, 19.6, 7); calcos(1, 5); a(1, 27, 7); sube(1, 9);
+    calcos(0, 4, 6); a(0, 14.7, 5);
+    calcos(1, 7); a(1, 17.2, 5);
+  },
+  14({ a, calcos }) {
+    a(0, 6.6, 18); calcos(1, 4, 5); a(1, 20, 12);
+    calcos(0, 0, 1); a(0, 16.5, 12);
+    // En el cuarto de arriba a la derecha se turnan la puerta tomate.
+    a(1, 13.8, 6); calcos(0, 2); a(0, 23.6, 6); calcos(1, 6); a(1, 24.6, 6); a(1, 20.5, 6); a(1, 13.8, 6); a(0, 20.5, 6);
+    // Mora baja a sostener la puerta lima y luego Limón le abre desde adentro.
+    a(0, 12.6, 6); calcos(1, 7); a(1, 15.9, 18);
+    a(0, 9, 6); a(1, 9.6, 6); calcos(0, 3); a(0, 9, 6); a(1, 4.4, 6); a(0, 2, 6);
+  },
+  15({ a, calcos, presiona, espera, estado }) {
+    a(1, 2.5, 18); calcos(0, 0); a(0, 16.6, 18);
+    espera(() => estado.ascensores[0].y === 13, 'subir a Mora');
+    calcos(1, 4, 5); a(1, 12.5, 12);
+    a(0, 24.5, 18); calcos(0, 1); a(0, 15, 13);
+    a(1, 17.5, 13); presiona(1, { der: true }, () => estado.botones[3], 'tirar la caja');
+    a(1, 24.8, 13); a(1, 17, 8); a(0, 12.4, 8); calcos(0, 2); a(0, 4.6, 8);
+    calcos(1, 6); a(1, 26.8, 4); calcos(1, 7); a(1, 25.6, 4);
+    a(0, 4.6, 4); calcos(0, 3); a(1, 14.7, 4); a(0, 17.3, 4);
+  },
 };

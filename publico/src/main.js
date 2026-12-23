@@ -115,6 +115,7 @@ function alternaSonido() {
 function atiende(evento) {
   const { tipo, fruta, x, y } = evento;
   sonido.suena(evento);
+  if (tipo === 'rebota') escena.tiembla(x, y);
   if (tipo === 'calco') escena.salpica('calco', fruta, x, y, 10, 170);
   if (tipo === 'cae') { escena.salpica('cae', fruta, x, y - .4, 34, 330); paraFinal = 1; }
   if (tipo === 'gana') {

@@ -238,13 +238,16 @@
 
   .niveles {
     grid-template-columns: repeat(5, 1fr);
-    gap: 9px;
+    gap: 8px;
   }
 
   .cartel .niveles button {
-    padding: 0 0 9px;
     font-size: 13px;
-    gap: 4px;
+  }
+
+  .niveles .nombre {
+    padding: 4px 3px 5px;
+    min-height: 25px;
   }
 
   .niveles b {
