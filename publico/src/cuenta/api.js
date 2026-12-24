@@ -1,3 +1,4 @@
+// © 2026 FilyRincon. Todos los derechos reservados.
 // Llama las funciones lm_... de supabase/instalar.sql. Responden siempre un objeto; si algo sale mal lanza una Falla.
 import { SUPABASE } from '../en-linea/config.js';
 import { direccion, hayConfiguracion } from '../en-linea/cliente.js';

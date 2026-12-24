@@ -1,3 +1,4 @@
+// © 2026 FilyRincon. Todos los derechos reservados.
 // Las frutas y sus caras, en SVG. Usan las mismas medidas que las frutas del juego: el centro en 0,0 y unos 18 de radio.
 // Así el gorro que se ve en el avatar le queda igual a la fruta mientras se juega.
 const TINTA = '#2a0820', HOJA = '#4d9a2a', HOJA_CLARA = '#8bd35f';

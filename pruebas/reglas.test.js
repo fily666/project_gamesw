@@ -1,5 +1,10 @@
+// © 2026 FilyRincon. Todos los derechos reservados.
 import assert from 'node:assert/strict';
 import { describe, test } from 'node:test';
+import { DT, GALLETA, SUSTO } from '../publico/src/fisica/constantes.js';
+import { avance, crearMundo, metaCalcos, paso } from '../publico/src/fisica/mundo.js';
+import { NIVELES } from '../publico/src/niveles/index.js';
+import { partidaLocal } from '../publico/src/partida/local.js';
 import { DER, IZQ, pon, QUIETA, SALTA, simula } from './ayudas/mundo.js';
 
 describe('charcos', () => {
@@ -136,6 +141,110 @@ describe('gelatina, reloj y ventilador', () => {
     });
     assert.equal(e.cajas[0].x, 14);
     assert.ok(Math.abs(e.cajas[0].y - 18) < .02);
+  });
+});
+
+describe('lo que se mueve solo', () => {
+  /** Un cuarto vacío, con piso en 18. `filas` cambia las que se digan. */
+  const cuarto = ({ filas = {}, ...cosas }) => ({
+    mapa: ['#'.repeat(32), ...Array.from({ length: 17 }, (_, y) => filas[y + 1] ?? `#${'.'.repeat(30)}#`), filas[18] ?? '#'.repeat(32), '#'.repeat(32)],
+    inicio: [{ x: 2, y: 18 }, { x: 30, y: 18 }], vasos: [{ fruta: 0, x: 4, y: 18 }, { fruta: 1, x: 28, y: 18 }],
+    calcos: [], botones: [], palancas: [], persianas: [], ascensores: [], cajas: [], ...cosas,
+  });
+  const limon = (x, y) => s => pon(s.frutas[0], x, y);
+
+  test('una tabla se atraviesa desde abajo y sostiene al caer', () => {
+    const nivel = cuarto({ filas: { 16: `#${'.'.repeat(5)}====${'.'.repeat(21)}#` } });
+    let paso16 = false;
+    const e = simula({ nivel, prepara: limon(8, 18), mandos: [SALTA, QUIETA], segundos: 2, cadaPaso: ({ estado }) => { if (estado.frutas[0].y < 15.5) paso16 = true; } });
+    assert.ok(paso16, 'debió pasar por entre la tabla');
+    assert.equal(e.frutas[0].y, 16);
+  });
+  test('la barca lleva a quien va montado, y nadie se resbala', () => {
+    const nivel = cuarto({ barcas: [{ x: 5, y: 14, dx: 10, ancho: 4, dura: 3, para: .5 }] });
+    const e = simula({ nivel, prepara: limon(7, 14), segundos: 3.2 });
+    assert.ok(Math.abs(e.frutas[0].x - 17) < .05 && e.frutas[0].y === 14, `quedó en ${e.frutas[0].x}, ${e.frutas[0].y}`);
+  });
+  test('la galleta se quiebra al rato de pisarla y después vuelve', () => {
+    const nivel = cuarto({ galletas: [{ x: 5, y: 14, ancho: 2 }] });
+    let cayo = null;
+    const e = simula({ nivel, prepara: limon(6, 14), segundos: GALLETA.vuelve + .5, cadaPaso: ({ estado }) => { if (cayo === null && estado.frutas[0].y > 14.05) cayo = estado.t; } });
+    assert.ok(Math.abs(cayo - GALLETA.aguanta) < .2, `aguantó ${cayo} s`);
+    assert.deepEqual([e.frutas[0].y, e.galletas[0]], [18, 0]);
+  });
+  test('una mosca arruina a quien toque, y solo cuando pasa', () => {
+    const nivel = cuarto({ moscas: [{ x: 20, y: 17.3, dx: -10, dy: 0, dura: 4 }] });
+    const e = simula({ nivel, prepara: limon(12, 18), segundos: 6 });
+    assert.deepEqual(e.caida, { fruta: 0, letra: 'mosca' });
+    assert.ok(e.t > 2.5 && e.t < 3.2, `lo tocó a los ${e.t} s`);
+    assert.equal(simula({ nivel, prepara: limon(6, 18), segundos: 6 }).fase, 'juega');
+  });
+  test('la espuma espera, sube y se detiene en los vasos', () => {
+    const nivel = cuarto({ marea: { y: 20, sube: 1, espera: 2, hasta: 12 }, filas: { 10: `#=====${'.'.repeat(20)}=====#` } });
+    const e = simula({ nivel, segundos: 8 });
+    assert.equal(e.caida.letra, 'marea');
+    assert.ok(e.t > 3.8 && e.t < 4.3, `los alcanzó a los ${e.t} s`);
+    assert.equal(simula({ nivel, prepara: s => { pon(s.frutas[0], 3, 10); pon(s.frutas[1], 28, 10); }, segundos: 30 }).fase, 'juega');
+  });
+});
+
+describe('niveles por tramos', () => {
+  const jugando = (datos, nivel = NIVELES[0]) => { const mundo = crearMundo(nivel, datos); mundo.estado.fase = 'juega'; return mundo; };
+  const corre = (mundo, segundos, mandos = [QUIETA, QUIETA, QUIETA, QUIETA]) => { const eventos = []; for (let n = 0; n < segundos / DT; n++) eventos.push(...paso(mundo, mandos)); return eventos.map(e => e.tipo); };
+  const alVaso = ({ nivel, estado }) => estado.frutas.forEach((f, i) => { const v = nivel.tramos[estado.tramo].vasos.find(v => v.fruta === i % 2); pon(f, v.x, v.y); });
+
+  test('al llenar los vasos pasan por el pitillo al tramo que sigue', () => {
+    const mundo = jugando(), antes = avance(mundo);
+    alVaso(mundo);
+    const eventos = corre(mundo, 5), { estado, nivel } = mundo;
+    assert.ok(eventos.indexOf('viaja') > 0 && eventos.indexOf('llega') > eventos.indexOf('viaja'));
+    assert.deepEqual([estado.fase, estado.tramo], ['juega', 1]);
+    assert.deepEqual(estado.frutas.map(({ x, y }) => ({ x, y })), nivel.tramos[1].inicio.map(({ x, y }) => ({ x, y })));
+    assert.ok(antes < .05 && Math.abs(avance(mundo) - 1 / nivel.tramos.length) < .02);
+  });
+  test('reiniciar la parte mientras van por el pitillo no los devuelve a la que ya pasaron', () => {
+    const p = partidaLocal({ nivel: NIVELES[0], avisa() {} });
+    p.elige(NIVELES[0]); alVaso(p.mundo);
+    while (!p.mundo.estado.viaje) p.avanza(DT);
+    p.otraVezElTramo(); p.avanza(4);
+    assert.equal(p.mundo.estado.tramo, 1);
+  });
+  test('en el último tramo se gana', () => {
+    const mundo = jugando({ tramo: 4 });
+    alVaso(mundo);
+    assert.ok(corre(mundo, 2).includes('gana'));
+    assert.equal(avance(mundo), 1);
+  });
+  test('si una cae, las dos vuelven al inicio del tramo con sus calcomanías y el reloj sigue', () => {
+    const mundo = jugando({ tramo: 1 }), { estado, nivel } = mundo, { cuadro: c, inicio } = nivel.tramos[1];
+    estado.calcos[0] = true;
+    let charco = null;
+    for (let y = c.y; y < c.y + c.alto; y++) for (let x = c.x; x < c.x + c.ancho; x++) if (nivel.mapa[y][x] === 'M' || nivel.mapa[y][x] === 'J') charco ??= { x: x + .5, y: y + .2 };
+    pon(estado.frutas[0], charco.x, charco.y);
+    const eventos = corre(mundo, SUSTO + .3);
+    assert.deepEqual(eventos.filter(e => e === 'cae' || e === 'vuelve'), ['cae', 'vuelve']);
+    assert.deepEqual([estado.fase, estado.tramo, estado.caidas, estado.calcos[0]], ['juega', 1, 1, true]);
+    assert.deepEqual(estado.frutas.map(f => f.x), inicio.map(i => i.x));
+    assert.ok(estado.t > SUSTO && estado.tt < .5);
+  });
+  test('de a tres y de a cuatro, el vaso espera a todas las de su jugo', () => {
+    const mundo = jugando({ cuantos: 4 }), { estado, nivel } = mundo;
+    alVaso(mundo);
+    pon(estado.frutas[2], nivel.tramos[0].inicio[0].x, nivel.tramos[0].inicio[0].y);
+    corre(mundo, 1.2);
+    assert.deepEqual([estado.vasos, estado.viaje], [[0, 1], 0]);
+    alVaso(mundo);
+    assert.ok(corre(mundo, 1.2).includes('viaja'));
+  });
+  test('en la cuenta regresiva nada se mueve ni corre el reloj', () => {
+    const mundo = jugando(), { estado } = mundo, x = estado.frutas[0].x;
+    estado.cuenta = 3;
+    assert.deepEqual(corre(mundo, 2.9, [DER, DER]), ['tic', 'tic']);
+    assert.deepEqual([estado.t, estado.frutas[0].x], [0, x]);
+    assert.ok(corre(mundo, .3, [DER, DER]).includes('arranca') && estado.frutas[0].x > x);
+  });
+  test('para el tercer vaso bastan cuatro de cada cinco calcomanías', () => {
+    assert.equal(metaCalcos({ calcos: Array(40) }), 32);
   });
 });
 

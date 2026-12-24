@@ -1,3 +1,4 @@
+// © 2026 FilyRincon. Todos los derechos reservados.
 // Calcomanías y vasos.
 import { disco, LIMON, MORA, ovalo, T, TAU } from './pincel.js';
 

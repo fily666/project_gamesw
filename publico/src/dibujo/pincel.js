@@ -1,3 +1,4 @@
+// © 2026 FilyRincon. Todos los derechos reservados.
 // Medidas, colores y trazos que comparten todos los dibujos. `c` es siempre el contexto 2D.
 export const T = 30;                 // píxeles de dibujo por casilla
 export const TAU = Math.PI * 2;
@@ -8,6 +9,8 @@ export const VINO = '#4b1236';
 export const CREMA = '#fff1e0';
 export const LIMON = { base: '#ffd21f', luz: '#fff3a0', sombra: '#f0b000' };
 export const MORA = { base: '#8d4be6', luz: '#cba6ff', sombra: '#6a2bb8' };
+export const NARANJA = { base: '#ff9a2e', luz: '#ffd39a', sombra: '#ee7408' };
+export const FRESA = { base: '#f2456a', luz: '#ffb3c1', sombra: '#c81f49' };
 
 export function disco(c, x, y, r, color) {
   c.fillStyle = color; c.beginPath(); c.arc(x, y, r, 0, TAU); c.fill();

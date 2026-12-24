@@ -1,3 +1,4 @@
+// © 2026 FilyRincon. Todos los derechos reservados.
 // La cuenta vista desde el juego: qué guarda en el navegador, qué manda y qué pasa si no hay internet.
 import assert from 'node:assert/strict';
 import { after, before, beforeEach, describe, test } from 'node:test';
@@ -32,7 +33,7 @@ async function inscrita(nombre = 'Ana') {
   await c.inscribe({ nombre, clave: 'secreta1', avatar: AVATAR });
   return c;
 }
-const gana = (mas = {}) => ({ nivel: 1, gana: true, vasos: 2, segundos: 50, calcos: 6, juntos: false, ...mas });
+const gana = (mas = {}) => ({ nivel: 101, gana: true, vasos: 2, segundos: 350, calcos: 6, juntos: false, ...mas });
 const falla = codigo => e => e.codigo === codigo;
 
 describe('sin cuenta', () => {
@@ -40,13 +41,13 @@ describe('sin cuenta', () => {
     const c = nueva();
     assert.equal(c.activa, false);
     await c.cambia({ nombre: 'Leo', avatar: { ...AVATAR, fruta: 'mora' } });
-    c.tiempo(30, 4);
-    assert.deepEqual(c.termina(gana()), { esRecord: true, mejor: { n: 2, t: 50 }, premio: null });
+    c.tiempo(30, 104);
+    assert.deepEqual(c.termina(gana()), { esRecord: true, mejor: { n: 2, t: 350 }, premio: null });
     assert.equal(c.termina(gana({ vasos: 1 })).esRecord, false);
-    c.termina({ nivel: 2, gana: false });
+    c.termina({ nivel: 102, gana: false });
     const { id, nombre, avatar, segundos, ganadas, perdidas, maximo, niveles } = nueva().yo;
     assert.deepEqual({ id, nombre, fruta: avatar.fruta, segundos, ganadas, perdidas, maximo, niveles },
-      { id: null, nombre: 'Leo', fruta: 'mora', segundos: 30, ganadas: 2, perdidas: 1, maximo: 4, niveles: { 1: { n: 2, t: 50 } } });
+      { id: null, nombre: 'Leo', fruta: 'mora', segundos: 30, ganadas: 2, perdidas: 1, maximo: 104, niveles: { 101: { n: 2, t: 350 } } });
     assert.deepEqual(llamadas, []);
   });
   test('sabe si las cuentas ya están instaladas', async () => {
@@ -60,37 +61,45 @@ describe('sin cuenta', () => {
 describe('con cuenta', () => {
   test('al inscribirse, lo jugado sin cuenta pasa a la cuenta y se quita del navegador', async () => {
     const c = nueva();
-    await c.cambia({ nombre: 'Leo' }); c.tiempo(100, 2); c.termina(gana({ vasos: 3 }));
+    await c.cambia({ nombre: 'Leo' }); c.tiempo(100, 102); c.termina(gana({ vasos: 3 }));
+    guardado.set('limon-y-mora:7', '{"n":2,"t":48}');                    // de cuando los niveles eran cortos
     await c.inscribe({ nombre: 'Leo', clave: 'secreta1', avatar: AVATAR });
     assert.match(String(c.yo.id), /^\d{8}$/);
-    assert.deepEqual([c.yo.ganadas, c.yo.segundos, c.yo.niveles[1].n, c.yo.monedas], [1, 100, 3, 130]);
+    assert.deepEqual([c.yo.ganadas, c.yo.segundos, c.yo.niveles[101].n, c.yo.niveles[7].n, c.yo.monedas], [1, 100, 3, 2, 150]);
     assert.deepEqual([...guardado.keys()].sort(), ['limon-y-mora:cola', 'limon-y-mora:cuenta']);
+  });
+
+  test('lo que la cuenta nueva no recibió no se borra del navegador', async () => {
+    const vieja = crearCuenta({ llama: async (f, datos) => { const r = await llama(f, datos); if (f === 'lm_crea') delete r.yo.niveles[7]; return r; } });
+    guardado.set('limon-y-mora:7', '{"n":2,"t":48}'); guardado.set('limon-y-mora:101', '{"n":1,"t":400}');
+    await vieja.inscribe({ nombre: 'Leo', clave: 'secreta1', avatar: AVATAR });
+    assert.deepEqual([guardado.has('limon-y-mora:7'), guardado.has('limon-y-mora:101')], [true, false]);
   });
 
   test('cada partida se anota con su premio y se ve en otro dispositivo', async () => {
     const c = await inscrita();
-    c.tiempo(20, 1); c.tiempo(15, 1);
+    c.tiempo(20, 101); c.tiempo(15, 101);
     const { esRecord, premio } = c.termina(gana());
     assert.equal(esRecord, true);
-    assert.equal((await premio).premio.monedas, 71);
+    assert.equal((await premio).premio.monedas, 116);
     const { id } = c.yo;
     guardado = new Map();
     const otro = nueva();
     await assert.rejects(otro.entra(id, 'nada'), falla('no-coincide'));
     await otro.entra(id, 'secreta1');
-    assert.deepEqual([otro.yo.monedas, otro.yo.ganadas, otro.yo.segundos, otro.yo.niveles[1]], [171, 1, 35, { n: 2, t: 50 }]);
+    assert.deepEqual([otro.yo.monedas, otro.yo.ganadas, otro.yo.segundos, otro.yo.niveles[101]], [216, 1, 35, { n: 2, t: 350 }]);
   });
 
   test('sin internet se sigue jugando, se ve el avance y se manda al volver', async () => {
     const c = await inscrita();
     hayRed = false;
-    c.tiempo(40, 2);
-    const a = c.termina(gana()), b = c.termina(gana({ nivel: 2, vasos: 3 }));
+    c.tiempo(40, 102);
+    const a = c.termina(gana()), b = c.termina(gana({ nivel: 102, vasos: 3 }));
     assert.deepEqual([await a.premio, await b.premio], [{ falla: 'sin-red' }, { falla: 'sin-red' }]);
-    c.termina({ nivel: 3, gana: false });
+    c.termina({ nivel: 103, gana: false });
     // Aunque se cierre la página.
     const d = nueva();
-    assert.deepEqual([d.yo.ganadas, d.yo.perdidas, d.yo.segundos, d.yo.maximo, d.yo.niveles[2].n, d.yo.monedas, d.pendientes], [2, 1, 40, 3, 3, 100, 3]);
+    assert.deepEqual([d.yo.ganadas, d.yo.perdidas, d.yo.segundos, d.yo.maximo, d.yo.niveles[102].n, d.yo.monedas, d.pendientes], [2, 1, 40, 103, 3, 100, 3]);
     hayRed = true;
     await d.envia();
     assert.deepEqual([d.yo.ganadas, d.yo.perdidas, d.yo.segundos, d.pendientes], [2, 1, 40, 0]);
@@ -108,15 +117,59 @@ describe('con cuenta', () => {
     assert.deepEqual([c.yo.ganadas, c.pendientes], [1, 0]);
   });
 
+  test('con el juego en dos pestañas no se pierde ni se repite ninguna partida', async () => {
+    const una = await inscrita(), otra = nueva();
+    hayRed = false;
+    await una.termina(gana()).premio;
+    await otra.termina(gana({ nivel: 102 })).premio;
+    const vieja = nueva();                            // se abrió cuando faltaban las dos por mandar
+    hayRed = true;
+    await una.envia(); await otra.envia();
+    vieja.tiempo(5, 101);
+    await vieja.suelta();
+    await una.refresca();
+    assert.deepEqual([una.yo.ganadas, Object.keys(una.yo.niveles), una.yo.segundos, una.pendientes], [2, ['101', '102'], 5, 0]);
+  });
+
+  test('si en otra pestaña se cierra la sesión o entra otra persona, esta se entera', async () => {
+    const oyen = [];
+    globalThis.addEventListener = (que, oye) => { if (que === 'storage') oyen.push(oye); };
+    try {
+      const c = await inscrita('Ana'), avisos = [];
+      c.escucha(que => avisos.push(que));
+      const cambia = ficha => { guardado.set('limon-y-mora:cuenta', JSON.stringify(ficha)); oyen[0]({ key: 'limon-y-mora:cuenta' }); };
+      const mia = JSON.parse(guardado.get('limon-y-mora:cuenta'));
+      cambia({ ...mia, yo: { ...mia.yo, monedas: 777 } });
+      assert.deepEqual([c.yo.monedas, avisos], [777, ['late']]);
+      cambia({ llave: 'otra', yo: { ...mia.yo, id: 12345678, nombre: 'Leo' } });
+      assert.deepEqual([c.yo.nombre, avisos.at(-1)], ['Leo', 'cambio']);
+      guardado.delete('limon-y-mora:cuenta'); oyen[0]({ key: 'limon-y-mora:cuenta' });
+      assert.deepEqual([c.activa, avisos.at(-1)], [false, 'sesion']);
+    } finally { delete globalThis.addEventListener; }
+  });
+
+  test('si falta pegar otra vez instalar.sql, la partida espera y se manda cuando esté', async () => {
+    let actual = false;
+    // Un Supabase de antes no dice hasta qué nivel conoce.
+    const c = crearCuenta({ llama: async (f, d) => { const r = await llama(f, d); if (r.yo && !actual) delete r.yo.tope; return r; } });
+    await c.inscribe({ nombre: 'Ana', clave: 'secreta1', avatar: AVATAR });
+    assert.deepEqual(await c.termina(gana()).premio, { falla: 'vieja' });
+    assert.ok(!llamadas.includes('lm_partida'));
+    assert.deepEqual([c.pendientes, c.yo.ganadas, c.yo.monedas], [1, 1, 100]);
+    actual = true;
+    await c.envia();
+    assert.deepEqual([c.pendientes, c.yo.ganadas, c.yo.monedas], [0, 1, 216]);
+  });
+
   test('salir a mitad de una partida manda solo el tiempo', async () => {
     const c = await inscrita();
-    c.tiempo(.4, 1);
+    c.tiempo(.4, 101);
     await c.suelta();
     assert.ok(!llamadas.includes('lm_partida'));
-    c.tiempo(25, 6);
+    c.tiempo(25, 106);
     assert.equal(c.yo.segundos, 25.4);
     await c.suelta();
-    assert.deepEqual([c.yo.segundos, c.yo.maximo, c.yo.ganadas, c.yo.perdidas], [25.4, 6, 0, 0]);
+    assert.deepEqual([c.yo.segundos, c.yo.maximo, c.yo.ganadas, c.yo.perdidas], [25.4, 106, 0, 0]);
   });
 
   test('si cambian la clave en otro lado, esta sesión se cierra y al entrar se recupera lo pendiente', async () => {

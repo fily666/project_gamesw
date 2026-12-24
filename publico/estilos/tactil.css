@@ -1,3 +1,4 @@
+/* © 2026 FilyRincon. Todos los derechos reservados. */
 /* Un grupo de botones por fruta. En línea solo se muestra el propio. */
 .tactil {
   display: none;
@@ -54,6 +55,23 @@
 
 .mando[data-fruta="1"] button.on {
   background: #9656e8;
+}
+
+/* En línea, los del color de la fruta propia. */
+[data-soy="2"] .mando button {
+  background: #ff9a2e;
+}
+
+[data-soy="2"] .mando button.on {
+  background: #ffc27d;
+}
+
+[data-soy="3"] .mando[data-fruta] button {
+  background: #e23a60;
+}
+
+[data-soy="3"] .mando[data-fruta] button.on {
+  background: #ff7f9b;
 }
 
 [data-frutas="0"] [data-fruta="1"],

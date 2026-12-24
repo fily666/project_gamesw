@@ -1,3 +1,4 @@
+// © 2026 FilyRincon. Todos los derechos reservados.
 // Servidor local mínimo. El navegador no carga módulos de JavaScript desde file://,
 // por eso el juego se abre con `npm start` y no con doble clic.
 // Con --demo no usa Supabase: trae uno de mentira con cuentas, amigos y salas, y todo se borra al cerrarlo.
@@ -15,6 +16,8 @@ const TIPOS = {
   '.js': 'text/javascript; charset=utf-8',
   '.svg': 'image/svg+xml',
   '.png': 'image/png',
+  '.woff2': 'font/woff2',
+  '.txt': 'text/plain; charset=utf-8',
   '.webmanifest': 'application/manifest+json',
 };
 

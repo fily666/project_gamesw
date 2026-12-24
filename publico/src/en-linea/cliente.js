@@ -1,3 +1,4 @@
+// © 2026 FilyRincon. Todos los derechos reservados.
 // La conexión con Supabase: los datos del proyecto y su librería, que se descarga solo cuando hace falta.
 import { SUPABASE } from './config.js';
 

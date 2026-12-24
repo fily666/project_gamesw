@@ -1,3 +1,4 @@
+// © 2026 FilyRincon. Todos los derechos reservados.
 // El campo del cartel para escribir el código de una sala. En pantalla táctil trae sus propias teclas: solo las
 // letras que usan los códigos, grandes y sin que el teclado del celular tape la mitad.
 import { LETRAS, limpiaCodigo } from '../en-linea/codigo.js';

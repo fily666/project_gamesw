@@ -1,13 +1,14 @@
-// Los dibujos de los dos tipos de juego: una pantalla con las dos frutas, o dos celulares con una cada uno.
+// © 2026 FilyRincon. Todos los derechos reservados.
+// Los dibujos de los tipos de juego: una pantalla con las frutas, dos celulares, una ruleta o cuántas personas juegan.
 import { fruta } from './frutas.js';
-import { bloque, CREMA, ovalo, VINO } from './pincel.js';
+import { bloque, CREMA, disco, FRESA, LIMON, MORA, NARANJA, ovalo, TAU, VINO } from './pincel.js';
 
 const ANCHO = 300, ALTO = 150;
 
 function parada(c, i, x, y, tamaño, mira) {
   const quieta = { x: 0, y: 0, px: 0, py: 0, vx: 0, vy: 0, suelo: true, dir: mira, zancada: 0, escalon: 0, empuja: false };
   c.save(); c.translate(x, y); c.scale(tamaño, tamaño);
-  fruta(c, { frutas: [quieta, quieta] }, i, 1, 1);
+  fruta(c, { frutas: Array(4).fill(quieta) }, i, 1, 1);
   c.restore();
 }
 
@@ -20,6 +21,13 @@ function pantalla(c, x, y, ancho, alto, borde, pared) {
   c.fillStyle = CREMA; c.fillRect(x, y + alto - borde - 16, ancho, 5);
   c.restore();
   return y + alto - borde - 16;
+}
+
+/** Las frutas en fila sobre una mesa: la primera es quien juega y las otras son las personas que faltan. */
+function fila(c, cuantas) {
+  const paso = 62, x0 = 150 - (cuantas - 1) * paso / 2;
+  bloque(c, 18, 124, 264, 12, 6, '#3b0c2b2e');
+  for (let i = 0; i < cuantas; i++) parada(c, i, x0 + i * paso, 126, 1.75, i < cuantas / 2 ? 1 : -1);
 }
 
 const MODOS = {
@@ -35,6 +43,30 @@ const MODOS = {
       const piso = pantalla(c, x, 38, 136, 92, 7, pared);
       parada(c, i, x + 68, piso, 1.05, mira);
     });
+  },
+  /** Una ruleta de frutas. */
+  azar(c) {
+    const x = 150, y = 78, r = 66;
+    disco(c, x, y + 5, r + 6, '#3b0c2b33'); disco(c, x, y, r + 6, VINO);
+    [LIMON.base, MORA.base, NARANJA.base, FRESA.base, LIMON.base, MORA.base, NARANJA.base, FRESA.base].forEach((color, k) => {
+      c.fillStyle = color; c.beginPath(); c.moveTo(x, y); c.arc(x, y, r, (k - .5) / 8 * TAU, (k + .5) / 8 * TAU); c.fill();
+    });
+    c.strokeStyle = VINO; c.lineWidth = 3;
+    for (let k = 0; k < 8; k++) { const a = (k + .5) / 8 * TAU; c.beginPath(); c.moveTo(x, y); c.lineTo(x + Math.cos(a) * r, y + Math.sin(a) * r); c.stroke(); disco(c, x + Math.cos(a) * (r + 1), y + Math.sin(a) * (r + 1), 3.5, CREMA); }
+    disco(c, x, y, 25, VINO); disco(c, x, y, 21, CREMA);
+    c.fillStyle = VINO; c.font = '400 32px Shrikhand,Georgia,serif'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText('?', x, y + 2);
+    c.fillStyle = CREMA; c.strokeStyle = VINO; c.lineJoin = 'round'; c.beginPath(); c.moveTo(x - 13, 1); c.lineTo(x + 13, 1); c.lineTo(x, 25); c.closePath(); c.fill(); c.stroke();
+    parada(c, 0, 40, 140, 1.5, 1); parada(c, 1, 260, 140, 1.5, -1);
+  },
+  pareja: c => fila(c, 2), trio: c => fila(c, 3), grupo: c => fila(c, 4),
+  /** Dos parejas y la bandera de cuadros en la mitad. */
+  carrera(c) {
+    bloque(c, 18, 124, 264, 12, 6, '#3b0c2b2e');
+    [[0, 34], [1, 84]].forEach(([i, x]) => parada(c, i, x, 126, 1.55, 1));
+    [[2, 216], [3, 266]].forEach(([i, x]) => parada(c, i, x, 126, 1.55, -1));
+    bloque(c, 122, 16, 6, 114, 3, VINO); bloque(c, 126, 18, 58, 44, 3, CREMA);
+    c.fillStyle = VINO;
+    for (let f = 0; f < 4; f++) for (let k = 0; k < 5; k++) if ((f + k) % 2) c.fillRect(127 + k * 11.2, 19 + f * 10.6, 11.2, 10.6);
   },
 };
 

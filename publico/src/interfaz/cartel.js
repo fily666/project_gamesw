@@ -1,3 +1,4 @@
+// © 2026 FilyRincon. Todos los derechos reservados.
 // El aviso que aparece encima del juego o del inicio: niveles, sala, pausa, perder y ganar.
 import { abreAyuda } from './ayuda.js';
 import { enfocaEntrada, ponEntrada } from './entrada.js';
@@ -40,7 +41,7 @@ export const cartel = {
 
   /**
    * `botones` es [{ texto, al, suave, celular }]; durante el juego se agrega Ayuda. `celular` es solo para ese tamaño.
-   * `niveles` es { marcas, al(nivel) }: muestra las tarjetas, con los vasos que ya se ganaron, y recibe el que se elija.
+   * `niveles` es { marcas, al(nivel), lista }: muestra las tarjetas, con los vasos que ya se ganaron, y recibe el que se elija.
    * `entrada` es { valor, al(texto) } para escribir un código.
    * `extra` son nodos que van después del texto: lo que se ganó o los amigos para invitar.
    */

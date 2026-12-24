@@ -1,3 +1,4 @@
+// © 2026 FilyRincon. Todos los derechos reservados.
 // El gorro y las gafas del avatar, listos para dibujarlos sobre las frutas del juego.
 import { avatarBueno } from './catalogo.js';
 import { dibujaPuesto } from './dibujo.js';

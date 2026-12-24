@@ -1,3 +1,4 @@
+// © 2026 FilyRincon. Todos los derechos reservados.
 // La lista de amigos y las charlas. Vive mientras la página esté abierta; la verdadera está en Supabase.
 const NADA = { amigos: [], piden: [], pedidos: [], bloqueados: [] };
 

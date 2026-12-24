@@ -1,3 +1,4 @@
+// © 2026 FilyRincon. Todos los derechos reservados.
 // La tienda: se prueba tocando, se compra con monedas y queda puesto. No hay nada que se pague con plata.
 import { AVATAR, CAPAS, precio } from '../avatar/catalogo.js';
 import { dibujaAvatar, imagenAvatar } from '../avatar/dibujo.js';

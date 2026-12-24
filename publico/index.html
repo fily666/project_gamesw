@@ -1,12 +1,14 @@
 <!DOCTYPE html>
+<!-- © 2026 FilyRincon. Todos los derechos reservados. -->
 <html lang="es" data-vista="lobby">
 <head>
 <meta charset="utf-8">
 <title>Limón y Mora</title>
-<meta name="description" content="Juego de plataformas y acertijos para dos: lleven al limón y a la mora hasta sus vasos. En un mismo dispositivo o cada quien en el suyo, con un código.">
+<meta name="description" content="Juego de plataformas y acertijos de 2 a 4 personas: lleven las frutas hasta sus vasos. Con amigos, con gente al azar o en carrera, pareja contra pareja.">
 <meta property="og:title" content="Limón y Mora">
-<meta property="og:description" content="Un juego para dos. Uno mueve al limón, el otro a la mora, y tienen que llegar juntos.">
+<meta property="og:description" content="De 2 a 4 personas, con amigos o al azar. Cada quien mueve una fruta y tienen que llegar juntas.">
 <meta property="og:type" content="website">
+<meta name="author" content="FilyRincon">
 <meta name="theme-color" content="#4b1236">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -14,8 +16,9 @@
 <link rel="apple-touch-icon" href="icono-180.png">
 <link rel="manifest" href="app.webmanifest">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@500;700;800&family=Shrikhand&display=swap">
+<link rel="preload" href="fuentes/figtree.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fuentes/shrikhand.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="estilos/fuentes.css">
 <link rel="stylesheet" href="estilos/base.css">
 <link rel="stylesheet" href="estilos/puesto.css">
 <link rel="stylesheet" href="estilos/cartel.css">
@@ -54,15 +57,18 @@
 
 <header>
   <h1>Limón y Mora</h1>
-  <p>Lleva a cada fruta hasta su vaso. Tienen que llegar las dos.</p>
+  <p>Lleva a cada fruta hasta su vaso. Tienen que llegar todas.</p>
 </header>
 
 <main>
   <div class="toldo" aria-hidden="true"></div>
   <div class="pantalla">
     <canvas id="lienzo" tabindex="0" role="img" aria-label="El nivel del juego"></canvas>
-    <p class="espera" id="espera" hidden></p>
-    <div class="frases-juego" id="frases" role="group" aria-label="Frases para la otra persona" hidden></div>
+    <div class="espuma" id="espuma" aria-hidden="true"></div>
+    <div class="recorrido" id="recorrido" aria-hidden="true"><i id="va-rival" class="rival" hidden></i><i id="van"></i></div>
+    <p class="cuenta" id="cuenta" hidden></p>
+    <p class="espera" id="espera" role="status" hidden></p>
+    <div class="frases-juego" id="frases" role="group" aria-label="Frases para las demás personas" hidden></div>
   </div>
   <div class="barra">
     <span class="datos">
@@ -74,7 +80,7 @@
     <span class="botones">
       <button id="bpausa" type="button">Pausa</button>
       <button id="bfrase" type="button" aria-expanded="false" aria-controls="frases" hidden>Decir algo</button>
-      <button id="breinicia" type="button">Reiniciar</button>
+      <button id="breinicia" type="button">Reiniciar parte</button>
       <button id="bsonido" type="button" aria-pressed="true">Sonido: sí</button>
     </span>
   </div>
@@ -118,24 +124,33 @@
       <button id="cierra-ayuda" type="button">Cerrar</button>
     </div>
     <div class="dos">
-      <div class="l"><h3>Limón</h3><p class="con-teclas"><kbd>A</kbd> <kbd>D</kbd> caminar &nbsp; <kbd>W</kbd> saltar</p><p>Camina por el jugo de limón. El de mora lo mancha y pierden.</p></div>
-      <div class="m"><h3>Mora</h3><p class="con-teclas"><kbd>←</kbd> <kbd>→</kbd> caminar &nbsp; <kbd>↑</kbd> saltar</p><p>Camina por el jugo de mora. El de limón la arruina y pierden.</p></div>
+      <div class="l"><h3>Limón y Naranja</h3><p class="con-teclas"><b>Limón</b> &nbsp;<kbd>A</kbd> <kbd>D</kbd> caminar &nbsp; <kbd>W</kbd> saltar</p><p class="con-teclas"><b>Naranja</b> &nbsp;<kbd>J</kbd> <kbd>L</kbd> caminar &nbsp; <kbd>I</kbd> saltar</p><p>Caminan por el jugo de limón. El de mora las mancha.</p></div>
+      <div class="m"><h3>Mora y Fresa</h3><p class="con-teclas"><b>Mora</b> &nbsp;<kbd>←</kbd> <kbd>→</kbd> caminar &nbsp; <kbd>↑</kbd> saltar</p><p class="con-teclas"><b>Fresa</b> &nbsp;<kbd>F</kbd> <kbd>H</kbd> caminar &nbsp; <kbd>T</kbd> saltar</p><p>Caminan por el jugo de mora. El de limón las arruina.</p></div>
     </div>
     <div class="cuerpo">
+      <p>Cada nivel es un viaje por partes: hacia la derecha, hacia arriba o hacia abajo. Una parte termina cuando todas están a la vez frente a su vaso, y el pitillo las lleva a la que sigue. Si alguien cae, vuelven al comienzo de esa parte: conservan las calcomanías, pero el reloj sigue.</p>
       <p class="con-dedos">Cada fruta tiene tres botones: dos flechas para caminar y una para saltar. Puedes deslizar el dedo de uno a otro sin levantarlo.</p>
       <ul class="reglas">
-        <li><svg viewBox="0 0 52 44" aria-hidden="true"><rect y="14" width="52" height="30" rx="4" fill="#4b1236"/><path d="M6 18h40v8a8 8 0 0 1-8 8H14a8 8 0 0 1-8-8z" fill="#8fe8ee"/><g fill="#fff"><circle cx="15" cy="17" r="6"/><circle cx="26" cy="14" r="8"/><circle cx="37" cy="17" r="6"/></g></svg><p><b>Jabón</b>No lo pisa ninguna de las dos.</p></li>
+        <li><svg viewBox="0 0 52 44" aria-hidden="true"><rect y="14" width="52" height="30" rx="4" fill="#4b1236"/><path d="M6 18h40v8a8 8 0 0 1-8 8H14a8 8 0 0 1-8-8z" fill="#8fe8ee"/><g fill="#fff"><circle cx="15" cy="17" r="6"/><circle cx="26" cy="14" r="8"/><circle cx="37" cy="17" r="6"/></g></svg><p><b>Jabón</b>No lo pisa ninguna fruta.</p></li>
         <li><svg viewBox="0 0 52 44" aria-hidden="true"><rect y="28" width="52" height="16" rx="4" fill="#4b1236"/><rect x="10" y="20" width="32" height="9" rx="4" fill="#00a7a0"/></svg><p><b>Botón</b>Mueve lo de su mismo color mientras algo lo pisa.</p></li>
         <li><svg viewBox="0 0 52 44" aria-hidden="true"><rect y="34" width="52" height="10" rx="4" fill="#4b1236"/><path d="M26 34 14 12" stroke="#a04a7c" stroke-width="6" stroke-linecap="round"/><circle cx="13" cy="11" r="8" fill="#5cb531"/></svg><p><b>Palanca</b>Al caminar, empújala a la izquierda para encender lo de su color y a la derecha para apagarlo.</p></li>
         <li><svg viewBox="0 0 52 44" aria-hidden="true"><rect x="8" y="6" width="36" height="36" rx="3" fill="#c9793a"/><path d="M8 18h36M8 30h36" stroke="#8a4a1c" stroke-width="3"/></svg><p><b>Caja</b>Empújala para que pise un botón o para subirte en ella.</p></li>
         <li><svg viewBox="0 0 52 44" aria-hidden="true"><rect y="24" width="52" height="20" rx="4" fill="#4b1236"/><path d="M4 42Q2 22 9 14Q26 20 43 14Q50 22 48 42Z" fill="#ff5c8a"/><path d="M14 23h12" stroke="#ffd0de" stroke-width="4" stroke-linecap="round"/></svg><p><b>Gelatina</b>Te lanza muy alto. En el aire puedes moverte.</p></li>
         <li><svg viewBox="0 0 52 44" aria-hidden="true"><rect y="34" width="52" height="10" rx="4" fill="#4b1236"/><rect x="12" y="28" width="28" height="7" rx="3" fill="#e8402a"/><circle cx="26" cy="13" r="12" fill="#4b1236"/><circle cx="26" cy="13" r="9.5" fill="#fff"/><path d="M26 13V3.5a9.5 9.5 0 1 1-9.5 9.5z" fill="#e8402a"/></svg><p><b>Botón con reloj</b>Al soltarlo sigue activo por el tiempo que marca.</p></li>
         <li><svg viewBox="0 0 52 44" aria-hidden="true"><rect y="34" width="52" height="10" rx="4" fill="#4b1236"/><rect x="4" y="32" width="44" height="5" rx="2.5" fill="#2563d9"/><path d="M12 26V12M22 24V4M32 27V9M42 24V14" stroke="#9fb9e8" stroke-width="4" stroke-linecap="round"/></svg><p><b>Ventilador</b>Su aire te sube. Si tiene color, préndelo con ese botón.</p></li>
+        <li><svg viewBox="0 0 52 44" aria-hidden="true"><rect x="3" y="18" width="46" height="9" rx="4" fill="#b26a30"/><path d="M8 21h36" stroke="#efae70" stroke-width="3" stroke-linecap="round"/><path d="M26 42V32M21 36l5-5 5 5" fill="none" stroke="#4b1236" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg><p><b>Tabla</b>Se atraviesa saltando desde abajo y te sostiene arriba.</p></li>
+        <li><svg viewBox="0 0 52 44" aria-hidden="true"><path d="M4 18h44q-4 17-14 17H18Q8 35 4 18Z" fill="#c7527c"/><rect x="2" y="13" width="48" height="8" rx="4" fill="#ffc93c"/></svg><p><b>Barca</b>Va y vuelve. Móntate y te lleva.</p></li>
+        <li><svg viewBox="0 0 52 44" aria-hidden="true"><rect x="4" y="14" width="44" height="15" rx="7" fill="#c98a45"/><path d="M24 14l4 6-4 9" fill="none" stroke="#7d4a1c" stroke-width="2.500"/><g fill="#7d4a1c"><circle cx="13" cy="21" r="2"/><circle cx="37" cy="20" r="2"/></g></svg><p><b>Galleta</b>Se quiebra al rato de pisarla y después vuelve. No te quedes.</p></li>
+        <li><svg viewBox="0 0 52 44" aria-hidden="true"><g fill="#fff" stroke="#c9b8d8"><ellipse cx="21" cy="13" rx="6" ry="10" transform="rotate(-24 21 13)"/><ellipse cx="31" cy="13" rx="6" ry="10" transform="rotate(20 31 13)"/></g><ellipse cx="24" cy="28" rx="15" ry="11" fill="#3a2348"/><path d="M19 18v20M12 20v16" stroke="#8bd35f" stroke-width="4"/><circle cx="37" cy="24" r="8" fill="#e8402a"/></svg><p><b>Mosca</b>No la toques. Siempre hace el mismo recorrido: mírala y pasa.</p></li>
+        <li><svg viewBox="0 0 52 44" aria-hidden="true"><path d="M2 22h48v22H2z" fill="#8fe8ee"/><g fill="#fff" stroke="#bfeef2"><circle cx="9" cy="22" r="7"/><circle cx="21" cy="19" r="9"/><circle cx="34" cy="22" r="7"/><circle cx="44" cy="20" r="8"/></g><path d="M26 9V2M22 5l4-4 4 4" fill="none" stroke="#4b1236" stroke-width="2.500" stroke-linecap="round" stroke-linejoin="round"/></svg><p><b>Espuma que sube</b>En algunas torres sube desde abajo. Sigan sin parar.</p></li>
       </ul>
-      <p>En cada nivel ganas un vaso por terminar, otro por llegar a tiempo y otro por juntar las 8 calcomanías. Si juegas solo, usa una mano para cada fruta.</p>
-      <p><b>Con un amigo</b> cada quien mueve una fruta desde su dispositivo<span class="con-teclas">, con las flechas o con A, W y D</span>. Invítalo desde tu lista o pásale el código de la sala.</p>
-      <p><b>Monedas y energía.</b> Con tu cuenta, cada partida que ganas gasta 1 de energía y te da monedas para tu avatar. Los vasos nuevos y jugar con un amigo pagan más. Sin energía puedes seguir jugando: tu avance se guarda igual.</p>
-      <p class="con-teclas atajos"><span><kbd>P</kbd> pausa</span> <span><kbd>R</kbd> reiniciar</span> <span><kbd>M</kbd> sonido</span></p>
+      <p>En cada nivel ganas un vaso por terminar, otro por llegar a tiempo y otro por juntar 4 de cada 5 calcomanías. Si juegas solo, usa una mano para cada fruta. Si lo dejas a medias en este dispositivo, después puedes seguir desde esa parte.</p>
+      <p><b>Juego al azar</b> te junta con 1, 2 o 3 personas que también están buscando, sin que se conozcan. Al terminar pueden agregarse como amigos o bloquearse.</p>
+      <p><b>Con amigos</b> cada quien mueve una fruta desde su dispositivo<span class="con-teclas">, con las flechas o con A, W y D</span>. Invítalos desde tu lista o pásales el código de la sala: caben hasta cuatro.</p>
+      <p><b>Carrera.</b> Dos parejas corren la misma pista, cada una por su lado, y gana la que llegue primero. Arriba se ve cuánto lleva la otra. Por cada cinco calcomanías le lanzas espuma a su pantalla.</p>
+      <p><b>Monedas y energía.</b> Con tu cuenta, cada partida que ganas gasta 1 de energía y te da monedas para tu avatar. Los vasos nuevos y jugar con más gente pagan más, y la carrera también paga algo si la pierdes. Sin energía puedes seguir jugando: tu avance se guarda igual.</p>
+      <p class="con-teclas atajos"><span><kbd>P</kbd> pausa</span> <span><kbd>R</kbd> reiniciar esta parte</span> <span><kbd>M</kbd> sonido</span> <span><kbd>1</kbd> a <kbd>6</kbd> decir algo, en línea</span></p>
+      <p>© 2026 FilyRincon. Todos los derechos reservados. <a href="legal/terminos.html" target="_blank" rel="noopener">Términos</a>, <a href="legal/privacidad.html" target="_blank" rel="noopener">privacidad</a> y <a href="legal/derechos.html" target="_blank" rel="noopener">derechos de autor</a>.</p>
     </div>
   </div>
 </dialog>

@@ -1,3 +1,4 @@
+// © 2026 FilyRincon. Todos los derechos reservados.
 // La ventana con las instrucciones. Se abre desde el inicio o desde el cartel, así que el juego ya está detenido.
 const $ = id => document.getElementById(id);
 

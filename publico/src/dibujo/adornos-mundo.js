@@ -1,3 +1,4 @@
+// © 2026 FilyRincon. Todos los derechos reservados.
 // Los adornos que aparecen en los niveles 16 a 30: el viaje del muelle a la luna. Apagados, como los otros.
 import { apagado, azar, bloque, disco, ovalo, poligono, TAU } from './pincel.js';
 

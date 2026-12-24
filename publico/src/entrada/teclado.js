@@ -1,9 +1,14 @@
+// © 2026 FilyRincon. Todos los derechos reservados.
 import { mandos } from './mandos.js';
 
 const MOVER = {
   KeyA: [0, 'izq'], KeyD: [0, 'der'], KeyW: [0, 'salta'],
   ArrowLeft: [1, 'izq'], ArrowRight: [1, 'der'], ArrowUp: [1, 'salta'],
+  KeyJ: [2, 'izq'], KeyL: [2, 'der'], KeyI: [2, 'salta'],
+  KeyF: [3, 'izq'], KeyH: [3, 'der'], KeyT: [3, 'salta'],
 };
+/** Las teclas de cada fruta, como se muestran sobre ella al empezar: izquierda, saltar y derecha. */
+export const TECLAS = [['A', 'W', 'D'], ['←', '↑', '→'], ['J', 'I', 'L'], ['F', 'T', 'H']];
 
 /** acciones = { jugando(), enCartel(), enAyuda(), principal(), pausa(), reiniciar(), sonido(), frase(n) } */
 export function escuchaTeclado(acciones) {

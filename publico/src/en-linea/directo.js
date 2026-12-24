@@ -1,3 +1,4 @@
+// © 2026 FilyRincon. Todos los derechos reservados.
 // Conexión directa entre los dos navegadores (WebRTC). Más rápida, y no gasta mensajes de Supabase.
 // Supabase solo lleva la presentación: una oferta de ida y una respuesta de vuelta.
 

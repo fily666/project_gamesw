@@ -1,3 +1,4 @@
+// © 2026 FilyRincon. Todos los derechos reservados.
 // El puesto: quien juega, sus amigos en línea y las formas de jugar.
 import { dibujaCuerpo } from '../avatar/dibujo.js';
 import { enLinea } from '../cuenta/amigos.js';
@@ -36,11 +37,14 @@ export function inicio({ cuenta, amigos, ve, juega, inscribe }) {
   const raiz = nodo('div.inicio', {},
     nodo('div.escenario', {}, regalo, nodo('h1.rotulo', {}, nodo('span', {}, 'Limón'), nodo('span', {}, 'y Mora')), misiones, gente),
     nodo('div.tablero', {}, invitacion,
-      letrero('primero', dibujoModo('dos'), 'Con un amigo', 'Cada quien en su celular. Lo invitas o le pasas un código.', juega.conAmigo),
-      letrero('segundo', dibujoModo('uno'), 'En este dispositivo', 'Las dos frutas aquí.', juega.aqui),
-      letrero('tercero', nodo('span.fichas', { 'aria-hidden': 'true' }, [...'K7QM'].map(l => nodo('i', {}, l))), 'Tengo un código', 'Entra a la sala de alguien.', juega.codigo)));
+      letrero('primero', dibujoModo('azar'), 'Juego al azar', 'Con 1, 2 o 3 personas que buscan partida, o en carrera.', juega.alAzar),
+      letrero('segundo', dibujoModo('dos'), 'Con amigos', 'De 2 a 4, cada quien en su celular.', juega.conAmigos),
+      letrero('tercero', dibujoModo('uno'), 'En este dispositivo', 'Todas las frutas aquí.', juega.aqui),
+      nodo('button.letrero.cuarto', { al: juega.codigo }, nodo('span.fichas', { 'aria-hidden': 'true' }, [...'K7QM'].map(l => nodo('i', {}, l))), nodo('b', {}, 'Tengo un código'))));
   actualiza();
   const suelta = amigos.escucha(pintaGente);
-  if (cuenta.activa) amigos.refresca().catch(() => {});
-  return { raiz, actualiza, cierra: suelta };
+  const refresca = () => { if (cuenta.activa && !document.hidden) amigos.refresca().catch(() => {}); };
+  refresca();
+  const cada = setInterval(refresca, 40000);        // para que quien llegue aparezca en el mostrador
+  return { raiz, actualiza, cierra() { suelta(); clearInterval(cada); } };
 }

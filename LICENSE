@@ -1,0 +1,40 @@
+Limón y Mora
+© 2026 FilyRincon. Todos los derechos reservados.
+
+FilyRincon es titular de los derechos de autor de este juego: el código, los
+personajes, los dibujos, los niveles, los sonidos, los textos, el nombre y el
+logo, salvo los componentes de terceros que se listan al final.
+
+Este no es un proyecto de código abierto. Que el código se pueda ver no da
+permiso para usarlo. Sin autorización previa y escrita de FilyRincon no se puede:
+
+  1. copiar, publicar, distribuir, vender, alquilar ni sublicenciar el juego, ni
+     completo ni por partes;
+  2. modificarlo ni crear obras derivadas a partir de él;
+  3. usar sus personajes, dibujos, niveles, sonidos, nombre o logo en otro
+     producto;
+  4. quitar o cambiar los avisos de derechos de autor.
+
+Se puede jugar en la página oficial, según sus Términos de uso
+(publico/legal/terminos.html).
+
+El juego se entrega como está, sin garantías, hasta donde la ley lo permita.
+
+Leyes aplicables: Ley 23 de 1982 y Decisión Andina 351 de 1993 (Colombia), y los
+tratados internacionales sobre derecho de autor.
+
+Componentes de terceros
+-----------------------
+No son de FilyRincon y conservan su propia licencia:
+
+  Figtree        SIL Open Font License 1.1   publico/fuentes/OFL-figtree.txt
+  Shrikhand      SIL Open Font License 1.1   publico/fuentes/OFL-shrikhand.txt
+  realtime-js    MIT                         publico/vendor/LICENCIAS.txt
+  phoenix        MIT                         publico/vendor/LICENCIAS.txt
+  tslib          0BSD                        publico/vendor/LICENCIAS.txt
+
+--------------------------------------------------------------------------------
+English summary: Copyright (c) 2026 FilyRincon. All rights reserved. This is not
+open source software. No permission is granted to copy, modify, distribute or
+reuse any part of this game without prior written permission, except for the
+third-party components listed above, which keep their own licenses.

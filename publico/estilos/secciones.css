@@ -1,3 +1,4 @@
+/* © 2026 FilyRincon. Todos los derechos reservados. */
 /* Lo de adentro de cada sección: inscripción, tienda, premios, amigos, charla y perfil. */
 .panel {
   padding: 16px;
@@ -120,6 +121,43 @@
 
 .campo-caja {
   position: relative;
+}
+
+.acepta {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 10px;
+  font-size: 14px;
+  line-height: 1.35;
+}
+
+/* Con #lobby para ganarle a las casillas de texto. */
+#lobby .acepta input {
+  appearance: auto;
+  width: 26px;
+  height: 26px;
+  min-height: 0;
+  margin: 0;
+  accent-color: var(--mora);
+}
+
+.acepta a, .ventana a, .ayuda a {
+  color: var(--mora);
+}
+
+.firma {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  grid-column: 1/-1;
+  align-items: center;
+  gap: 0 14px;
+  font-size: 14px;
+}
+
+.firma a {
+  padding-block: 8px;
+  color: inherit;
 }
 
 .ver {
@@ -981,5 +1019,12 @@
   .charla-quien .avatar {
     width: 40px;
     height: 40px;
+  }
+}
+
+@media (max-width: 350px) {
+  .inscribe-cara .avatar.grande {
+    width: 104px;
+    height: 104px;
   }
 }

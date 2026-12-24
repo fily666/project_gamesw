@@ -1,3 +1,4 @@
+/* © 2026 FilyRincon. Todos los derechos reservados. */
 /* El celular mientras se juega: siempre acostado, con el juego al centro y los controles a los lados. Todo se mide en cqw y cqh, que
    son el ancho y el alto de la página ya girada. Va de último porque cambia lo de los otros archivos. */
 
@@ -112,8 +113,25 @@
     padding: 0;
   }
 
+  .recorrido {
+    top: 9px;
+    height: 9px;
+    border-width: 2px;
+  }
+
+  .recorrido i {
+    width: 17px;
+    height: 17px;
+    border-width: 2px;
+  }
+
+  .recorrido .rival {
+    width: 14px;
+    height: 14px;
+  }
+
   .frases-juego {
-    top: 8px;
+    top: 26px;
     bottom: auto;
   }
 
@@ -156,7 +174,15 @@
     box-shadow: inset 0 -5px 0 #46187f;
   }
 
-  .mando button.on, .mando[data-fruta="1"] button.on {
+  [data-soy="2"] .mando[data-fruta] button {
+    box-shadow: inset 0 -5px 0 #c96a08;
+  }
+
+  [data-soy="3"] .mando[data-fruta] button {
+    box-shadow: inset 0 -5px 0 #9c1437;
+  }
+
+  .mando button.on, .mando[data-fruta="1"] button.on, [data-soy] .mando[data-fruta] button.on {
     box-shadow: none;
   }
 
@@ -239,6 +265,44 @@
 
   .cartel>div:has(.niveles:not([hidden])) {
     max-width: 780px;
+  }
+
+  /* Con gente por agregar se desliza solo esa lista, para que los botones siempre se vean. No se usa sticky porque Safari no lo
+     respeta con la página girada. */
+  .cartel>div:has(.invita) {
+    max-width: 700px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .cartel>div:has(.invita)>* {
+    flex: none;
+  }
+
+  .cartel>div:has(.invita) .extra {
+    flex: 0 1 auto;
+    min-height: 100px;
+    overflow: auto;
+  }
+
+  .cartel>div:has(.invita) .acciones {
+    position: relative;
+    bottom: 0;
+    align-self: stretch;
+  }
+
+  .cartel>div:has(.invita) .vasos svg {
+    width: 26px;
+    height: 33px;
+  }
+
+  .cartel>div:has(.invita) .vasos li {
+    width: auto;
+    grid-template-columns: auto auto;
+    align-items: center;
+    gap: 6px;
   }
 
   .niveles {

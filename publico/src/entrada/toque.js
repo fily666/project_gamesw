@@ -1,3 +1,4 @@
+// © 2026 FilyRincon. Todos los derechos reservados.
 // Qué botones presiona un dedo. Está aparte para probarlo sin navegador.
 const ALCANCE = 26;      // px por fuera de un botón que todavía cuentan: el pulgar se corre al jugar
 const BORDE = 13;        // px desde los que el dedo alcanza a presionar dos a la vez

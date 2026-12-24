@@ -1,3 +1,4 @@
+// © 2026 FilyRincon. Todos los derechos reservados.
 // Lo que se guarda en el navegador. Si no deja guardar (modo privado), se recuerda mientras la página esté abierta.
 const memoria = new Map();
 

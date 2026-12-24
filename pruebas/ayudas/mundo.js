@@ -1,6 +1,7 @@
+// © 2026 FilyRincon. Todos los derechos reservados.
 import { crearMundo, paso } from '../../publico/src/fisica/mundo.js';
 import { DT } from '../../publico/src/fisica/constantes.js';
-import nivel1 from '../../publico/src/niveles/nivel-1.js';
+import nivel1 from '../../publico/src/niveles/cuartos/cuarto-1.js';
 
 export const QUIETA = {}, DER = { der: true }, IZQ = { izq: true }, SALTA = { salta: true };
 

@@ -1,8 +1,9 @@
+// © 2026 FilyRincon. Todos los derechos reservados.
 // El nombre y las estadísticas de quien juega.
 import assert from 'node:assert/strict';
 import { beforeEach, describe, test } from 'node:test';
 import { guardaMejor } from '../publico/src/guardado.js';
-import { cuantoTiempo } from '../publico/src/interfaz/textos.js';
+import { cuantoTiempo, lineaPremio } from '../publico/src/interfaz/textos.js';
 import { anota, borraPerfil, cambiaPerfil, leePerfil, limpiaNombre } from '../publico/src/perfil.js';
 
 /** Un navegador de mentira. */
@@ -50,11 +51,11 @@ describe('estadísticas', () => {
     assert.deepEqual(estadisticas(), { ganadas: 1, perdidas: 2, segundos: 60.5, maximo: 7 });
   });
   test('quien ya había ganado niveles no empieza de cero', () => {
-    guardaMejor(1, 3, 40); guardaMejor(4, 1, 100);
-    assert.deepEqual(estadisticas(), { ganadas: 2, perdidas: 0, segundos: 140, maximo: 4 });
+    guardaMejor(101, 3, 340); guardaMejor(104, 1, 500); guardaMejor(201, 1, 160);
+    assert.deepEqual(estadisticas(), { ganadas: 3, perdidas: 0, segundos: 1000, maximo: 104 }, 'las pistas de carrera no son el nivel más alto');
     cambiaPerfil({ nombre: 'Wil' });
-    guardaMejor(5, 2, 60);
-    assert.equal(leePerfil().ganadas, 2, 'lo anterior se cuenta una sola vez');
+    guardaMejor(105, 2, 360);
+    assert.equal(leePerfil().ganadas, 3, 'lo anterior se cuenta una sola vez');
   });
   test('un dato dañado no rompe el inicio', () => {
     for (const malo of ['{', '7', '"x"', '{"nombre":{},"ganadas":"muchas","segundos":-5,"maximo":null}']) {
@@ -74,4 +75,18 @@ describe('estadísticas', () => {
   test('el tiempo se lee fácil', () => {
     assert.deepEqual([0, 45.9, 60, 3599, 5075, 468000].map(cuantoTiempo), ['0 s', '45 s', '1 min', '59 min', '1 h 24 min', '130 h']);
   });
+});
+
+test('el sonido se queda como lo dejaron, aunque se cierre el juego', async () => {
+  const abre = n => import(`../publico/src/sonido.js?vez=${n}`);
+  const primera = await abre(1);
+  assert.equal(primera.suenaActivo(), true);
+  primera.alterna();
+  assert.equal((await abre(2)).suenaActivo(), false);
+});
+
+test('si las monedas no llegan de una vez, dice la razón de verdad', () => {
+  assert.match(lineaPremio({ falla: 'sin-red' }).texto, /^Sin conexión/);
+  assert.match(lineaPremio({ falla: 'sesion' }).texto, /sesión/);
+  assert.doesNotMatch(lineaPremio({ falla: 'espera' }).texto, /conexión/);
 });

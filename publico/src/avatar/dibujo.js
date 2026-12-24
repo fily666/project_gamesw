@@ -1,3 +1,4 @@
+// © 2026 FilyRincon. Todos los derechos reservados.
 // Arma el avatar con sus capas. Sale como la dirección de una imagen, para usarla en cualquier parte.
 import { FONDOS, GAFAS, GORROS, MARCOS } from './accesorios.js';
 import { avatarBueno } from './catalogo.js';

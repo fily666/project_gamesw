@@ -1,3 +1,4 @@
+// © 2026 FilyRincon. Todos los derechos reservados.
 // La charla con un amigo: mensajes, frases rápidas e invitaciones a jugar.
 import { imagenAvatar } from '../avatar/dibujo.js';
 import { enLinea } from '../cuenta/amigos.js';
@@ -12,17 +13,26 @@ const VIGENCIA = 180;           // segundos que sirve una invitación
 export function charla(contexto, id) {
   const { amigos, ve, juega } = contexto;
   let persona = amigos.de(id), ultimo = 0, cargando = null;
-  const cara = nodo('div.charla-quien'), hilo = nodo('div.hilo', { role: 'log', 'aria-label': 'Mensajes' });
+  const envejecen = [];        // cada mensaje cambia solo con el rato: cuánto hace y si la invitación todavía sirve
+  const cara = nodo('div.charla-quien'), hilo = nodo('div.hilo', { role: 'log', 'aria-label': 'Mensajes', 'aria-relevant': 'additions' });
   const casilla = nodo('input', { maxlength: 200, placeholder: 'Escribe un mensaje', 'aria-label': 'Mensaje', autocomplete: 'off', enterkeyhint: 'send' });
   const forma = nodo('form.escribe', {}, casilla, nodo('button.redondo.principal', { type: 'submit', 'aria-label': 'Enviar' }, icono('enviar')));
   forma.addEventListener('submit', e => { e.preventDefault(); manda(casilla.value.trim()); casilla.value = ''; casilla.focus(); });
 
   function burbuja({ id: numero, mio, tipo, texto, hace }) {
     ultimo = Math.max(ultimo, numero);
-    const sirve = tipo === 'sala' && !mio && hace < VIGENCIA;
-    return nodo('div.burbuja', { 'data-mia': mio, 'data-tipo': tipo },
-      tipo === 'sala' ? [nodo('b', {}, mio ? 'Lo invitaste a jugar' : 'Te invita a jugar'), sirve ? nodo('button.principal', { al: () => juega.entra(texto) }, 'Entrar') : nodo('span', {}, mio ? `Sala ${texto}` : 'La invitación ya pasó.')] : nodo('span', {}, texto),
-      nodo('small', {}, haceCuanto(hace)));
+    const llego = Date.now() - hace * 1000, cuando = nodo('small');
+    const entrar = tipo === 'sala' && !mio && nodo('button.principal', { al: () => juega.entra(texto) }, 'Entrar');
+    const burbuja = nodo('div.burbuja', { 'data-mia': mio, 'data-tipo': tipo },
+      tipo === 'sala' ? [nodo('b', {}, mio ? 'Lo invitaste a jugar' : 'Te invita a jugar'), entrar || nodo('span', {}, `Sala ${texto}`)] : nodo('span', {}, texto), cuando);
+    const pinta = () => {
+      const edad = (Date.now() - llego) / 1000, dice = haceCuanto(edad);
+      if (cuando.textContent !== dice) cuando.textContent = dice;
+      if (entrar && edad >= VIGENCIA && burbuja.contains(entrar)) entrar.replaceWith(nodo('span', {}, 'La invitación ya pasó.'));
+    };
+    pinta();
+    envejecen.push(pinta);
+    return burbuja;
   }
   const abajo = () => { hilo.scrollTop = hilo.scrollHeight; };
 
@@ -61,7 +71,7 @@ export function charla(contexto, id) {
   trae();
   if (!persona) amigos.refresca().then(() => { if (!amigos.de(id)) ve('amigos'); }).catch(() => {});
   // La campana avisa al instante; esto es por si no se pudo conectar.
-  const cada = setInterval(() => { if (!document.hidden) trae(); }, 8000), cadaTanto = setInterval(() => { if (!document.hidden) amigos.refresca().catch(() => {}); }, 40000);
+  const cada = setInterval(() => { if (document.hidden) return; for (const pinta of envejecen) pinta(); trae(); }, 8000), cadaTanto = setInterval(() => { if (!document.hidden) amigos.refresca().catch(() => {}); }, 40000);
   const suelta = amigos.escucha(actualiza);
   return {
     raiz: nodo('div.charla', {}, cara, hilo, nodo('div.frases', {}, FRASES_CHARLA.map(f => nodo('button.suave', { al: () => manda(f) }, f))), forma),

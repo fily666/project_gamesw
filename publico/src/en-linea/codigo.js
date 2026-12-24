@@ -1,3 +1,4 @@
+// © 2026 FilyRincon. Todos los derechos reservados.
 // El código de una sala. Sin vocales, para que no salgan palabras, y sin 0/O ni 1/I/L, que se confunden al dictarlas.
 export const LETRAS = 'BCDFGHJKMNPQRSTVWXYZ23456789';
 const LARGO = 4;

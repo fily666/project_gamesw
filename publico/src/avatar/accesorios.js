@@ -1,3 +1,4 @@
+// © 2026 FilyRincon. Todos los derechos reservados.
 // Gorros, gafas, fondos y marcos del avatar, en SVG.
 const VINO = '#4b1236';
 const linea = (d, color, grosor, mas = '') => `<path d="${d}" fill="none" stroke="${color}" stroke-width="${grosor}" stroke-linecap="round" stroke-linejoin="round"${mas}/>`;

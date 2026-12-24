@@ -1,6 +1,7 @@
+// © 2026 FilyRincon. Todos los derechos reservados.
 // La mejor partida de cada nivel de quien juega sin cuenta, en su navegador: { n: vasos, t: segundos }.
 import { guarda, lee } from './cuenta/almacen.js';
-import { NIVELES } from './niveles/index.js';
+import { NIVELES, PISTAS } from './niveles/index.js';
 
 const clave = id => `limon-y-mora:${id}`;
 
@@ -11,6 +12,9 @@ export function leeMejor(id) {
   const mejor = lee(clave(id));
   return mejor?.n > 0 ? { n: Number(mejor.n), t: Number(mejor.t) || 0 } : null;
 }
-export const leeMejores = () => Object.fromEntries(NIVELES.map(n => [n.id, leeMejor(n.id)]).filter(([, mejor]) => mejor));
+/** Los niveles cortos de antes eran del 1 al 30. Ya no se juegan, pero sus vasos dan monedas al inscribirse. */
+const TODOS = [...Array.from({ length: 30 }, (_, i) => i + 1), ...[...NIVELES, ...PISTAS].map(n => n.id)];
+export const leeMejores = () => Object.fromEntries(TODOS.map(id => [id, leeMejor(id)]).filter(([, mejor]) => mejor));
 export const guardaMejor = (id, vasos, segundos) => guarda(clave(id), { n: vasos, t: segundos });
-export const borraMejores = () => NIVELES.forEach(n => guarda(clave(n.id), null));
+/** Borra de este navegador las que ya están en la cuenta. */
+export const borraMejores = enCuenta => TODOS.forEach(id => { if (enCuenta[id]) guarda(clave(id), null); });

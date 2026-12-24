@@ -1,19 +1,20 @@
+/* © 2026 FilyRincon. Todos los derechos reservados. */
 :root {
   color-scheme: light dark;
-  --bg: light-dark(#f98873, #2d0a22);
-  --ink: light-dark(#3b0c2b,#ffdccf);
+  --bg: #f98873;
+  --ink: #3b0c2b;
   --limon: #ffd21f;
   --mora: #6a2bb8;
   --vino: #4b1236;
   --crema: #fff1e0;
 }
 
-:root[data-theme=light] {
-  color-scheme: light;
-}
-
-:root[data-theme=dark] {
-  color-scheme: dark;
+/* Con light-dark() sería más corto, pero los iPhone de antes de 2024 no la entienden y se quedan sin fondo. */
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #2d0a22;
+    --ink: #ffdccf;
+  }
 }
 
 * {

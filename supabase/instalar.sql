@@ -1,4 +1,5 @@
--- Limón y Mora: cuentas, monedas, energía, amigos y charla.
+-- © 2026 FilyRincon. Todos los derechos reservados.
+-- Limón y Mora: cuentas, monedas, energía, amigos, charla y juego al azar.
 --
 -- Cómo se usa: en el panel de Supabase abre «SQL Editor», pega TODO este archivo y toca «Run».
 -- Se puede correr otra vez sin perder nada: solo crea lo que falta y actualiza las funciones.
@@ -29,7 +30,7 @@ create table if not exists limonymora.jugadores (
   maximo          int not null default 0,
   regalo_dia      date,
   regalo_racha    int not null default 0,
-  ultima          text not null default '',              -- última partida anotada, para no contarla dos veces
+  ultima          text not null default '',              -- las últimas 20 partidas anotadas, para no contarlas dos veces
   creado          timestamptz not null default now(),
   visto           timestamptz not null default now()
 );
@@ -90,9 +91,18 @@ create table if not exists limonymora.frenos (
   primary key (que, ventana)
 );
 create table if not exists limonymora.catalogo (cosa text primary key, precio int not null);
+create table if not exists limonymora.cola (              -- quienes buscan con quién jugar en este momento
+  ficha    text primary key,                             -- la inventa el juego de cada persona; aquí solo queda su huella
+  modo     text not null,
+  jugador  bigint references limonymora.jugadores on delete cascade,    -- nadie, si juega sin cuenta
+  nivel    int not null,
+  llego    timestamptz not null default now(),
+  visto    timestamptz not null default now(),
+  sala     text, puesto int, cuantos int, toca int, suerte int          -- lo que le tocó, cuando ya hay con quién
+);
 
 do $$ declare t text; begin
-  foreach t in array array['jugadores','sesiones','niveles','cosas','dias','amistades','mensajes','frenos','catalogo'] loop
+  foreach t in array array['jugadores','sesiones','niveles','cosas','dias','amistades','mensajes','frenos','catalogo','cola'] loop
     execute format('alter table limonymora.%I enable row level security', t);
     execute format('revoke all on limonymora.%I from public', t);
   end loop;
@@ -115,7 +125,7 @@ on conflict (cosa) do update set precio = excluded.precio;
 
 create or replace function limonymora.reglas() returns jsonb language sql immutable set search_path = '' as $$
   select jsonb_build_object(
-    'niveles', 30,                -- cuántos niveles tiene el juego
+    'niveles', 300,               -- hasta qué id se guarda: del 101 en adelante son los niveles y del 201 en adelante las pistas de carreras
     'energia', 10,                -- lo máximo que se guarda
     'energia_cada', 480,          -- segundos para que se recargue una
     'llenar', 60,                 -- monedas que cuesta llenarla
@@ -127,8 +137,8 @@ $$;
 create or replace function limonymora.misiones_de(d date) returns table (id text, meta int, premio int)
 language sql immutable set search_path = '' as $$
   select m.id, m.meta, m.premio
-  from (values (0, 'ganadas', 3, 40), (1, 'calcos', 16, 40), (2, 'juntos', 1, 50),
-               (3, 'vasos', 6, 40), (4, 'segundos', 600, 30), (5, 'perfectas', 1, 50)) m (n, id, meta, premio)
+  from (values (0, 'ganadas', 2, 50), (1, 'calcos', 60, 50), (2, 'juntos', 1, 60),
+               (3, 'vasos', 5, 50), (4, 'segundos', 900, 40), (5, 'perfectas', 1, 60)) m (n, id, meta, premio)
   where (m.n - (d - date '2026-01-01') % 6 + 6) % 6 < 3 order by (m.n - (d - date '2026-01-01') % 6 + 6) % 6
 $$;
 
@@ -164,7 +174,13 @@ declare v int; w bigint := floor(extract(epoch from now()) / rato);
 begin
   insert into limonymora.frenos as f (que, ventana) values (cosa || '/' || rato, w)
     on conflict (que, ventana) do update set veces = f.veces + 1 returning veces into v;
-  if v = 1 then delete from limonymora.frenos where que = cosa || '/' || rato and ventana < w; end if;
+  -- De paso se borran los ratos que ya pasaron, de cualquiera. El final de `que` dice cuánto duraba cada uno.
+  if v = 1 then
+    delete from limonymora.frenos x using (
+      select y.que, y.ventana from limonymora.frenos y
+      where y.ventana < floor(extract(epoch from now()) / substring(y.que from '[0-9]+$')::int) limit 200 for update skip locked) viejo
+    where x.que = viejo.que and x.ventana = viejo.ventana;
+  end if;
   return v > maximo;
 end $$;
 
@@ -229,7 +245,7 @@ end $$;
 /** Lo que otras personas pueden ver de alguien. */
 create or replace function limonymora.ficha(j limonymora.jugadores) returns jsonb language sql stable set search_path = '' as $$
   select jsonb_build_object('id', j.id, 'nombre', j.nombre, 'avatar', j.avatar, 'rango', limonymora.rango(j.xp), 'maximo', j.maximo,
-    'ganadas', j.ganadas, 'vasos', (select coalesce(sum(n.vasos), 0) from limonymora.niveles n where n.jugador = j.id),
+    'ganadas', j.ganadas, 'vasos', (select coalesce(sum(n.vasos), 0) from limonymora.niveles n where n.jugador = j.id and n.nivel between 101 and 200),
     'hace', floor(extract(epoch from now() - j.visto)))
 $$;
 
@@ -262,6 +278,7 @@ begin
     'energia_en', case when j.energia >= (r ->> 'energia')::int then null
       else greatest(0, ceil((r ->> 'energia_cada')::int - extract(epoch from now() - j.energia_desde))) end,
     'rango', ra, 'xp', j.xp - 25 * ra * (ra - 1), 'xp_meta', 50 * ra,
+    'tope', (r ->> 'niveles')::int,                    -- así el juego sabe que esta copia ya conoce los niveles largos
     'segundos', j.segundos, 'ganadas', j.ganadas, 'perdidas', j.perdidas, 'maximo', j.maximo,
     'niveles', (select coalesce(jsonb_object_agg(n.nivel, jsonb_build_object('n', n.vasos, 't', n.segundos)), '{}') from limonymora.niveles n where n.jugador = j.id),
     'cosas', (select coalesce(jsonb_agg(c.cosa), '[]') from limonymora.cosas c where c.jugador = j.id),
@@ -273,6 +290,11 @@ begin
 end $$;
 
 /* ── Lo que el juego puede llamar ── */
+
+/** Qué copia de este archivo está instalada. La compara `npm run revisa`; si cambias algo aquí, `npm test` dice qué poner. */
+create or replace function public.lm_version() returns jsonb language sql immutable set search_path = '' as $$
+  select '{"version": "53e5b05f"}'::jsonb
+$$;
 
 /** Inscribe a alguien. `antes` es lo que ya había jugado sin cuenta en ese dispositivo. */
 create or replace function public.lm_crea(nombre text, clave text, avatar jsonb, antes jsonb default '{}') returns jsonb
@@ -291,11 +313,12 @@ begin
     j.id, bueno, a, extensions.crypt(clave, extensions.gen_salt('bf', 10)),
     limonymora.numero(antes -> 'segundos', 0, 3600000), limonymora.numero(antes -> 'ganadas', 0, 10000)::int,
     limonymora.numero(antes -> 'perdidas', 0, 10000)::int, limonymora.numero(antes -> 'maximo', 0, (limonymora.reglas() ->> 'niveles')::int)::int);
+  -- Del 1 al 30 eran los niveles cortos de antes: también valen.
   for n in 1 .. (limonymora.reglas() ->> 'niveles')::int loop
     v := limonymora.numero(antes -> 'niveles' -> n::text -> 'n', 0, 3)::int;
     if v > 0 then
       insert into limonymora.niveles values (j.id, n, v, limonymora.numero(antes -> 'niveles' -> n::text -> 't', 5, 3600));
-      suma := suma + v;
+      if n <= 200 then suma := suma + v; end if;
     end if;
   end loop;
   -- Los vasos que ya tenía también valen.
@@ -380,7 +403,7 @@ end $$;
 
 /**
  * Anota una partida y paga el premio. `p` trae { clave, jugados } y, si terminó, { nivel, gana, vasos, segundos, calcos, juntos }.
- * Ganar gasta 1 de energía y da monedas. Sin energía se guarda todo igual, pero sin monedas.
+ * Ganar gasta 1 de energía y da monedas; una carrera también da algo si se pierde. Sin energía se guarda todo igual, pero sin monedas.
  */
 create or replace function public.lm_partida(llave text, p jsonb) returns jsonb language plpgsql security definer set search_path = '' as $$
 declare
@@ -389,18 +412,28 @@ declare
   gana boolean := coalesce(p -> 'gana' = 'true' and niv > 0, false); pierde boolean := coalesce(p -> 'gana' = 'false' and niv > 0, false);
   vas int := limonymora.numero(p -> 'vasos', 1, 3)::int; tiempo float8 := limonymora.numero(p -> 'segundos', 5, 3600);
   con_amigo boolean := coalesce(p -> 'juntos' = 'true', false); jugados float8 := limonymora.numero(p -> 'jugados', 0, 3600);
-  cal int := limonymora.numero(p -> 'calcos', 0, 8)::int; tenia int; mon int := 0; exper int := 0; sube int; paga boolean;
+  cual text := left(replace(p ->> 'clave', ' ', ''), 60);
+  cal int := limonymora.numero(p -> 'calcos', 0, 100)::int; tenia int; mon int := 0; exper int := 0; sube int; paga boolean;
+  carrera boolean := niv > 200; num int := niv % 100;
 begin
   if j.id is null then return limonymora.falla('sesion'); end if;
-  if coalesce(p ->> 'clave', '') = '' then return limonymora.falla('datos'); end if;
-  if p ->> 'clave' = j.ultima then return jsonb_build_object('yo', limonymora.todo(j)); end if;
+  if coalesce(cual, '') = '' then return limonymora.falla('datos'); end if;
+  if cual = any (string_to_array(j.ultima, ' ')) then return jsonb_build_object('yo', limonymora.todo(j)); end if;
   if limonymora.frena('partida:' || j.id, 40, 300) then return limonymora.falla('espera'); end if;
-  paga := gana and j.energia > 0;
-  if gana then
+  paga := j.energia > 0 and (gana or (pierde and carrera));
+  if carrera then
+    vas := 0;
+    if gana or pierde then exper := case when gana then 35 else 15 end; end if;
+    if paga then mon := case when gana then 60 else 20 end; end if;
+    if gana then
+      insert into limonymora.niveles as n (jugador, nivel, vasos, segundos) values (j.id, niv, 1, tiempo)
+        on conflict on constraint niveles_pkey do update set segundos = least(n.segundos, excluded.segundos);
+    end if;
+  elsif gana then
     select n.vasos into tenia from limonymora.niveles n where n.jugador = j.id and n.nivel = niv;
-    exper := 10 + 5 * vas + niv;
-    -- Pagan más los vasos que no tenía y jugar con un amigo.
-    if paga then mon := 10 + 10 * vas + niv + 20 * greatest(0, vas - coalesce(tenia, 0)) + case when con_amigo then 10 else 0 end; end if;
+    exper := 20 + 10 * vas + num;
+    -- Pagan más los vasos que no tenía y jugar con alguien más.
+    if paga then mon := 25 + 15 * vas + num + 30 * greatest(0, vas - coalesce(tenia, 0)) + case when con_amigo then 15 else 0 end; end if;
     insert into limonymora.niveles as n (jugador, nivel, vasos, segundos) values (j.id, niv, vas, tiempo)
       on conflict on constraint niveles_pkey do update set vasos = greatest(n.vasos, excluded.vasos),
         segundos = case when excluded.vasos > n.vasos then excluded.segundos
@@ -416,12 +449,12 @@ begin
   -- Cada rango nuevo trae 50 monedas.
   sube := limonymora.rango(j.xp + exper) - limonymora.rango(j.xp);
   update limonymora.jugadores x set
-    ultima = left(p ->> 'clave', 60), segundos = x.segundos + jugados, ganadas = x.ganadas + gana::int, perdidas = x.perdidas + pierde::int,
-    maximo = greatest(x.maximo, niv), xp = x.xp + exper, monedas = x.monedas + mon + 50 * sube,
+    ultima = array_to_string((array_prepend(cual, string_to_array(x.ultima, ' ')))[1:20], ' '), segundos = x.segundos + jugados, ganadas = x.ganadas + gana::int, perdidas = x.perdidas + pierde::int,
+    maximo = greatest(x.maximo, case when carrera then 0 else niv end), xp = x.xp + exper, monedas = x.monedas + mon + 50 * sube,
     energia = x.energia - paga::int, energia_desde = case when paga and x.energia >= lleno then now() else x.energia_desde end
     where x.id = j.id returning * into j;
   return jsonb_build_object('yo', limonymora.todo(j), 'premio', case when gana or pierde then jsonb_build_object(
-    'monedas', mon, 'xp', exper, 'rango', case when sube > 0 then limonymora.rango(j.xp) end, 'extra', 50 * sube, 'sin_energia', gana and not paga) end);
+    'monedas', mon, 'xp', exper, 'rango', case when sube > 0 then limonymora.rango(j.xp) end, 'extra', 50 * sube, 'sin_energia', (gana or carrera) and not paga) end);
 end $$;
 
 create or replace function public.lm_compra(llave text, cosa text) returns jsonb language plpgsql security definer set search_path = '' as $$
@@ -579,6 +612,59 @@ begin
   end if;
   perform limonymora.avisa(otro, tipo);
   return jsonb_build_object('mensaje', jsonb_build_object('id', m.id, 'mio', true, 'tipo', m.tipo, 'texto', m.texto, 'hace', 0));
+end $$;
+
+/* ── Juego al azar ── */
+
+/**
+ * Busca gente para jugar, con cuenta o sin ella. El juego la llama cada dos segundos con la misma `ficha` hasta que le toque una sala:
+ * responde { sala, puesto, cuantos, nivel, suerte }, o { esperan, buscan } mientras no hay con quién. Sin `modo` deja de buscar.
+ */
+create or replace function public.lm_empareja(ficha text, modo text, nivel int default 1, llave text default '') returns jsonb
+language plpgsql security definer set search_path = '' as $$
+declare
+  mia text := limonymora.huella('cola' || coalesce(ficha, '')); cupo int; quien bigint; codigo text;
+  yo limonymora.cola; otra limonymora.cola; grupo text[]; desde timestamptz;
+begin
+  if length(coalesce(ficha, '')) not between 8 and 80 then return limonymora.falla('datos'); end if;
+  if coalesce(modo, '') = '' then delete from limonymora.cola c where c.ficha = mia and c.sala is null; return '{}'; end if;
+  cupo := case modo when 'pareja' then 2 when 'trio' then 3 when 'grupo' then 4 when 'carrera' then 4 end;
+  if cupo is null then return limonymora.falla('datos'); end if;
+  if limonymora.frena('cola:' || limonymora.origen(), 900, 60) then return limonymora.falla('espera'); end if;
+  select s.jugador into quien from limonymora.sesiones s where s.huella = limonymora.huella(llave);
+
+  -- De a una persona a la vez, para que nadie quede en dos salas.
+  perform pg_advisory_xact_lock(hashtext('lm_empareja'));
+  delete from limonymora.cola c where c.visto < now() - case when c.sala is null then interval '7 seconds' else interval '1 minute' end;
+  select * into yo from limonymora.cola c where c.ficha = mia;
+  -- Desde una conexión no se puede llenar la fila de gente inventada, que nunca entra a la sala.
+  if yo.ficha is null and limonymora.frena('azar:' || limonymora.origen(), 30, 60) then return limonymora.falla('espera'); end if;
+  if yo.sala is null then
+    insert into limonymora.cola as c (ficha, modo, jugador, nivel) values (mia, modo, quien, least(30, greatest(1, coalesce(nivel, 1))))
+      on conflict on constraint cola_pkey do update set visto = now(), modo = excluded.modo, jugador = excluded.jugador, nivel = excluded.nivel,
+        llego = case when c.modo = excluded.modo then c.llego else now() end returning * into yo;
+    grupo := array[mia]; desde := yo.llego;
+    for otra in select * from limonymora.cola c where c.modo = yo.modo and c.sala is null and c.ficha <> mia order by c.llego, c.ficha loop
+      -- Nadie queda con alguien que bloqueó, ni una cuenta consigo misma.
+      continue when exists (select 1 from limonymora.cola g where g.ficha = any (grupo) and (g.jugador = otra.jugador or exists (select 1 from limonymora.amistades x
+        where x.a = least(g.jugador, otra.jugador) and x.b = greatest(g.jugador, otra.jugador) and x.estado = 'bloquea')));
+      grupo := grupo || otra.ficha; desde := least(desde, otra.llego);
+      exit when cardinality(grupo) = cupo;
+    end loop;
+    -- En grupo no hace falta que se llene: después de 25 segundos empiezan con quienes haya.
+    if cardinality(grupo) = cupo or (modo in ('trio', 'grupo') and cardinality(grupo) > 1 and desde < now() - interval '25 seconds') then
+      select string_agg(substr('BCDFGHJKMNPQRSTVWXYZ23456789', 1 + get_byte(x.b, i) % 28, 1), '') into codigo
+        from (select extensions.gen_random_bytes(4) as b) x, generate_series(0, 3) i;
+      -- Juegan el nivel que le toca a quien va más atrás.
+      update limonymora.cola c set sala = codigo, puesto = array_position(grupo, c.ficha) - 1, cuantos = cardinality(grupo),
+        toca = (select min(g.nivel) from limonymora.cola g where g.ficha = any (grupo)), suerte = get_byte(decode(limonymora.huella(codigo), 'hex'), 0)
+        where c.ficha = any (grupo);
+      select * into yo from limonymora.cola c where c.ficha = mia;
+    end if;
+  end if;
+  if yo.sala is not null then return jsonb_build_object('sala', yo.sala, 'puesto', yo.puesto, 'cuantos', yo.cuantos, 'nivel', yo.toca, 'suerte', yo.suerte); end if;
+  return jsonb_build_object('esperan', (select count(*) from limonymora.cola c where c.modo = yo.modo and c.sala is null),
+    'buscan', (select coalesce(jsonb_object_agg(x.modo, x.n), '{}') from (select c.modo, count(*) as n from limonymora.cola c where c.sala is null group by c.modo) x));
 end $$;
 
 /* ── Permisos: desde internet solo se pueden llamar las lm_... ── */

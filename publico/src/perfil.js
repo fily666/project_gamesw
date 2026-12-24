@@ -1,3 +1,4 @@
+// © 2026 FilyRincon. Todos los derechos reservados.
 // Quien juega sin cuenta: su nombre, su avatar y sus estadísticas, solo en este navegador. Con cuenta manda cuenta/cuenta.js.
 import { AVATAR, avatarBueno } from './avatar/catalogo.js';
 import { guarda, lee } from './cuenta/almacen.js';
@@ -20,7 +21,7 @@ function deAntes() {
   return {
     nombre: '', avatar: AVATAR, invitado: false, ganadas: ganados.length, perdidas: 0,
     segundos: ganados.reduce((suma, [, { t }]) => suma + t, 0),
-    maximo: Math.max(0, ...ganados.map(([id]) => Number(id))),
+    maximo: Math.max(0, ...ganados.map(([id]) => Number(id)).filter(id => id <= 200)),
   };
 }
 

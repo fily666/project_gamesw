@@ -1,8 +1,9 @@
+// © 2026 FilyRincon. Todos los derechos reservados.
 // Agregar por ID, las solicitudes y la lista, con quién está en línea y qué falta por leer.
 import { imagenAvatar } from '../avatar/dibujo.js';
 import { enLinea } from '../cuenta/amigos.js';
 import { nota, ventana } from '../interfaz/avisos.js';
-import { comparte, conEspacio, copia, icono, nodo, ocupado, soloNumeros, titulo } from '../interfaz/nodos.js';
+import { comparte, conEspacio, copia, icono, legal, nodo, ocupado, soloNumeros, titulo } from '../interfaz/nodos.js';
 import { ofrece } from './inscripcion.js';
 import { falla, haceCuanto, tarjeta } from './textos.js';
 
@@ -70,7 +71,7 @@ export function vistaAmigos({ cuenta, amigos, ve, inscribe, juega }, buscado) {
       pedidos.length > 0 && nodo('details', {}, nodo('summary', {}, `Esperan respuesta (${pedidos.length})`), nodo('ul.personas', {}, pedidos.map(p => nodo('li.persona-fila', {}, imagenAvatar(p.avatar),
         nodo('div', {}, nodo('b', {}, p.nombre)), nodo('button.suave', { al: e => hace(e.currentTarget, p.id, 'quita') }, 'Cancelar'))))),
       bloqueados.length > 0 && nodo('details', {}, nodo('summary', {}, `Bloqueados (${bloqueados.length})`), nodo('ul.personas', {}, bloqueados.map(p => nodo('li.persona-fila', {},
-        nodo('div', {}, nodo('b', {}, p.nombre)), nodo('button.suave', { al: e => hace(e.currentTarget, p.id, 'desbloquea') }, 'Desbloquear')))))].filter(Boolean));
+        nodo('div', {}, nodo('b', {}, p.nombre), nodo('small', {}, `ID ${conEspacio(p.id)}`)), nodo('button.suave', { al: e => hace(e.currentTarget, p.id, 'desbloquea') }, 'Desbloquear')))))].filter(Boolean));
   }
 
   const copiar = nodo('button.suave', { async al() { if (await copia(String(yo.id))) nota('ID copiado'); } }, icono('copiar'), 'Copiar');
@@ -91,7 +92,8 @@ export function opcionesDe(persona, { amigos, ve }) {
   const hace = que => async () => { try { await amigos.hace(persona.id, que); ve('amigos'); } catch (e) { return falla(e); } };
   ventana({
     titulo: persona.nombre,
-    contenido: [nodo('p', {}, `Tiene rango ${persona.rango} y ${persona.vasos} vasos. Su ID es ${conEspacio(persona.id)}.`), nodo('p', {}, 'Si lo quitas o lo bloqueas, la charla se borra para los dos. Si lo bloqueas, tampoco te podrá buscar ni agregar.')],
+    contenido: [nodo('p', {}, `Tiene rango ${persona.rango} y ${persona.vasos} vasos. Su ID es ${conEspacio(persona.id)}.`), nodo('p', {}, 'Si lo quitas o lo bloqueas, la charla se borra para los dos. Si lo bloqueas, tampoco te podrá buscar ni agregar.'),
+      nodo('p', {}, '¿Te molestó o te pidió algo raro? Toma una captura antes de bloquear y mira ', legal('terminos.html#reportar', 'cómo reportar'), '.')],
     botones: [{ texto: 'Quitar de mis amigos', al: hace('quita'), suave: true }, { texto: 'Bloquear', al: hace('bloquea'), peligro: true }],
   });
 }

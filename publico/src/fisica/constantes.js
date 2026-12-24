@@ -1,3 +1,4 @@
+// © 2026 FilyRincon. Todos los derechos reservados.
 // Unidades: casillas y segundos. Los números de movimiento salen de ../logica-del-juego.md.
 export const DT = 1 / 60;
 
@@ -26,3 +27,9 @@ export const ASCENSOR = { grosor: .5, velocidad: 2.4, aviso: .9, retroceso: .8 }
 export const REBOTE = 18.6;         // la gelatina lanza unas 6,5 casillas hacia arriba
 export const VIENTO = { empuje: 62, maxima: 7.5 };
 export const LLENAR_VASO = .85;
+
+// Lo que se mueve solo en los recorridos: ver moviles.js.
+export const MOSCA = { medio: .3, alto: .3 };
+export const GALLETA = { aguanta: .75, vuelve: 3.2 };   // segundos desde que alguien la pisa
+export const SUSTO = .9;            // lo que se detiene el mundo cuando alguien cae, antes de volver al inicio del tramo
+export const VIAJE = { rapidez: 24, minimo: 1.3, maximo: 2.8, arco: 3 };   // por el pitillo, de un tramo al otro

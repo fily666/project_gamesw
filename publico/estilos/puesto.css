@@ -1,3 +1,4 @@
+/* © 2026 FilyRincon. Todos los derechos reservados. */
 /* El puesto */
 .toldo {
   height: 34px;
@@ -22,9 +23,11 @@
   position: absolute;
   inset: auto 0 14px;
   width: fit-content;
+  max-width: calc(100% - 20px);
   margin-inline: auto;
   padding: 8px 16px;
   border-radius: 99px;
+  pointer-events: none;
   background: var(--vino);
   color: var(--crema);
   font-weight: 700;
@@ -35,6 +38,83 @@ canvas {
   width: 100%;
   height: 100%;
   outline-offset: -4px;
+}
+
+/* Cuánto llevan del nivel. Cada raya es el final de una parte. */
+.recorrido {
+  position: absolute;
+  top: 34px;
+  left: 50%;
+  width: min(46%, 420px);
+  height: 12px;
+  border: 3px solid var(--vino);
+  border-radius: 9px;
+  background: repeating-linear-gradient(90deg, #0000 0 calc(100%/var(--tramos, 5) - 3px), var(--vino) 0 calc(100%/var(--tramos, 5))) var(--crema);
+  transform: translateX(-50%);
+}
+
+.recorrido i {
+  position: absolute;
+  top: 50%;
+  width: 22px;
+  height: 22px;
+  border: 3px solid var(--vino);
+  border-radius: 50%;
+  background: linear-gradient(90deg, var(--limon) 50%, #8d4be6 50%);
+  transform: translate(-50%, -50%);
+}
+
+.recorrido .rival {
+  width: 18px;
+  height: 18px;
+  background: #e8402a;
+}
+
+.cuenta {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  font: 400 clamp(90px, 22vw, 230px)/1 Shrikhand, Georgia, serif;
+  color: var(--limon);
+  -webkit-text-stroke: 14px var(--vino);
+  paint-order: stroke fill;
+  pointer-events: none;
+}
+
+/* La espuma que manda la otra pareja */
+.espuma {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.espuma i {
+  position: absolute;
+  width: calc(var(--r)*1.5);
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: radial-gradient(circle at 32% 28%, #fff 0 12%, #e6fbff 13% 60%, #bfeef5 61%);
+  opacity: .93;
+  animation: escurre 3.6s calc(var(--n)*50ms) both ease-in;
+}
+
+@keyframes escurre {
+  0% { transform: scale(0); }
+  9% { transform: scale(1.12); }
+  14%, 45% { transform: scale(1); opacity: .93; }
+  100% { transform: translateY(170%) scale(.8, 1.3); opacity: 0; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .espuma i {
+    animation: apaga 2.4s both;
+  }
+
+  @keyframes apaga {
+    to { opacity: 0; }
+  }
 }
 
 /* Lo que se le puede decir a la otra persona */

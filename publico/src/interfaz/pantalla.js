@@ -1,3 +1,4 @@
+// © 2026 FilyRincon. Todos los derechos reservados.
 // En el celular el inicio se usa como sea que esté y el juego va siempre acostado. Donde el navegador lo permite (Android) se pone a pantalla completa y
 // se fija horizontal. Donde no (iPhone), estilos/celular.css gira la página y basta con girar el celular.
 const celular = matchMedia('(pointer: coarse) and (max-width: 600px), (pointer: coarse) and (max-height: 520px)');

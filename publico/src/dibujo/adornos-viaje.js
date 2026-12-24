@@ -1,3 +1,4 @@
+// © 2026 FilyRincon. Todos los derechos reservados.
 // Los adornos que aparecen en los niveles 6 a 15. Igual que los otros: apagados, para que no parezcan parte del juego.
 import { apagado, azar, bloque, disco, ovalo, poligono, TAU } from './pincel.js';
 
@@ -102,12 +103,12 @@ function nube(c, { x, y, ancho }) {
   });
 }
 
-/** Lomas a lo lejos. */
-function lomas(c, { base, color, semilla, alto }) {
+/** Lomas a lo lejos. `raiz` es cuánto siguen hacia abajo de la base. */
+function lomas(c, { base, color, semilla, alto, raiz = 0 }) {
   apagado(c, 0, base, .6, () => {
-    c.fillStyle = color; c.beginPath(); c.moveTo(0, 0);
+    c.fillStyle = color; c.beginPath(); c.moveTo(0, raiz);
     for (let x = 0; x <= 960; x += 12) c.lineTo(x, -alto * (.6 + .4 * Math.sin(x / 120 + semilla) * Math.cos(x / 210 + semilla * 2)));
-    c.lineTo(960, 0); c.fill();
+    c.lineTo(960, raiz); c.fill();
   });
 }
 

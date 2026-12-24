@@ -1,25 +1,42 @@
-import { bloque, disco, LIMON, MORA, ovalo, T, TAU } from './pincel.js';
+// © 2026 FilyRincon. Todos los derechos reservados.
+import { bloque, disco, FRESA, LIMON, MORA, NARANJA, ovalo, T, TAU } from './pincel.js';
 
 const TINTA = '#2a0820', HOJA = '#4d9a2a';
+/** Limón, Mora, Naranja y Fresa: las piernas, los zapatos y a qué altura van los ojos. */
+const COMO = [
+  { pierna: '#8a5a00', zapato: '#00857f', ojos: -2, cuerpo: limon }, { pierna: '#3d1470', zapato: '#e8402a', ojos: -1, cuerpo: mora },
+  { pierna: '#9a4a00', zapato: '#2563d9', ojos: -2, cuerpo: naranja }, { pierna: '#8c1235', zapato: '#4d9a2a', ojos: -2, cuerpo: fresa },
+];
+
+/**
+ * Las del mismo jugo salen del mismo punto: mientras estén juntas, una se dibuja un poco al lado para que se vean las dos.
+ * La propia nunca se corre, porque ahí es donde de verdad está. Sin `yo` (en los dibujos de los modos) cada una va en su sitio.
+ */
+export function aparta({ frutas }, i, yo) {
+  const j = i < 2 ? i + 2 : i - 2, f = frutas[i], o = frutas[j];
+  if (!o || yo === undefined || i === yo || (j !== yo && i < 2)) return 0;
+  return Math.max(0, .6 - Math.abs(f.x - o.x) - Math.abs(f.y - o.y)) * (i % 2 ? T : -T);
+}
 
 /** `lleva` es { gorro, gafas, cual }: lo que trae puesto del avatar, ya dibujado, y qué piezas son. */
-export function fruta(c, estado, i, alfa, t, lleva = null) {
+export function fruta(c, estado, i, alfa, t, lleva = null, yo) {
   if (estado.caida?.fruta === i) return;
   const f = estado.frutas[i];
-  const x = (f.px + (f.x - f.px) * alfa) * T, y = (f.py + (f.y - f.py) * alfa + f.escalon) * T;
+  const x = (f.px + (f.x - f.px) * alfa) * T + aparta(estado, i, yo), y = (f.py + (f.y - f.py) * alfa + f.escalon) * T;
   const v = Math.max(-1, Math.min(1, f.vy / 13));
   const estira = f.suelo ? 1 + Math.sin(t * 3 + i * 2) * .015 : 1 + Math.abs(v) * .1;
 
   c.save(); c.translate(x, y);
-  piernas(c, f, i ? '#3d1470' : '#8a5a00', i ? '#e8402a' : '#00857f');
+  const { pierna, zapato, ojos, cuerpo } = COMO[i];
+  piernas(c, f, pierna, zapato);
   c.translate(0, -25);
   c.rotate(f.vx * .018 + (f.empuja ? f.dir * .12 : 0));
   c.scale(1 / estira, estira);
   // El gorro y las gafas miran hacia donde camina.
   const pon = (pieza, x = 0, y = 0) => { if (pieza) { c.save(); c.scale(f.dir || 1, 1); c.drawImage(pieza, x - 30, y - 40, 60, 60); c.restore(); } };
-  const { gorro, gafas, cual } = lleva ?? {}, ojos = i ? -1 : -2;
+  const { gorro, gafas, cual } = lleva ?? {};
   if (cual?.gorro === 'sombrilla') pon(gorro);
-  if (i) mora(c, f, !!gorro); else limon(c, f, !!gorro);
+  cuerpo(c, f, !!gorro);
   if (cual?.gafas === 'antifaz') pon(gafas, 3.2, ojos);
   cara(c, f, t, i, ojos);
   if (cual?.gafas !== 'antifaz') pon(gafas, 3.2, ojos);
@@ -70,6 +87,37 @@ function mora(c, f, conGorro) {
     c.fill(); c.restore();
   }
   bloque(c, -5, -17, 10, 5, 2.5, '#6fc043');
+}
+
+function naranja(c, f, conGorro) {
+  disco(c, 0, -1, 17, NARANJA.sombra);
+  c.save(); c.beginPath(); c.arc(0, -1, 17, 0, TAU); c.clip();
+  ovalo(c, -3.5, -4, 16.5, 16.5, NARANJA.base); ovalo(c, -8, -9, 3, 5, NARANJA.luz, .6);
+  for (const [x, y] of [[10, 5], [5, 11], [-8, 9], [12, -4], [-1, 13]]) disco(c, x, y, 1.1, '#d96800');
+  c.restore();
+  if (conGorro) return;
+  c.save(); c.translate(0, -17); c.rotate(-f.vx * .04);
+  bloque(c, -2, -5, 4, 7, 1.5, '#6b4a10');
+  for (const s of [-1, 1]) { c.fillStyle = s < 0 ? '#6fc043' : HOJA; c.beginPath(); c.moveTo(0, -2); c.quadraticCurveTo(s * 5, -13, s * 15, -8); c.quadraticCurveTo(s * 9, 2, 0, -2); c.fill(); }
+  c.restore();
+}
+
+function fresa(c, f, conGorro) {
+  const silueta = () => {
+    c.beginPath(); c.moveTo(0, 16);
+    c.bezierCurveTo(-9, 14, -18, 1, -16, -9); c.bezierCurveTo(-13, -17, -4, -17, 0, -14);
+    c.bezierCurveTo(4, -17, 13, -17, 16, -9); c.bezierCurveTo(18, 1, 9, 14, 0, 16); c.closePath();
+  };
+  c.fillStyle = FRESA.sombra; silueta(); c.fill();
+  c.save(); silueta(); c.clip();
+  ovalo(c, -4, -4, 16, 18, FRESA.base); ovalo(c, -10, -8, 2.4, 4, FRESA.luz, .5);
+  for (const [x, y] of [[-11, 2], [-6, 10], [1, 12], [7, 8], [12, 0], [12, -9], [-3, -12], [5, -12]]) ovalo(c, x, y, 1, 1.8, '#ffe08a');
+  c.restore();
+  if (conGorro) return;
+  for (let k = -2; k <= 2; k++) {
+    c.save(); c.translate(0, -14); c.rotate(k * .75 - f.vx * .03);
+    c.fillStyle = k % 2 ? '#6fc043' : HOJA; c.beginPath(); c.moveTo(-4, 1); c.quadraticCurveTo(-3, -7, 0, -10); c.quadraticCurveTo(3, -7, 4, 1); c.fill(); c.restore();
+  }
 }
 
 function piernas(c, f, color, zapato) {

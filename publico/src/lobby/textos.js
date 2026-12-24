@@ -1,3 +1,4 @@
+// © 2026 FilyRincon. Todos los derechos reservados.
 // Lo que dice el inicio, la tienda, los premios y los amigos.
 import { conEspacio } from '../interfaz/nodos.js';
 
@@ -8,6 +9,7 @@ const FALLAS = {
   sesion: 'Tu sesión se cerró. Entra otra vez con tu ID y tu clave.',
   nombre: 'Escribe un nombre con letras o números.',
   clave: 'La clave debe tener al menos 6 letras o números.',
+  acepta: 'Para crear la cuenta tienes que aceptar los Términos y la Política de privacidad.',
   avatar: 'Esa pieza todavía no es tuya.',
   espera: 'Fueron muchos intentos seguidos. Espera unos minutos.',
   'no-coincide': 'El ID y la clave no coinciden. Revísalos.',

@@ -1,7 +1,9 @@
+// © 2026 FilyRincon. Todos los derechos reservados.
 // Mantiene la cuenta al día: avisa que la persona sigue ahí, manda lo pendiente y oye la campana de los mensajes.
 import { clienteDeSupabase } from '../en-linea/cliente.js';
 
 const CADA = 40000;
+const VIEJO = 600000;          // ms desde los que se vuelve a pedir todo: el regalo y las misiones cambian de un día a otro
 
 /** `alAviso(que)` se llama cuando llega algo: 'texto', 'sala' o 'amigos'. */
 export function crearPulso({ cuenta, alAviso, creaCliente = clienteDeSupabase }) {
@@ -10,7 +12,7 @@ export function crearPulso({ cuenta, alAviso, creaCliente = clienteDeSupabase })
   async function late() {
     if (!cuenta.activa || document.hidden) return;
     cuenta.envia();
-    try { await cuenta.late(); } catch { /* sin internet: se intenta en la próxima */ }
+    try { await (Date.now() - (cuenta.yo.a ?? 0) > VIEJO ? cuenta.refresca() : cuenta.late()); } catch { /* sin internet: se intenta en la próxima */ }
   }
   /** Solo hay campana en el inicio. Durante la partida no se gasta otra conexión. */
   async function acomoda() {

@@ -1,5 +1,9 @@
+// © 2026 FilyRincon. Todos los derechos reservados.
 // Efectos hechos con osciladores: no hay archivos de audio que descargar.
-let audio = null, activo = true;
+import { guarda, lee } from './cuenta/almacen.js';
+
+const CLAVE = 'limon-y-mora:sonido';
+let audio = null, activo = lee(CLAVE) !== false;
 
 /** El navegador solo permite audio después de un clic o una tecla. */
 export function despierta() {
@@ -10,7 +14,8 @@ export function despierta() {
 }
 
 export const suenaActivo = () => activo;
-export function alterna() { activo = !activo; return activo; }
+/** Queda guardado: quien lo apaga no lo tiene que apagar otra vez mañana. */
+export function alterna() { activo = !activo; guarda(CLAVE, activo); return activo; }
 
 function tono(desde, hasta, dura, { onda = 'triangle', volumen = .12, espera = 0 } = {}) {
   if (!audio || !activo) return;
@@ -23,7 +28,7 @@ function tono(desde, hasta, dura, { onda = 'triangle', volumen = .12, espera = 0
 }
 
 const EFECTOS = {
-  salta: i => tono(i ? 330 : 260, i ? 660 : 520, .14),
+  salta: i => { const f = [260, 330, 294, 392][i] ?? 260; tono(f, f * 2, .14); },
   pisa: () => tono(130, 80, .07, { onda: 'sine', volumen: .15 }),
   calco: () => { tono(880, 880, .08); tono(1320, 1320, .16, { espera: .07 }); },
   boton: () => tono(220, 160, .08, { onda: 'square', volumen: .06 }),
@@ -39,6 +44,15 @@ const EFECTOS = {
   moneda: () => [988, 1319, 1568].forEach((f, i) => tono(f, f, .13, { volumen: .1, espera: i * .07 })),
   mensaje: () => { tono(620, 830, .1, { onda: 'sine', volumen: .13 }); tono(930, 930, .14, { onda: 'sine', volumen: .1, espera: .09 }); },
   llaman: () => [523, 659, 784, 659, 784].forEach((f, i) => tono(f, f, .16, { onda: 'sine', volumen: .15, espera: i * .13 })),
+  viaja: () => { tono(180, 900, .55, { onda: 'sine', volumen: .12 }); tono(240, 1300, .7, { onda: 'triangle', volumen: .05, espera: .1 }); },
+  llega: () => { tono(700, 350, .12, { onda: 'sine', volumen: .14 }); tono(523, 784, .18, { espera: .1 }); },
+  vuelve: () => tono(300, 520, .16, { onda: 'sine', volumen: .1 }),
+  cruje: () => tono(420, 260, .06, { onda: 'square', volumen: .03 }),
+  quiebra: () => [0, .05, .1].forEach((espera, k) => tono(520 - k * 130, 120, .07, { onda: 'square', volumen: .05, espera })),
+  cuenta: () => tono(440, 440, .16, { volumen: .14 }),
+  arranca: () => tono(880, 880, .4, { volumen: .14 }),
+  espuma: () => [0, .06, .12, .2].forEach((espera, k) => tono(300 + k * 90, 900 + k * 120, .1, { onda: 'sine', volumen: .08, espera })),
+  pierde: () => [523, 440, 349].forEach((f, i) => tono(f, f, .24, { volumen: .11, espera: i * .16 })),
   cae: () => {
     tono(500, 70, .5, { onda: 'sawtooth', volumen: .09 });
     tono(240, 50, .4, { onda: 'sine', volumen: .2, espera: .05 });

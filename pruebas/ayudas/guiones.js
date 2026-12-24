@@ -1,15 +1,16 @@
+// © 2026 FilyRincon. Todos los derechos reservados.
 // Cómo se gana cada nivel con los tres vasos. 0 es Limón y 1 es Mora.
 export const GUIONES = {
-  1({ ve, presiona, espera, mandos, estado, frutas }) {
+  1({ ve, presiona, espera, sostiene, estado }) {
     // Piso 1: cada una camina por su jugo y salta lo demás.
     ve(0, 28.4, [13.4, 20.4, 27]); ve(0, 30.3, [28.6]);
     ve(1, 28.4, [7.5, 20.4, 27]); ve(1, 30.3, [28.6]);
     // Piso 2: relevo de botones y ascensor.
     ve(0, 25.4, [30.2]); ve(1, 13, [30.2]); ve(0, 12, [23.4]);
     ve(1, 7, [11.4]); ve(0, 7);
-    mandos[1].izq = true;
-    presiona(0, { izq: true }, () => frutas.every(f => f.x < 3.4), 'subir al ascensor');
-    mandos[1].izq = false;
+    sostiene(1, { izq: true });
+    presiona(0, { izq: true }, () => estado.frutas.every(f => f.x < 3.4), 'subir al ascensor');
+    sostiene(1, {});
     espera(() => estado.ascensores[0].y <= 8, 'esperar el ascensor');
     // Piso 3: la caja cae sobre el botón.
     ve(0, 9.4, [5.4]); ve(0, 10.5, [9.45]);
@@ -246,15 +247,15 @@ export const GUIONES = {
     a(0, 17, 7); a(1, 14.9, 7);
   },
   22({ a, calcos, presiona, estado }) {
-    const caja = estado.cajas[0];
+    const caja = () => estado.cajas[0];
     calcos(0, 0); a(0, 5, 6); a(1, 6.6, 6);
-    presiona(1, { der: true }, () => caja.x > 17, 'llevar la caja al botón');
-    calcos(1, 4); a(0, 15.2, 6); presiona(0, { der: true }, () => caja.y > 11, 'bajar la caja');
+    presiona(1, { der: true }, () => caja().x > 17, 'llevar la caja al botón');
+    calcos(1, 4); a(0, 15.2, 6); presiona(0, { der: true }, () => caja().y > 11, 'bajar la caja');
     calcos(1, 5, 6); a(1, 11.6, 12); calcos(0, 1);
-    a(0, 28.4, 11); presiona(0, { izq: true }, () => caja.x < 13.4, 'cruzar el puente con la caja');
-    a(1, 17, 12); calcos(0, 2); a(0, 16, 12); presiona(0, { izq: true }, () => caja.y > 17, 'bajar la caja otra vez');
+    a(0, 28.4, 11); presiona(0, { izq: true }, () => caja().x < 13.4, 'cruzar el puente con la caja');
+    a(1, 17, 12); calcos(0, 2); a(0, 16, 12); presiona(0, { izq: true }, () => caja().y > 17, 'bajar la caja otra vez');
     calcos(1, 7); a(0, 3.4, 17); a(1, 3.4, 17);
-    presiona(0, { der: true }, () => caja.x > 20.6, 'llevar la caja al altar');
+    presiona(0, { der: true }, () => caja().x > 20.6, 'llevar la caja al altar');
     calcos(0, 3); a(1, 29.3, 17); a(0, 27, 17);
   },
   23({ a, calcos, espera, estado }) {
@@ -313,9 +314,9 @@ export const GUIONES = {
     presiona(1, { izq: true }, () => estado.cajas[1].y > 11, 'tirar la caja de Mora');
     calcos(1, 5); a(1, 20.6, 11); calcos(0, 0); a(0, 4.2, 11);
     presiona(0, { der: true }, () => estado.cajas[0].y > 11, 'tirar la caja de Limón');
-    calcos(0, 1); a(0, 11.4, 18); a(1, 17, 18); a(0, 15, 18);
+    calcos(0, 1); a(0, 15, 18); a(1, 17, 18);        // al pasar hacia el cohete la palanca queda apagada
     // Sale a prender la palanca y vuelve por encima de ella antes de que despegue.
-    logra(0, e => e.palancas[0] && e.frutas[0].suelo && e.frutas[0].x > 14.5 && e.frutas[0].y === e.ascensores[0].y,
+    logra(0, e => e.palancas[0] && e.frutas[0].suelo && Math.abs(e.frutas[0].x - 14.9) < .5 && Math.abs(e.frutas[0].vx) < 2 && e.frutas[0].y === e.ascensores[0].y,
       'prender la palanca y montarse', 14.9, 18);
     espera(() => estado.ascensores[0].y === 5, 'despegar');
     calcos(0, 3); a(0, 3.4, 5); calcos(1, 7); a(1, 28.6, 5);

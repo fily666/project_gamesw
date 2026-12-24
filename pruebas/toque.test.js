@@ -1,3 +1,4 @@
+// © 2026 FilyRincon. Todos los derechos reservados.
 // Los botones en pantalla: qué presiona un dedo según dónde esté.
 import assert from 'node:assert/strict';
 import { test } from 'node:test';

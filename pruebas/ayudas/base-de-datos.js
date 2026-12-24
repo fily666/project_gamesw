@@ -1,3 +1,4 @@
+// © 2026 FilyRincon. Todos los derechos reservados.
 // Un Postgres de verdad dentro de Node, con lo justo de Supabase para correr supabase/instalar.sql y llamar
 // sus funciones igual que las llama el juego desde internet: con el rol `anon` y nada más.
 import { readFileSync } from 'node:fs';

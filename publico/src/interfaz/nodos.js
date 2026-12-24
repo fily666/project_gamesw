@@ -1,3 +1,4 @@
+// © 2026 FilyRincon. Todos los derechos reservados.
 // Para armar pedazos de página sin repetir lo mismo en cada pantalla.
 
 /** nodo('button.suave', { al: fn, 'aria-label': 'Cerrar' }, 'texto', otroNodo). Lo que sea falso no se pone. */
@@ -22,6 +23,11 @@ export function icono(nombre) {
   svg.append(uso);
   return svg;
 }
+
+/** Un enlace a una de las páginas de publico/legal/. Se abre aparte para no perder la partida ni lo que se iba escribiendo. */
+export const legal = (pagina, texto) => nodo('a', { href: `legal/${pagina}`, target: '_blank', rel: 'noopener' }, texto);
+/** La firma del juego, al final de una pantalla. */
+export const firma = () => nodo('p.firma', {}, '© 2026 FilyRincon', legal('terminos.html', 'Términos'), legal('privacidad.html', 'Privacidad'), legal('derechos.html', 'Derechos'));
 
 export const titulo = texto => nodo('h1.titulo-vista', {}, texto);
 

@@ -1,0 +1,79 @@
+/* © 2026 FilyRincon. Todos los derechos reservados. */
+/* Las páginas de términos, privacidad y derechos: una hoja blanca para leer con calma. */
+main {
+  width: min(100% - 24px, 760px);
+  margin-block: 20px 40px;
+  padding: clamp(18px, 4vw, 40px);
+  border-radius: 18px;
+  background: #fff;
+  color: #3b0c2b;
+  color-scheme: light;
+}
+
+main h2 {
+  margin-top: 34px;
+  font-size: 24px;
+}
+
+main :is(p, ul, table) {
+  margin: 12px 0 0;
+}
+
+main li + li {
+  margin-top: 6px;
+}
+
+main a {
+  color: var(--mora);
+  text-underline-offset: 3px;
+}
+
+main nav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 18px;
+  margin-bottom: 22px;
+}
+
+main nav a {
+  padding-block: 8px;
+}
+
+main [aria-current] {
+  color: inherit;
+  font-weight: 800;
+  text-decoration: none;
+}
+
+.firma {
+  margin-top: 6px;
+  font-weight: 800;
+}
+
+.corto {
+  padding: 14px 18px;
+  border-radius: 12px;
+  background: var(--crema);
+}
+
+.tabla {
+  overflow-x: auto;
+}
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+th, td {
+  padding: 10px 12px 10px 0;
+  border-bottom: 1px solid #3b0c2b2e;
+  text-align: left;
+  vertical-align: top;
+}
+
+main footer {
+  margin-top: 36px;
+  padding-top: 16px;
+  border-top: 1px solid #3b0c2b2e;
+}

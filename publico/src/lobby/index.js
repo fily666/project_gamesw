@@ -1,3 +1,4 @@
+// © 2026 FilyRincon. Todos los derechos reservados.
 // El inicio del juego: la barra de arriba con lo que se tiene, las cinco secciones y los avisos de los amigos.
 import { dibujaAvatar, imagenAvatar } from '../avatar/dibujo.js';
 import { crearAmigos } from '../cuenta/amigos.js';
@@ -19,7 +20,7 @@ const VISTAS = { inicio, tienda, premios, amigos: vistaAmigos, charla, perfil };
 const SECCIONES = [['tienda', 'Tienda'], ['premios', 'Premios'], ['inicio', 'Inicio'], ['amigos', 'Amigos'], ['perfil', 'Perfil']];
 
 /**
- * `juega` es { aqui, conAmigo, codigo, entra(codigo), invita(amigo) }. `ayuda` abre las instrucciones y `alInscribir` es lo que
+ * `juega` es { aqui, alAzar, conAmigos, codigo, entra(codigo), invita(amigo) }. `ayuda` abre las instrucciones y `alInscribir` es lo que
  * sigue después de crear la cuenta, entrar o decidir jugar sin ella.
  */
 export function crearLobby({ cuenta, juega, ayuda, alInscribir }) {
@@ -168,8 +169,11 @@ export function crearLobby({ cuenta, juega, ayuda, alInscribir }) {
       pulso.escucha(true);
       if (cuenta.activa) { cuenta.refresca().catch(() => {}); cuenta.suelta(); } else if (nombre !== 'inscribe') cuenta.revisa();
     },
-    esconde() { visible = false; pulso.escucha(false); for (const n of document.querySelectorAll('.nota.invitacion')) n.remove(); },
-    /** Al cerrar un cartel puede haber una invitación esperando. */
-    revisa: pintaInvitacion,
+    esconde() {
+      visible = false; pulso.escucha(false);
+      // Si no se cierra, la charla sigue preguntando por debajo de la partida y da por leído lo que nadie vio.
+      actual?.cierra?.(); actual = null;
+      for (const n of document.querySelectorAll('.nota.invitacion')) n.remove();
+    },
   };
 }

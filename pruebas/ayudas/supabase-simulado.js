@@ -1,3 +1,4 @@
+// © 2026 FilyRincon. Todos los derechos reservados.
 // Un Supabase de mentira, con lo justo para probar sin cuenta ni internet. Realtime: entrar a un canal, lista de
 // presentes y mensajes, en el mismo formato que la librería oficial. Con `cuentas`, también una base de datos de verdad
 // con supabase/instalar.sql, que se llama igual: POST /rest/v1/rpc/lm_...

@@ -1,3 +1,4 @@
+// © 2026 FilyRincon. Todos los derechos reservados.
 // Lo que decora la pared de cada nivel. Va detrás de todo y en tonos apagados, para que no parezca parte del juego.
 import { CERCANOS, LEJANOS } from './adornos-mundo.js';
 import { DEL_VIAJE } from './adornos-viaje.js';

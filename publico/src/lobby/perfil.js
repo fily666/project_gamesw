@@ -1,7 +1,8 @@
+// © 2026 FilyRincon. Todos los derechos reservados.
 // Quien juega: su carnet, sus estadísticas y los ajustes de la cuenta.
 import { imagenAvatar } from '../avatar/dibujo.js';
 import { nota, ventana } from '../interfaz/avisos.js';
-import { comparte, conEspacio, copia, icono, nodo, puntos, titulo } from '../interfaz/nodos.js';
+import { comparte, conEspacio, copia, firma, icono, nodo, puntos, titulo } from '../interfaz/nodos.js';
 import { cuantoTiempo } from '../interfaz/textos.js';
 import { nivelDe, NIVELES } from '../niveles/index.js';
 import { LARGO_NOMBRE, limpiaNombre } from '../perfil.js';
@@ -57,7 +58,7 @@ export function perfil({ cuenta, ve, inscribe, ayuda, alSalir }) {
   }
 
   function actualiza() {
-    const { yo } = cuenta, vasos = Object.values(yo.niveles).reduce((suma, { n }) => suma + n, 0);
+    const { yo } = cuenta, vasos = NIVELES.reduce((suma, { id }) => suma + (yo.niveles[id]?.n ?? 0), 0), alto = nivelDe(yo.maximo);
     const dato = (nombre, valor, nota_) => nodo('div', {}, nodo('dt', {}, nombre), nodo('dd', {}, valor, nota_ && nodo('small', {}, nota_)));
     const sonido = nodo('button.suave', { al() { alterna(); actualiza(); } }, icono('sonido'), `Sonido: ${suenaActivo() ? 'sí' : 'no'}`);
     raiz.replaceChildren(titulo('Perfil'),
@@ -70,10 +71,10 @@ export function perfil({ cuenta, ve, inscribe, ayuda, alSalir }) {
               nodo('button.redondo.suave', { async al() { if (await comparte(tarjeta(yo)) === 'copiado') nota('Enlace copiado. Pégaselo a tu amigo.'); }, 'aria-label': 'Compartir tu ID' }, icono('compartir'))))]
             : [nodo('p', {}, 'Juegas sin cuenta. Si borras los datos de este navegador, pierdes el avance.'), ofrece(cuenta, inscribe)])),
       nodo('section.recibo', { 'aria-label': 'Tus estadísticas' }, nodo('h2', {}, 'Tus estadísticas'), nodo('dl', {},
-        dato('Tiempo en juego', cuantoTiempo(yo.segundos)), dato('Partidas ganadas', puntos(yo.ganadas)), dato('Partidas perdidas', puntos(yo.perdidas)),
-        dato('Nivel más alto', yo.maximo ? String(yo.maximo) : 'Ninguno', nivelDe(yo.maximo)?.nombre), dato('Vasos', `${vasos} de ${NIVELES.length * 3}`))),
+        dato('Tiempo en juego', cuantoTiempo(yo.segundos)), dato('Partidas ganadas', puntos(yo.ganadas)), dato('Perdidas', puntos(yo.perdidas)),
+        dato('Nivel más alto', alto ? String(alto.numero) : 'Ninguno', alto?.nombre), dato('Vasos', `${vasos} de ${NIVELES.length * 3}`))),
       nodo('section.panel.ajustes', {}, nodo('h2', {}, 'Ajustes'), nodo('div.fila', {}, sonido, nodo('button.suave', { al: ayuda }, icono('ayuda'), 'Cómo se juega'),
-        cuenta.activa && [nodo('button.suave', { al: cambiaClave }, 'Cambiar clave'), nodo('button.suave', { al: sale }, 'Cerrar sesión'), nodo('button.suave', { al: borra }, 'Borrar cuenta')])));
+        cuenta.activa && [nodo('button.suave', { al: cambiaClave }, 'Cambiar clave'), nodo('button.suave', { al: sale }, 'Cerrar sesión'), nodo('button.suave', { al: borra }, 'Borrar cuenta')])), firma());
   }
   actualiza();
   return { raiz, actualiza };

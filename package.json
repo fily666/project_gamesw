@@ -1,7 +1,9 @@
 {
   "name": "limon-y-mora",
-  "version": "0.7.0",
+  "version": "0.9.0",
   "description": "Juego cooperativo de plataformas y puzzles para dos frutas",
+  "author": "FilyRincon",
+  "license": "UNLICENSED",
   "private": true,
   "type": "module",
   "engines": {
@@ -12,10 +14,12 @@
     "prestart": "npm run -s configura",
     "demo": "node herramientas/servidor.js --demo",
     "start": "node herramientas/servidor.js",
+    "graba": "node herramientas/graba.js",
+    "revisa": "node herramientas/revisa.js",
     "pretest": "npm run -s configura",
     "test": "node --test --test-timeout=30000 --test-force-exit \"pruebas/**/*.test.js\"",
     "publicar": "npm run -s configura -- --exige && npm test && npx vercel --prod",
-    "libreria": "esbuild herramientas/libreria.js --bundle --minify --format=esm --target=es2020 --legal-comments=eof --outfile=publico/vendor/supabase-realtime.js"
+    "libreria": "esbuild herramientas/libreria.js --bundle --minify --format=esm --target=es2020 --legal-comments=eof \"--banner:js=/*! Incluye realtime-js y phoenix (MIT) y tslib (0BSD). No son de FilyRincon: ver LICENCIAS.txt */\" --outfile=publico/vendor/supabase-realtime.js"
   },
   "devDependencies": {
     "@electric-sql/pglite": "0.6.4",

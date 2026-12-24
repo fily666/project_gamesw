@@ -1,9 +1,11 @@
+// © 2026 FilyRincon. Todos los derechos reservados.
 // Cómo caminan, saltan y empujan las frutas.
 import {
   ACELERACION, CAIDA_MAX, CAJA, DT, ESCALON, FRENO, FRUTA, GIRO, GRAVEDAD,
   MARGEN_BORDE, MARGEN_SALTO, REBOTE, SALTO, VELOCIDAD, VIENTO,
 } from './constantes.js';
 import { casilla, rectCaja, rectFruta, solidos, toca } from './colisiones.js';
+import { tablaBajo } from './moviles.js';
 
 export function mueveFruta(mundo, i, mando, señales, eventos) {
   const f = mundo.estado.frutas[i];
@@ -85,8 +87,10 @@ function mueveY(mundo, f, dy) {
   let y = f.y + dy;
   f.suelo = false;
 
-  const choques = solidos(mundo, rectFruta(f.x, y));
-  if (choques.length) {
+  const choques = solidos(mundo, rectFruta(f.x, y)), tabla = dy >= 0 ? tablaBajo(mundo, f, y) : null;
+  if (tabla !== null && choques.every(s => s.y0 >= tabla)) {
+    y = tabla; f.suelo = true; f.vy = 0;
+  } else if (choques.length) {
     if (dy >= 0) { y = Math.min(...choques.map(s => s.y0)); f.suelo = true; }
     else y = Math.max(...choques.map(s => s.y1)) + FRUTA.alto;
     f.vy = 0;

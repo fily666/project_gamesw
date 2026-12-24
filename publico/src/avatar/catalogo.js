@@ -1,3 +1,4 @@
+// © 2026 FilyRincon. Todos los derechos reservados.
 // Las piezas del avatar. Un avatar es una pieza por capa: { fruta, gesto, gorro, gafas, fondo, marco }.
 // Las que valen 0 las tiene todo el mundo. Los precios se repiten en supabase/instalar.sql, que es el que cobra;
 // una prueba revisa que digan lo mismo.

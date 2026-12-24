@@ -1,3 +1,4 @@
+// © 2026 FilyRincon. Todos los derechos reservados.
 // Quien juega. Con cuenta, todo vive en Supabase y aquí queda una copia para verlo sin internet. Sin cuenta, todo
 // queda en este navegador (perfil.js y guardado.js). El resto del juego no tiene que saber cuál de los dos es.
 import { azar } from '../en-linea/codigo.js';
@@ -18,6 +19,26 @@ export function crearCuenta({ llama = porInternet } = {}) {
   let enviando = null, otraVez = false, hay = '';
   const oyentes = new Set(), esperan = new Map();
   const avisa = que => { for (const oye of oyentes) oye(que); };
+
+  /**
+   * Cambia lo que falta por mandar. Otra pestaña pudo anotar o mandar algo mientras tanto, así que se parte de lo que está
+   * guardado y no de lo que esta recuerda: si no, una le borraría partidas a la otra o las mandaría dos veces.
+   */
+  function enCola(cambia) {
+    const guardada = lee(COLA);
+    if (guardada?.de === cola.de) cola = guardada;
+    cambia();
+    guarda(COLA, cola);
+  }
+  // En otra pestaña cambió la cuenta: aquí se ve lo mismo.
+  globalThis.addEventListener?.('storage', ({ key }) => {
+    if (key !== FICHA) return;
+    const nueva = lee(FICHA), misma = nueva?.llave === ficha?.llave;
+    if (!nueva) { if (ficha) { ficha = null; avisa('sesion'); } return; }
+    ficha = nueva;
+    if (!misma) cola = lee(COLA) ?? { ...structuredClone(VACIA), de: nueva.yo.id };
+    avisa(misma ? 'late' : 'cambio');
+  });
 
   /* ── Lo que se sabe de quien juega ── */
 
@@ -79,11 +100,12 @@ export function crearCuenta({ llama = porInternet } = {}) {
   /* ── Partidas ── */
 
   function agrega(partida) {
-    const p = { clave: azar(4).join('-'), jugados: Math.round(cola.suelto.jugados * 10) / 10, ...partida };
-    cola.partidas.push(p);
-    cola.suelto = { jugados: 0, nivel: 0 };
-    guarda(COLA, cola);
-    return p.clave;
+    const clave = azar(4).join('-');
+    enCola(() => {
+      cola.partidas.push({ clave, jugados: Math.round(cola.suelto.jugados * 10) / 10, ...partida });
+      cola.suelto = { jugados: 0, nivel: 0 };
+    });
+    return clave;
   }
   function listo(clave, resultado) { esperan.get(clave)?.(resultado); esperan.delete(clave); }
 
@@ -96,15 +118,19 @@ export function crearCuenta({ llama = porInternet } = {}) {
     })();
   }
   async function manda() {
-    cola = lee(COLA) ?? cola;                    // puede que otra pestaña ya haya mandado algo
+    enCola(() => {});                            // puede que otra pestaña ya haya mandado algo
     while (ficha && cola.partidas.length) {
       const [p] = cola.partidas;
+      // Un Supabase sin actualizar no conoce estos niveles y los guardaría mal: la partida espera aquí a que se actualice.
+      if (p.nivel > (ficha.yo.tope ?? 60)) {
+        try { pon((await pide('lm_yo')).yo); } catch { /* se intenta después */ }
+        if (p.nivel > (ficha?.yo.tope ?? 60)) { for (const clave of [...esperan.keys()]) listo(clave, { falla: 'vieja' }); return; }
+      }
       let r = null;
       try { r = await pide('lm_partida', { p }); } catch ({ codigo }) {
         if (codigo !== 'datos') { for (const clave of [...esperan.keys()]) listo(clave, { falla: codigo }); return; }
       }
-      cola.partidas = cola.partidas.filter(otra => otra.clave !== p.clave);
-      guarda(COLA, cola);
+      enCola(() => { cola.partidas = cola.partidas.filter(otra => otra.clave !== p.clave); });
       if (r && ficha) pon(r.yo);
       listo(p.clave, { premio: r?.premio ?? null });
     }
@@ -130,7 +156,7 @@ export function crearCuenta({ llama = porInternet } = {}) {
     async inscribe({ nombre, clave, avatar }) {
       const { segundos, ganadas, perdidas, maximo, niveles } = invitado();
       const r = await llama('lm_crea', { nombre, clave, avatar, antes: { segundos, ganadas, perdidas, maximo, niveles } });
-      borraPerfil(); borraMejores();
+      borraPerfil(); borraMejores(r.yo.niveles);
       abre(r);
     },
     async entra(id, clave) { abre(await llama('lm_entra', { id, clave })); },
@@ -140,6 +166,8 @@ export function crearCuenta({ llama = porInternet } = {}) {
       try { await llama('lm_sale', { llave }); } catch { /* se cierra igual en este dispositivo */ }
     },
     refresca: () => hace('lm_yo'),
+    /** Busca gente para jugar, con o sin cuenta: { ficha, modo, nivel }. Con `modo` vacío deja de buscar. */
+    empareja: datos => llama('lm_empareja', { ...datos, llave: ficha?.llave ?? '' }),
     /** Avisa que la persona sigue ahí y trae lo que esté pendiente por ver. */
     late: () => pide('lm_late'),
     async cambia(datos) { if (ficha) await hace('lm_cambia', datos); else { cambiaPerfil(datos); avisa('cambio'); } },
@@ -154,9 +182,10 @@ export function crearCuenta({ llama = porInternet } = {}) {
     /** `nivel` es el que se está jugando. Se junta aquí y viaja con la próxima partida. */
     tiempo(segundos, nivel = 0) {
       if (!ficha) return anota({ segundos, nivel });
-      cola.suelto.jugados += segundos;
-      cola.suelto.nivel = Math.max(cola.suelto.nivel, nivel);
-      guarda(COLA, cola);
+      enCola(() => {
+        cola.suelto.jugados += segundos;
+        cola.suelto.nivel = Math.max(cola.suelto.nivel, nivel);
+      });
     },
     /** Al volver al inicio se manda el tiempo de lo que quedó a medias. */
     suelta() {

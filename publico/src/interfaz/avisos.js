@@ -1,3 +1,4 @@
+// © 2026 FilyRincon. Todos los derechos reservados.
 // Los avisos cortos que aparecen arriba y se van solos, y la ventana para preguntar algo antes de hacerlo.
 import { icono, nodo } from './nodos.js';
 

@@ -1,19 +1,18 @@
+// © 2026 FilyRincon. Todos los derechos reservados.
 // La gelatina: un bloque que tiembla cuando alguien rebota en él.
-import { casilla } from '../fisica/colisiones.js';
+import { filasDe } from './charcos.js';
 import { bloque, ovalo, T } from './pincel.js';
 
 const DURA = .7;
 
 /** `rebotes` es [{ x, y, hace }] en casillas y segundos. */
-export function gelatinas(c, nivel, t, rebotes) {
-  nivel.mapa.forEach((fila, y) => [...fila].forEach((letra, x) => {
-    if (letra !== 'G' || casilla(nivel, x - 1, y) === 'G') return;
-    let largo = 1;
-    while (casilla(nivel, x + largo, y) === 'G') largo++;
+export function gelatinas(c, nivel, t, rebotes, ve = () => true) {
+  for (const { x, y, largo } of filasDe(nivel, 'G')) {
+    if (!ve(x + largo / 2, y, largo / 2 + 1)) continue;
     const golpe = rebotes.find(r => Math.abs(r.y - y) < .5 && r.x > x - .5 && r.x < x + largo + .5);
     const fuerza = golpe ? Math.cos(golpe.hace * 26) * (1 - golpe.hace / DURA) * 9 : 0;
     gelatina(c, x * T, y * T, largo * T, fuerza + Math.sin(t * 2.6 + x) * .8);
-  }));
+  }
 }
 
 export const siguenTemblando = (rebotes, dt) => rebotes.filter(r => (r.hace += dt) < DURA);

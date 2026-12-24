@@ -1,3 +1,4 @@
+// © 2026 FilyRincon. Todos los derechos reservados.
 // Botones en pantalla. Cada fruta tiene los suyos, para jugar entre dos o con un pulgar en cada una.
 import { mandos } from './mandos.js';
 import { queToca } from './toque.js';
@@ -5,6 +6,8 @@ import { queToca } from './toque.js';
 let usado = false;
 const dedo = matchMedia('(pointer: coarse)');
 export const esTactil = () => usado || dedo.matches;
+/** Un celular o una tableta. Un portátil con pantalla táctil no cuenta: tiene teclado. */
+export const soloDedos = () => dedo.matches;
 
 export function escuchaTactil(panel) {
   addEventListener('touchstart', () => { usado = true; panel.classList.add('ver'); }, { once: true, passive: true });

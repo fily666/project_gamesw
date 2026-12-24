@@ -1,3 +1,4 @@
+// © 2026 FilyRincon. Todos los derechos reservados.
 // Botones, palancas, persianas, ascensores y cajas.
 import { ASCENSOR, CAIDA_MAX, CAJA, DT, FRUTA, GRAVEDAD, PERSIANA } from './constantes.js';
 import { casilla, rectAscensor, rectCaja, rectFruta, rectPersiana, solidos, toca } from './colisiones.js';
@@ -98,13 +99,13 @@ export function leeBotones({ nivel, estado }, eventos) {
   });
 }
 
-/** Se empujan al caminar: hacia la izquierda encienden, hacia la derecha apagan. */
+/** Se empujan al caminar: hacia la izquierda encienden, hacia la derecha apagan. En un cuarto volteado es al revés. */
 export function leePalancas({ nivel, estado }, eventos) {
   nivel.palancas.forEach((palanca, i) => {
     for (const f of estado.frutas) {
       const cerca = Math.abs(f.x - palanca.x) < .5 && f.y > palanca.y - .9 && f.y < palanca.y + .1;
       if (!cerca || Math.abs(f.vx) <= .8) continue;
-      const activa = f.vx < 0;
+      const activa = f.vx < 0 !== !!palanca.volteada;
       if (activa === estado.palancas[i]) continue;
       estado.palancas[i] = activa;
       eventos.push({ tipo: 'palanca' });

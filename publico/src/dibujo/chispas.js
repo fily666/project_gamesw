@@ -1,10 +1,12 @@
+// © 2026 FilyRincon. Todos los derechos reservados.
 // Salpicaduras. Son adorno: no afectan la partida y se apagan con "reducir movimiento".
-import { disco, LIMON, MORA, T } from './pincel.js';
+import { disco, FRESA, LIMON, MORA, NARANJA, T } from './pincel.js';
 
 const COLORES = {
-  calco: [[LIMON.base, '#fff'], [MORA.base, '#e2ccff']],
-  cae: [[LIMON.base, LIMON.sombra, '#4d9a2a'], [MORA.sombra, MORA.base, '#4d9a2a']],
+  calco: [[LIMON.base, '#fff'], [MORA.base, '#e2ccff'], [LIMON.base, '#fff'], [MORA.base, '#e2ccff']],
+  cae: [LIMON, MORA, NARANJA, FRESA].map(({ base, sombra }) => [base, sombra, '#4d9a2a']),
   gana: [[LIMON.base, LIMON.luz], [MORA.base, MORA.luz]],
+  migas: [['#e2a45c', '#b8742f', '#5b2f14']],
 };
 
 export function crearChispas() {

@@ -1,44 +1,81 @@
-import nivel1 from './nivel-1.js';
-import nivel2 from './nivel-2.js';
-import nivel3 from './nivel-3.js';
-import nivel4 from './nivel-4.js';
-import nivel5 from './nivel-5.js';
-import nivel6 from './nivel-6.js';
-import nivel7 from './nivel-7.js';
-import nivel8 from './nivel-8.js';
-import nivel9 from './nivel-9.js';
-import nivel10 from './nivel-10.js';
-import nivel11 from './nivel-11.js';
-import nivel12 from './nivel-12.js';
-import nivel13 from './nivel-13.js';
-import nivel14 from './nivel-14.js';
-import nivel15 from './nivel-15.js';
-import nivel16 from './nivel-16.js';
-import nivel17 from './nivel-17.js';
-import nivel18 from './nivel-18.js';
-import nivel19 from './nivel-19.js';
-import nivel20 from './nivel-20.js';
-import nivel21 from './nivel-21.js';
-import nivel22 from './nivel-22.js';
-import nivel23 from './nivel-23.js';
-import nivel24 from './nivel-24.js';
-import nivel25 from './nivel-25.js';
-import nivel26 from './nivel-26.js';
-import nivel27 from './nivel-27.js';
-import nivel28 from './nivel-28.js';
-import nivel29 from './nivel-29.js';
-import nivel30 from './nivel-30.js';
+// © 2026 FilyRincon. Todos los derechos reservados.
+import cuarto1 from './cuartos/cuarto-1.js';
+import cuarto2 from './cuartos/cuarto-2.js';
+import cuarto3 from './cuartos/cuarto-3.js';
+import cuarto4 from './cuartos/cuarto-4.js';
+import cuarto5 from './cuartos/cuarto-5.js';
+import cuarto6 from './cuartos/cuarto-6.js';
+import cuarto7 from './cuartos/cuarto-7.js';
+import cuarto8 from './cuartos/cuarto-8.js';
+import cuarto9 from './cuartos/cuarto-9.js';
+import cuarto10 from './cuartos/cuarto-10.js';
+import cuarto11 from './cuartos/cuarto-11.js';
+import cuarto12 from './cuartos/cuarto-12.js';
+import cuarto13 from './cuartos/cuarto-13.js';
+import cuarto14 from './cuartos/cuarto-14.js';
+import cuarto15 from './cuartos/cuarto-15.js';
+import cuarto16 from './cuartos/cuarto-16.js';
+import cuarto17 from './cuartos/cuarto-17.js';
+import cuarto18 from './cuartos/cuarto-18.js';
+import cuarto19 from './cuartos/cuarto-19.js';
+import cuarto20 from './cuartos/cuarto-20.js';
+import cuarto21 from './cuartos/cuarto-21.js';
+import cuarto22 from './cuartos/cuarto-22.js';
+import cuarto23 from './cuartos/cuarto-23.js';
+import cuarto24 from './cuartos/cuarto-24.js';
+import cuarto25 from './cuartos/cuarto-25.js';
+import cuarto26 from './cuartos/cuarto-26.js';
+import cuarto27 from './cuartos/cuarto-27.js';
+import cuarto28 from './cuartos/cuarto-28.js';
+import cuarto29 from './cuartos/cuarto-29.js';
+import cuarto30 from './cuartos/cuarto-30.js';
+import { armaCuarto, armaRecorrido, unir } from './armar.js';
+import { MEDIDAS, MEDIDAS_PISTAS } from './medidas.js';
+import { PISTAS as CARRERAS, viajeDe, viajeDePista } from './viajes.js';
 
-// En el orden en que se juegan.
-export const NIVELES = [
-  nivel1, nivel2, nivel3, nivel4, nivel5,
-  nivel6, nivel7, nivel8, nivel9, nivel10,
-  nivel11, nivel12, nivel13, nivel14, nivel15,
-  nivel16, nivel17, nivel18, nivel19, nivel20,
-  nivel21, nivel22, nivel23, nivel24, nivel25,
-  nivel26, nivel27, nivel28, nivel29, nivel30,
+export const CUARTOS = [
+  cuarto1, cuarto2, cuarto3, cuarto4, cuarto5,
+  cuarto6, cuarto7, cuarto8, cuarto9, cuarto10,
+  cuarto11, cuarto12, cuarto13, cuarto14, cuarto15,
+  cuarto16, cuarto17, cuarto18, cuarto19, cuarto20,
+  cuarto21, cuarto22, cuarto23, cuarto24, cuarto25,
+  cuarto26, cuarto27, cuarto28, cuarto29, cuarto30,
 ];
 
-export const nivelDe = id => NIVELES.find(n => n.id === id);
+/** Los ids siguen después de los niveles cortos que hubo antes: así sus récords no se mezclan con los de estos. */
+const DESDE = 100, DESDE_PISTAS = 200;
+
+/** El mapa de un nivel es grande: se arma la primera vez que alguien lo mira y queda hecho. */
+function perezoso(ficha, arma) {
+  let hecho;
+  for (const k of ['mapa', 'tramos', 'calcos']) Object.defineProperty(ficha, k, { enumerable: true, get: () => (hecho ??= arma())[k] });
+  return ficha;
+}
+
+/** Une los tramos de una lista como la de viajes.js. */
+export const armaViaje = (viaje, moscas = {}) => unir(viaje.map((t, k) => ({
+  hacia: t.hacia, tramo: t.cuarto ? armaCuarto(CUARTOS[t.cuarto - 1], { gira: t.gira, moscas: moscas[k] }) : armaRecorrido(t),
+})));
+
+/** Un nivel nuevo, sin las medidas guardadas: lo usa herramientas/graba.js para buscarlas. */
+export function creaNivel(n, { meta = 600, moscas, ...medidas } = {}) {
+  const cuarto = CUARTOS[n - 1];
+  return perezoso({ id: DESDE + n, numero: n, nombre: cuarto.nombre, metaSegundos: meta, decorado: cuarto.decorado, portada: cuarto },
+    () => armaViaje(viajeDe(n, medidas), moscas));
+}
+
+export function creaPista(n, { meta = 300, moscas, ...medidas } = {}) {
+  const { nombre, cuarto } = CARRERAS[n - 1], portada = CUARTOS[cuarto - 1];
+  return perezoso({ id: DESDE_PISTAS + n, numero: n, nombre, metaSegundos: meta, decorado: portada.decorado, portada, carrera: true },
+    () => armaViaje(viajeDePista(n, medidas), moscas));
+}
+
+// En el orden en que se juegan.
+export const NIVELES = CUARTOS.map((_, i) => creaNivel(i + 1, MEDIDAS[i + 1]));
+
+/** Las de la carrera de pareja contra pareja. */
+export const PISTAS = CARRERAS.map((_, i) => creaPista(i + 1, MEDIDAS_PISTAS[i + 1]));
+
+export const nivelDe = id => [...NIVELES, ...PISTAS].find(n => n.id === id);
 /** El que sigue, o nada si este es el último. */
 export const siguienteDe = nivel => NIVELES[NIVELES.indexOf(nivel) + 1];

@@ -1,3 +1,4 @@
+// © 2026 FilyRincon. Todos los derechos reservados.
 // El regalo de cada día y las tres misiones.
 import { nota } from '../interfaz/avisos.js';
 import { icono, nodo, ocupado, titulo } from '../interfaz/nodos.js';

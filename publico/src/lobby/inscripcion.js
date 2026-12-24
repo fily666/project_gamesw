@@ -1,8 +1,9 @@
+// © 2026 FilyRincon. Todos los derechos reservados.
 // La primera vez: nombre, avatar y clave. Al final entrega el carnet con el ID.
 import { AVATAR, CAPAS } from '../avatar/catalogo.js';
 import { dibujaAvatar, imagenAvatar } from '../avatar/dibujo.js';
 import { ventana } from '../interfaz/avisos.js';
-import { comparte, conEspacio, copia, icono, nodo, ocupado, soloNumeros } from '../interfaz/nodos.js';
+import { comparte, conEspacio, copia, firma, icono, legal, nodo, ocupado, soloNumeros } from '../interfaz/nodos.js';
 import { LARGO_NOMBRE, limpiaNombre } from '../perfil.js';
 import { falla, tarjeta } from './textos.js';
 
@@ -33,6 +34,9 @@ export function inscripcion({ cuenta, listo, entrar }) {
   const vista = nodo('img.avatar.grande', { alt: '', src: dibujaAvatar(avatar) });
   const nombre = campo('Tu nombre', { value: antes.nombre, maxlength: LARGO_NOMBRE, autocomplete: 'nickname', autocapitalize: 'words', enterkeyhint: 'next' });
   const clave = campo('Crea una clave', { type: 'password', maxlength: 72, autocomplete: 'new-password', enterkeyhint: 'go' }, 'Mínimo 6 letras o números. Con ella y tu ID entras desde cualquier celular.');
+  // Sin aceptar no hay cuenta: la fecha en que se creó prueba desde cuándo autorizó el uso de sus datos.
+  const acepto = nodo('input', { type: 'checkbox', required: true });
+  const permiso = nodo('label.acepta', {}, acepto, nodo('span', {}, 'Acepto los ', legal('terminos.html', 'Términos'), ' y la ', legal('privacidad.html', 'Política de privacidad'), '. Si soy menor de edad, mi mamá, mi papá o mi acudiente me autoriza.'));
   const error = nodo('p.error', { role: 'alert' });
   const frutas = nodo('div.frutas', { role: 'radiogroup', 'aria-label': 'Tu fruta' }, GRATIS.map(f => {
     const b = nodo('button', {
@@ -47,8 +51,8 @@ export function inscripcion({ cuenta, listo, entrar }) {
 
   const sinCuenta = async () => { await cuenta.cambia({ nombre: limpiaNombre(nombre.entrada.value) || 'Invitado', avatar, invitado: true }); listo(); };
   const inscribir = boton => {
-    const n = limpiaNombre(nombre.entrada.value), c = clave.entrada.value, mal = !n ? ['nombre', nombre] : c.length < 6 ? ['clave', clave] : null;
-    if (mal) { error.textContent = falla(mal[0]); mal[1].entrada.focus(); return; }
+    const n = limpiaNombre(nombre.entrada.value), c = clave.entrada.value, mal = !n ? ['nombre', nombre.entrada] : c.length < 6 ? ['clave', clave.entrada] : !acepto.checked ? ['acepta', acepto] : null;
+    if (mal) { error.textContent = falla(mal[0]); mal[1].focus(); return; }
     error.textContent = '';
     ocupado(boton, async () => {
       try { await cuenta.inscribe({ nombre: n, clave: c, avatar }); vistaTotal.replaceChildren(carnet({ yo: cuenta.yo, listo })); }
@@ -57,15 +61,15 @@ export function inscripcion({ cuenta, listo, entrar }) {
   };
   const forma = formulario(inscribir,
     nodo('div.inscribe-cara', {}, vista, frutas),
-    nodo('div.inscribe-datos', {}, nodo('h1', {}, '¿Quién juega?'), nombre.caja, clave.caja, error,
+    nodo('div.inscribe-datos', {}, nodo('h1', {}, '¿Quién juega?'), nombre.caja, clave.caja, permiso, error,
       nodo('button.principal', { type: 'submit' }, 'Inscribirme gratis'),
       nodo('div.enlaces', {}, nodo('button.enlace', { al: entrar }, 'Ya tengo un ID'), nodo('button.enlace', { al: sinCuenta }, 'Jugar sin inscribirme'))));
-  const vistaTotal = nodo('div.registro', {}, marca(), forma);
+  const vistaTotal = nodo('div.registro', {}, marca(), forma, firma());
 
   // Mientras no se haya corrido el SQL en Supabase, el juego sirve igual: solo pide el nombre y la fruta.
   cuenta.revisa().then(hay => {
     if (hay !== 'no') return;
-    clave.caja.remove();
+    clave.caja.remove(); permiso.remove();
     forma.querySelector('.enlaces').remove();
     forma.querySelector('[type=submit]').replaceWith(nodo('button.principal', { al: sinCuenta }, 'Jugar'));
     error.before(nodo('p', {}, 'Tu avance se guarda en este dispositivo.'));
@@ -86,7 +90,7 @@ export function entrada({ cuenta, listo, volver }) {
     });
   }, nodo('div.inscribe-datos', {}, nodo('h1', {}, 'Entra a tu cuenta'), id.caja, clave.caja, error,
     nodo('button.principal', { type: 'submit' }, 'Entrar'),
-    nodo('div.enlaces', {}, nodo('button.enlace', { al: volver }, 'No tengo cuenta'), nodo('button.enlace', { al: olvide }, 'Olvidé mi clave o mi ID')))));
+    nodo('div.enlaces', {}, nodo('button.enlace', { al: volver }, 'No tengo cuenta'), nodo('button.enlace', { al: olvide }, 'Olvidé mi clave o mi ID')))), firma());
 }
 const olvide = () => ventana({
   titulo: 'Si olvidaste tus datos',

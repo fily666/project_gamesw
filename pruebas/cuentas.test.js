@@ -1,8 +1,10 @@
+// © 2026 FilyRincon. Todos los derechos reservados.
 // supabase/instalar.sql en un Postgres de verdad: cuentas, monedas, energía, amigos, charla y permisos.
 import assert from 'node:assert/strict';
 import { after, before, test } from 'node:test';
 import { AVATAR, CAPAS } from '../publico/src/avatar/catalogo.js';
-import { NIVELES } from '../publico/src/niveles/index.js';
+import { NIVELES, PISTAS } from '../publico/src/niveles/index.js';
+import { comoEsta, INSTALAR, versionEscrita, versionReal } from '../herramientas/revisa.js';
 import { baseDeDatos } from './ayudas/base-de-datos.js';
 
 let base, avisos = [], cuantas = 0;
@@ -16,8 +18,10 @@ async function persona(nombre, antes = {}) {
   const r = await llama('lm_crea', { nombre, clave: `clave-${nombre}`, avatar: AVATAR, antes }, `10.1.0.${++cuantas}`);
   return { llave: r.llave, id: r.yo.id, yo: r.yo };
 }
+/** El nivel más alto que se guarda. */
+const tope = () => sql(`select (limonymora.reglas() ->> 'niveles')::int as n`).then(([{ n }]) => n);
 let numero = 0;
-const gana = (llave, mas = {}) => llama('lm_partida', { llave, p: { clave: `p${++numero}`, jugados: 60, nivel: 1, gana: true, vasos: 1, segundos: 50, calcos: 4, ...mas } });
+const gana = (llave, mas = {}) => llama('lm_partida', { llave, p: { clave: `p${++numero}`, jugados: 60, nivel: 101, gana: true, vasos: 1, segundos: 50, calcos: 4, ...mas } });
 async function amigas(a, b) {
   await llama('lm_amigo', { llave: a.llave, otro: b.id, que: 'pide' });
   await llama('lm_amigo', { llave: b.llave, otro: a.id, que: 'acepta' });
@@ -29,25 +33,40 @@ test('se puede instalar otra vez sin perder las cuentas', async () => {
   assert.equal((await llama('lm_yo', { llave: ana.llave })).yo.nombre, 'Repite');
 });
 
-test('los precios y los niveles son los mismos del juego', async () => {
+test('los precios son los mismos del juego y caben todos sus niveles', async () => {
   const js = Object.entries(CAPAS).flatMap(([capa, { piezas }]) => Object.entries(piezas).map(([p, [, precio]]) => [`${capa}:${p}`, precio]));
   const enBase = (await sql('select cosa, precio from limonymora.catalogo')).map(c => [c.cosa, c.precio]);
   assert.deepEqual(new Map(enBase), new Map(js));
-  assert.equal((await sql(`select (limonymora.reglas() ->> 'niveles')::int as n`))[0].n, NIVELES.length);
+  assert.ok((await tope()) >= Math.max(...[...NIVELES, ...PISTAS].map(n => n.id)), 'sube `niveles` en reglas(): un nivel más alto se anotaría en el que no es');
+});
+
+test('la versión de instalar.sql corresponde a su contenido', async () => {
+  const debe = versionReal(INSTALAR);
+  assert.equal(versionEscrita(INSTALAR), debe, `cambió instalar.sql: pon "version": "${debe}" en lm_version y pégalo otra vez en Supabase`);
+  assert.deepEqual(await llama('lm_version'), { version: debe });
+});
+
+test('npm run revisa distingue si está al día, si es una versión anterior o si no hay cuentas', async () => {
+  const contesta = respuestas => async funcion => respuestas[funcion] ?? { estado: 404 };
+  assert.equal(await comoEsta(async (fn, datos) => ({ estado: 200, datos: await llama(fn, datos) })), 'al-dia');
+  assert.equal(await comoEsta(contesta({ lm_version: { estado: 200, datos: { version: 'otra' } } })), 'vieja');
+  assert.equal(await comoEsta(contesta({ lm_yo: { estado: 200, datos: { error: 'sesion' } } })), 'vieja');
+  assert.equal(await comoEsta(contesta({})), 'sin-cuentas');
+  await assert.rejects(comoEsta(async () => ({ estado: 503 })), /503/);
 });
 
 test('al inscribirse se recibe un ID de 8 números y se trae lo ya jugado', async () => {
-  const { yo } = await persona('Trae', { segundos: 300, ganadas: 3, perdidas: 1, maximo: 3, niveles: { 1: { n: 3, t: 40 }, 2: { n: 2, t: 50 }, 99: { n: 3, t: 1 } } });
+  const { yo } = await persona('Trae', { segundos: 300, ganadas: 3, perdidas: 1, maximo: 103, niveles: { 101: { n: 3, t: 340 }, 102: { n: 2, t: 350 }, 999: { n: 3, t: 1 } } });
   assert.match(String(yo.id), /^[1-9]\d{7}$/);
-  assert.deepEqual([yo.ganadas, yo.perdidas, yo.segundos, yo.maximo], [3, 1, 300, 3]);
-  assert.deepEqual(yo.niveles, { 1: { n: 3, t: 40 }, 2: { n: 2, t: 50 } });
+  assert.deepEqual([yo.ganadas, yo.perdidas, yo.segundos, yo.maximo], [3, 1, 300, 103]);
+  assert.deepEqual(yo.niveles, { 101: { n: 3, t: 340 }, 102: { n: 2, t: 350 } });
   assert.equal(yo.monedas, 150);
   assert.equal(yo.energia, 10);
 });
 
 test('la basura en lo ya jugado no daña nada', async () => {
   const { yo } = await persona('Basura', { segundos: 'x', ganadas: -5, perdidas: 1e99, maximo: 700, niveles: [1, 2] });
-  assert.deepEqual([yo.segundos, yo.ganadas, yo.perdidas, yo.maximo], [0, 0, 10000, NIVELES.length]);
+  assert.deepEqual([yo.segundos, yo.ganadas, yo.perdidas, yo.maximo], [0, 0, 10000, await tope()]);
 });
 
 test('no se inscribe sin nombre, con clave corta o con piezas que no son suyas', async () => {
@@ -114,37 +133,65 @@ test('una llave inventada no abre nada', async () => {
 
 test('ganar da monedas y experiencia, gasta una de energía y guarda la mejor marca', async () => {
   const ana = await persona('Gana');
-  const a = await gana(ana.llave, { nivel: 2, vasos: 2, segundos: 50 });
-  assert.deepEqual(a.premio, { monedas: 72, xp: 22, rango: null, extra: 0, sin_energia: false });
-  assert.deepEqual([a.yo.monedas, a.yo.energia, a.yo.ganadas, a.yo.maximo, a.yo.segundos], [172, 9, 1, 2, 60]);
+  const a = await gana(ana.llave, { nivel: 102, vasos: 2, segundos: 50 });
+  assert.deepEqual(a.premio, { monedas: 117, xp: 42, rango: null, extra: 0, sin_energia: false });
+  assert.deepEqual([a.yo.monedas, a.yo.energia, a.yo.ganadas, a.yo.maximo, a.yo.segundos], [217, 9, 1, 102, 60]);
   assert.ok(a.yo.energia_en > 470 && a.yo.energia_en <= 480);
   // Repetir con los mismos vasos paga menos, y una marca peor no tapa la buena.
-  const b = await gana(ana.llave, { nivel: 2, vasos: 1, segundos: 30, juntos: true });
-  assert.equal(b.premio.monedas, 32);
-  assert.deepEqual(b.yo.niveles[2], { n: 2, t: 50 });
-  assert.deepEqual((await gana(ana.llave, { nivel: 2, vasos: 2, segundos: 41 })).yo.niveles[2], { n: 2, t: 41 });
+  const b = await gana(ana.llave, { nivel: 102, vasos: 1, segundos: 30, juntos: true });
+  assert.equal(b.premio.monedas, 57);
+  assert.deepEqual(b.yo.niveles[102], { n: 2, t: 50 });
+  assert.deepEqual((await gana(ana.llave, { nivel: 102, vasos: 2, segundos: 41 })).yo.niveles[102], { n: 2, t: 41 });
+  // Los récords de los niveles cortos de antes quedan aparte.
+  const viejo = await gana(ana.llave, { nivel: 2, vasos: 3, segundos: 20 });
+  assert.deepEqual([viejo.yo.niveles[102], viejo.yo.maximo], [{ n: 2, t: 41 }, 102]);
+});
+
+test('una carrera paga al ganar y también algo al perder, y no cuenta como nivel más alto', async () => {
+  const ana = await persona('Corre');
+  const a = await gana(ana.llave, { nivel: 203, vasos: 3, segundos: 180 });
+  assert.deepEqual([a.premio.monedas, a.premio.xp, a.yo.energia, a.yo.maximo, a.yo.niveles[203]], [60, 35, 9, 0, { n: 1, t: 180 }]);
+  const b = await gana(ana.llave, { nivel: 203, gana: false, segundos: 190 });
+  assert.deepEqual([b.premio.monedas, b.premio.xp, b.yo.energia, b.yo.perdidas, b.yo.niveles[203].t], [20, 15, 8, 1, 180]);
+  assert.equal((await gana(ana.llave, { nivel: 203, segundos: 170 })).yo.niveles[203].t, 170);
 });
 
 test('la misma partida no se cuenta dos veces', async () => {
-  const ana = await persona('Doble'), p = { clave: 'igual', jugados: 30, nivel: 1, gana: true, vasos: 3, segundos: 40 };
+  const ana = await persona('Doble'), p = { clave: 'igual', jugados: 30, nivel: 101, gana: true, vasos: 3, segundos: 40 };
   const a = await llama('lm_partida', { llave: ana.llave, p }), b = await llama('lm_partida', { llave: ana.llave, p });
   assert.equal(b.yo.monedas, a.yo.monedas);
   assert.equal(b.yo.ganadas, 1);
+  // Tampoco si entre las dos llegó otra, por ejemplo de otro dispositivo.
+  await gana(ana.llave);
+  assert.equal((await llama('lm_partida', { llave: ana.llave, p })).yo.ganadas, 2);
+  for (let i = 0; i < 25; i++) await gana(ana.llave);
+  const [{ ultima }] = await sql('select ultima from limonymora.jugadores where id = $1', [ana.id]);
+  assert.equal(ultima.split(' ').length, 20);
+});
+
+test('lo que se guarda para frenar intentos no se acumula', async () => {
+  const viejas = () => sql(`select 1 from limonymora.frenos where ventana < 1000`).then(r => r.length);
+  await sql(`insert into limonymora.frenos (que, ventana) select 'entra:' || n || ':x/900', 5 from generate_series(1, 90) n`);
+  assert.equal(await viejas(), 90);
+  await llama('lm_entra', { id: 12345678, clave: 'x' }, '10.5.5.5');
+  assert.equal(await viejas(), 0);
+  // Lo de ahora sigue contando.
+  assert.ok((await sql(`select 1 from limonymora.frenos where que like 'entra:12345678:%'`)).length > 0);
 });
 
 test('perder suma a las perdidas y no gasta energía; el tiempo suelto solo suma tiempo', async () => {
   const ana = await persona('Pierde');
-  const a = await gana(ana.llave, { gana: false, nivel: 4 });
-  assert.deepEqual([a.yo.perdidas, a.yo.energia, a.yo.monedas, a.yo.maximo, a.premio.xp], [1, 10, 100, 4, 2]);
-  const b = await llama('lm_partida', { llave: ana.llave, p: { clave: 't', jugados: 15, nivel: 5 } });
-  assert.deepEqual([b.yo.perdidas, b.yo.ganadas, b.yo.maximo, b.yo.segundos, b.premio], [1, 0, 5, 75, null]);
+  const a = await gana(ana.llave, { gana: false, nivel: 104 });
+  assert.deepEqual([a.yo.perdidas, a.yo.energia, a.yo.monedas, a.yo.maximo, a.premio.xp], [1, 10, 100, 104, 2]);
+  const b = await llama('lm_partida', { llave: ana.llave, p: { clave: 't', jugados: 15, nivel: 105 } });
+  assert.deepEqual([b.yo.perdidas, b.yo.ganadas, b.yo.maximo, b.yo.segundos, b.premio], [1, 0, 105, 75, null]);
 });
 
 test('sin energía se guarda el avance pero no hay monedas, y se recarga con el tiempo', async () => {
   const ana = await persona('Cansada');
   await sql(`update limonymora.jugadores set energia = 0, energia_desde = now() - interval '100 seconds' where id = $1`, [ana.id]);
-  const a = await gana(ana.llave, { nivel: 6, vasos: 3 });
-  assert.deepEqual([a.premio.monedas, a.premio.sin_energia, a.yo.energia, a.yo.niveles[6].n], [0, true, 0, 3]);
+  const a = await gana(ana.llave, { nivel: 106, vasos: 3 });
+  assert.deepEqual([a.premio.monedas, a.premio.sin_energia, a.yo.energia, a.yo.niveles[106].n], [0, true, 0, 3]);
   await sql(`update limonymora.jugadores set energia_desde = energia_desde - interval '900 seconds' where id = $1`, [ana.id]);
   const { yo } = await llama('lm_yo', { llave: ana.llave });
   assert.equal(yo.energia, 2);
@@ -158,7 +205,7 @@ test('subir de rango da 50 monedas', async () => {
   const ana = await persona('Sube');
   await sql('update limonymora.jugadores set xp = 45 where id = $1', [ana.id]);
   const { premio, yo } = await gana(ana.llave);
-  assert.deepEqual([premio.rango, premio.extra, yo.rango, yo.xp, yo.xp_meta], [2, 50, 2, 11, 100]);
+  assert.deepEqual([premio.rango, premio.extra, yo.rango, yo.xp, yo.xp_meta], [2, 50, 2, 26, 100]);
   assert.equal(yo.monedas, 100 + premio.monedas + 50);
 });
 

@@ -1,4 +1,4 @@
-import { casilla } from '../fisica/colisiones.js';
+// © 2026 FilyRincon. Todos los derechos reservados.
 import { azar, disco, LIMON, MORA, T } from './pincel.js';
 
 const LIQUIDO = {
@@ -7,13 +7,20 @@ const LIQUIDO = {
   J: { base: '#8fe8ee', luz: '#ffffff', fondo: '#5cc9d4' },
 };
 
-export function charcos(c, nivel, t) {
-  nivel.mapa.forEach((fila, y) => [...fila].forEach((letra, x) => {
-    if (!LIQUIDO[letra] || casilla(nivel, x - 1, y) === letra) return;
-    let largo = 1;
-    while (casilla(nivel, x + largo, y) === letra) largo++;
-    charco(c, letra, x, y, largo, t);
-  }));
+const listas = new WeakMap();
+/** Las filas seguidas de esas letras: [{ letra, x, y, largo }]. Se buscan una sola vez por mapa. */
+export function filasDe({ mapa }, letras) {
+  if (!listas.has(mapa)) {
+    const hay = [];
+    mapa.forEach((fila, y) => { for (const m of fila.matchAll(/L+|M+|J+|G+/g)) hay.push({ letra: m[0][0], x: m.index, y, largo: m[0].length }); });
+    listas.set(mapa, hay);
+  }
+  return listas.get(mapa).filter(f => letras.includes(f.letra));
+}
+
+const SIEMPRE = () => true;
+export function charcos(c, nivel, t, ve = SIEMPRE) {
+  for (const { letra, x, y, largo } of filasDe(nivel, 'LMJ')) if (ve(x + largo / 2, y, largo / 2 + 1)) charco(c, letra, x, y, largo, t);
 }
 
 function charco(c, letra, x, y, largo, t) {

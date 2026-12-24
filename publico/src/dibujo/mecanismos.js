@@ -1,3 +1,4 @@
+// © 2026 FilyRincon. Todos los derechos reservados.
 import { CAJA } from '../fisica/constantes.js';
 import { rectPersiana } from '../fisica/colisiones.js';
 import { señalesActivas } from '../fisica/mecanismos.js';
@@ -5,15 +6,15 @@ import { azar, bloque, CREMA, disco, ovalo, rodaja, SEÑAL, SEÑAL_CLARA, T, TAU
 
 const entre = (antes, ahora, alfa) => antes + (ahora - antes) * alfa;
 
-export function mecanismos(c, mundo, alfa, giroPalancas, reloj = 0) {
+export function mecanismos(c, mundo, alfa, giroPalancas, reloj = 0, ve = () => true) {
   const { nivel, estado } = mundo;
   if (nivel.ventiladores) {
     const señales = señalesActivas(mundo);
-    nivel.ventiladores.forEach(v => ventilador(c, v, !v.oye || señales.has(v.oye), reloj));
+    nivel.ventiladores.forEach(v => { if (ve(v.x0 + 2, v.y - v.alto / 2, v.alto)) ventilador(c, v, !v.oye || señales.has(v.oye), reloj); });
   }
-  nivel.persianas.forEach((p, i) => persiana(c, p, rectPersiana(mundo, i)));
+  nivel.persianas.forEach((p, i) => ve(p.x, p.y, 6) && persiana(c, p, rectPersiana(mundo, i)));
   nivel.ascensores.forEach((a, i) => ascensor(c, a, estado.ascensores[i], alfa));
-  nivel.botones.forEach((b, i) => boton(c, b, estado.botones[i], estado.relojes[i]));
+  nivel.botones.forEach((b, i) => ve(b.x, b.y) && boton(c, b, estado.botones[i], estado.relojes[i]));
   nivel.palancas.forEach((p, i) => palanca(c, p, giroPalancas[i]));
   estado.cajas.forEach(b => caja(c, entre(b.px, b.x, alfa) * T, entre(b.py, b.y, alfa) * T));
 }
