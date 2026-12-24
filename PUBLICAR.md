@@ -16,7 +16,7 @@
    ```
 
 4. En **Realtime → Settings**, revisa que **Allow public access to channels** esté encendido. Así viene por defecto.
-5. **Crea las tablas de las cuentas.** Abre **SQL Editor**, pega TODO el contenido de [supabase/instalar.sql](supabase/instalar.sql) y toca **Run**. Si sale un aviso de que la consulta puede borrar datos, confirma: es por las funciones de borrar mensajes y cuentas, y al instalar no se borra nada. Al final debe decir «Listo: ya se pueden crear cuentas en Limón y Mora».
+5. **Crea las tablas de las cuentas.** Abre **SQL Editor**, pega TODO el contenido de [supabase/instalar.sql](supabase/instalar.sql) y toca **Run**. Si sale un aviso de que la consulta puede borrar datos, confirma: es por las funciones de borrar mensajes y cuentas, y al instalar no se borra nada. Al final debe decir «Listo: ya se pueden crear cuentas en Salpicón».
 
 Mientras no hagas el paso 5, el juego funciona, pero sin cuentas, monedas, amigos, charla ni juego al azar: el avance queda en cada navegador. Cuando `instalar.sql` cambie, pégalo otra vez; no pierde lo guardado.
 
@@ -126,7 +126,7 @@ Lo que solo puede hacer FilyRincon en persona:
 1. **Mantener al día el correo de contacto** de `publico/legal/privacidad.html` y responder lo que llegue. La norma (Decreto 1074 de 2015, artículo 2.2.2.25.3.1, antes artículo 13 del Decreto 1377 de 2013) también pide nombre, domicilio, dirección y teléfono de quien responde por los datos: pregúntale a un abogado cómo cumplirlo si no quieres mostrar tu nombre.
 2. **Declarar el seudónimo y luego registrar el juego.** El seudónimo se declara por escritura pública en una notaría y se anota en tu registro civil de nacimiento; esa escritura se adjunta a la solicitud. Después, en la Dirección Nacional de Derecho de Autor, https://www.derechodeautor.gov.co, un videojuego se registra por partes: el código como software, y los personajes y dibujos como obras artísticas. El orden importa: la ley dice que una obra con seudónimo sin registrar se inscribe a nombre del editor (Ley 23, artículo 201).
 3. **Decir en el registro que se usó inteligencia artificial** para programar, y qué decidiste y creaste tú: personajes, reglas, niveles. La DNDA solo reconoce como autoras a las personas y ha negado registros de obras hechas solo con instrucciones a una IA.
-4. **Registrar «Limón y Mora» como marca** en la Superintendencia de Industria y Comercio, si va a ser un negocio. El derecho de autor protege el juego, no el uso del nombre en el comercio. Antes, busca que nadie lo tenga ya.
+4. **Registrar «Salpicón» como marca** en la Superintendencia de Industria y Comercio, si va a ser un negocio. El derecho de autor protege el juego, no el uso del nombre en el comercio. Antes, busca que nadie lo tenga ya.
 5. **Revisar tu contrato de trabajo**, si tienes uno. Lo que se crea para cumplirlo se presume del empleador (Ley 23, artículo 20). Es más claro si el juego se hace fuera del horario, en equipo propio y con un correo personal.
 
 No uses los nombres Fireboy, Watergirl ni Friv para anunciar el juego: son de otros.

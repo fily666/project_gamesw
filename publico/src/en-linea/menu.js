@@ -244,7 +244,7 @@ export function crearMenu({ cuenta, amigos, muestra, usa, avisa, alDecir, alSali
   }
 
   async function mandaEnlace(boton) {
-    const como = await comparte({ texto: `${cuenta.yo.nombre} te invita a jugar Limón y Mora. Código ${sala.codigo}:`, enlace: `${location.origin}${location.pathname}?sala=${sala.codigo}` });
+    const como = await comparte({ texto: `${cuenta.yo.nombre} te invita a jugar Salpicón. Código ${sala.codigo}:`, enlace: `${location.origin}${location.pathname}?sala=${sala.codigo}` });
     if (como === 'copiado') boton.textContent = 'Enlace copiado';
   }
 

@@ -48,5 +48,5 @@ try {
   console.error(`El puerto ${PUERTO} está ocupado. Prueba con otro: PUERTO=5174 npm ${DEMO ? 'run demo' : 'start'}`);
   process.exit(1);
 }
-console.log(`Limón y Mora: http://localhost:${PUERTO}`);
+console.log(`Salpicón: http://localhost:${PUERTO}`);
 if (DEMO) console.log('Es una demostración: las cuentas y los mensajes se borran al cerrarla.');

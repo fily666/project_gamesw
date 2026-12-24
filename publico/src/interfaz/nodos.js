@@ -51,7 +51,7 @@ export async function copia(texto) {
 /** Abre el menú de compartir del celular; donde no hay, copia el enlace. Devuelve 'compartido', 'copiado' o ''. */
 export async function comparte({ texto, enlace }) {
   if (matchMedia('(pointer: coarse)').matches && navigator.share) {
-    try { await navigator.share({ title: 'Limón y Mora', text: texto, url: enlace }); return 'compartido'; } catch (error) { if (error.name === 'AbortError') return ''; }
+    try { await navigator.share({ title: 'Salpicón', text: texto, url: enlace }); return 'compartido'; } catch (error) { if (error.name === 'AbortError') return ''; }
   }
   if (await copia(enlace)) return 'copiado';
   prompt('Copia este enlace:', enlace);

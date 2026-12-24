@@ -1,4 +1,4 @@
-# Limón y Mora
+# Salpicón
 
 Juego cooperativo de dos a cuatro frutas en un puesto de jugos. Cada una camina por su propio jugo, el de las otras la arruina y el jabón arruina a todas. Se gana cuando todas están a la vez frente a su vaso.
 
@@ -189,6 +189,8 @@ LICENSE             de quién es el juego y qué no se puede hacer con él
 Si cambias los niveles, la física o los mensajes entre dispositivos, súbele uno a `VERSION`, en `publico/src/en-linea/sala.js`. Así, a quien tenga el juego abierto desde antes le avisa que debe recargar la página.
 
 \*\* Después corre `npm run graba` con los niveles que cambiaste y luego `npm test`.
+
+**El nombre viejo:** el juego se llamó Limón y Mora hasta la versión 0.9.0. Por dentro siguen el esquema `limonymora` de la base de datos y las claves `limon-y-mora:…` del navegador. No los cambies: ahí están las cuentas y el avance de la gente.
 
 **Agregar una pieza al avatar:** ponla en `catalogo.js`, dibújala en `accesorios.js` o `frutas.js` (carpeta `avatar`) y agrégale el precio en `instalar.sql`. `npm test` avisa si los precios no coinciden.
 

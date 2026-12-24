@@ -25,7 +25,7 @@ const formulario = (al, ...dentro) => {
   f.addEventListener('submit', e => { e.preventDefault(); al(f.querySelector('[type=submit]')); });
   return f;
 };
-const marca = () => nodo('p.marca', {}, 'Limón y Mora');
+const marca = () => nodo('p.marca', {}, 'Salpicón');
 
 /** `listo()` sigue al inicio. `hay` es si ya se pueden crear cuentas; si no, solo se juega en este dispositivo. */
 export function inscripcion({ cuenta, listo, entrar }) {

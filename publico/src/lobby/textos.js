@@ -46,6 +46,6 @@ export function haceCuanto(segundos) {
 export const FRASES_CHARLA = ['¿Jugamos?', '¡Listo!', 'Espérame un momento', '¡Qué buena partida!', 'Ahora no puedo', '¡Otra!'];
 
 export const tarjeta = ({ nombre, id }) => ({
-  texto: `Soy ${nombre} en Limón y Mora. Agrégame con mi ID ${conEspacio(id)}:`,
+  texto: `Soy ${nombre} en Salpicón. Agrégame con mi ID ${conEspacio(id)}:`,
   enlace: `${location.origin}${location.pathname}?amigo=${id}`,
 });

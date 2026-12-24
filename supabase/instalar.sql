@@ -1,5 +1,5 @@
 -- © 2026 FilyRincon. Todos los derechos reservados.
--- Limón y Mora: cuentas, monedas, energía, amigos, charla y juego al azar.
+-- Salpicón: cuentas, monedas, energía, amigos, charla y juego al azar.
 --
 -- Cómo se usa: en el panel de Supabase abre «SQL Editor», pega TODO este archivo y toca «Run».
 -- Se puede correr otra vez sin perder nada: solo crea lo que falta y actualiza las funciones.
@@ -293,7 +293,7 @@ end $$;
 
 /** Qué copia de este archivo está instalada. La compara `npm run revisa`; si cambias algo aquí, `npm test` dice qué poner. */
 create or replace function public.lm_version() returns jsonb language sql immutable set search_path = '' as $$
-  select '{"version": "53e5b05f"}'::jsonb
+  select '{"version": "8ed1dc28"}'::jsonb
 $$;
 
 /** Inscribe a alguien. `antes` es lo que ya había jugado sin cuenta en ese dispositivo. */
@@ -678,4 +678,4 @@ do $$ declare f record; begin
 end $$;
 notify pgrst, 'reload schema';
 
-select 'Listo: ya se pueden crear cuentas en Limón y Mora.' as resultado;
+select 'Listo: ya se pueden crear cuentas en Salpicón.' as resultado;
