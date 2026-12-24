@@ -6,10 +6,7 @@ import { RETRASO } from '../publico/src/en-linea/sincronia.js';
 import { paso } from '../publico/src/fisica/mundo.js';
 import nivel1 from '../publico/src/niveles/cuartos/cuarto-1.js';
 import { pon } from './ayudas/mundo.js';
-import { azarDe, estadoJugando, juegaEnRed, REDES } from './ayudas/red-simulada.js';
-
-const QUIETA = { izq: false, der: false, salta: false };
-const cuenta = (eventos, tipo) => eventos.filter(e => e.tipo === tipo).length;
+import { azarDe, cuenta, estadoJugando, juegaEnRed, QUIETA, REDES } from './ayudas/red-simulada.js';
 
 /** La misma partida sin red de por medio: es la respuesta correcta. */
 function sinRed(estado, usadas, pasos) {

@@ -78,12 +78,17 @@ describe('mecanismos', () => {
   });
 });
 
+/** Lo que trae un cuarto de prueba si no se dice otra cosa: las frutas y sus vasos en el piso, y ningún mecanismo. */
+const VACIO = {
+  inicio: [{ x: 2, y: 18 }, { x: 30, y: 18 }], vasos: [{ fruta: 0, x: 4, y: 18 }, { fruta: 1, x: 28, y: 18 }],
+  calcos: [], botones: [], palancas: [], persianas: [], ascensores: [], cajas: [],
+};
+
 describe('gelatina, reloj y ventilador', () => {
   // Un cuarto vacío con gelatina en 8 y 9, y el hueco de un ascensor de 20 a 22.
   const cuarto = cosas => ({
     mapa: ['#'.repeat(32), ...Array(17).fill(`#${'.'.repeat(30)}#`), '########GG##########___#########', '#'.repeat(32)],
-    inicio: [{ x: 2, y: 18 }, { x: 30, y: 18 }], vasos: [{ fruta: 0, x: 4, y: 18 }, { fruta: 1, x: 28, y: 18 }],
-    calcos: [], botones: [], palancas: [], persianas: [], ascensores: [], cajas: [], ...cosas,
+    ...VACIO, ...cosas,
   });
   /** Lo más alto que llega Limón, en casillas sobre el piso. */
   const sube = datos => {
@@ -122,21 +127,18 @@ describe('gelatina, reloj y ventilador', () => {
     assert.ok(sube({ nivel, prepara: s => pon(s.frutas[1], 26, 18) }).alto > 8.5);
   });
 
+  /** Una caja al lado de un ascensor que sube mientras alguien pise el botón. */
+  const conCaja = () => cuarto({
+    cajas: [{ x: 14, y: 18 }], botones: [{ x: 26, y: 18, da: 'lima' }],
+    ascensores: [{ x0: 20, x1: 23, abajo: 18, arriba: 12, oye: 'lima' }],
+  });
   test('una caja sube en el ascensor', () => {
-    const nivel = cuarto({
-      cajas: [{ x: 14, y: 18 }], botones: [{ x: 26, y: 18, da: 'lima' }],
-      ascensores: [{ x0: 20, x1: 23, abajo: 18, arriba: 12, oye: 'lima' }],
-    });
-    const e = simula({ nivel, segundos: 5, prepara: s => { pon(s.cajas[0], 21.5, 18); pon(s.frutas[1], 26, 18); } });
+    const e = simula({ nivel: conCaja(), segundos: 5, prepara: s => { pon(s.cajas[0], 21.5, 18); pon(s.frutas[1], 26, 18); } });
     assert.ok(Math.abs(e.cajas[0].y - 12) < .02, `quedó en ${e.cajas[0].y}`);
   });
   test('una caja que cae al hueco del ascensor vuelve a su lugar', () => {
-    const nivel = cuarto({
-      cajas: [{ x: 14, y: 18 }], botones: [{ x: 26, y: 18, da: 'lima' }],
-      ascensores: [{ x0: 20, x1: 23, abajo: 18, arriba: 12, oye: 'lima' }],
-    });
     const e = simula({
-      nivel, segundos: 2,
+      nivel: conCaja(), segundos: 2,
       prepara: s => { pon(s.frutas[1], 26, 18); Object.assign(s.ascensores[0], { y: 12, py: 12, destino: 12 }); pon(s.cajas[0], 21.5, 16); },
     });
     assert.equal(e.cajas[0].x, 14);
@@ -148,8 +150,7 @@ describe('lo que se mueve solo', () => {
   /** Un cuarto vacío, con piso en 18. `filas` cambia las que se digan. */
   const cuarto = ({ filas = {}, ...cosas }) => ({
     mapa: ['#'.repeat(32), ...Array.from({ length: 17 }, (_, y) => filas[y + 1] ?? `#${'.'.repeat(30)}#`), filas[18] ?? '#'.repeat(32), '#'.repeat(32)],
-    inicio: [{ x: 2, y: 18 }, { x: 30, y: 18 }], vasos: [{ fruta: 0, x: 4, y: 18 }, { fruta: 1, x: 28, y: 18 }],
-    calcos: [], botones: [], palancas: [], persianas: [], ascensores: [], cajas: [], ...cosas,
+    ...VACIO, ...cosas,
   });
   const limon = (x, y) => s => pon(s.frutas[0], x, y);
 

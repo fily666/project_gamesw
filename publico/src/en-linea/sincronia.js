@@ -12,8 +12,8 @@ const CADA_FOTO = 120;           // cada cuántos pasos se comprueba que todos v
 const REPETIDO = 10;             // un evento que reaparece así de cerca al recalcular es el mismo
 const TRECHO = 900;              // pasos que puede contar un mensaje; uno armado a mano podría pedir millones y trabar la página
 
-const aBits = m => (m.izq ? 1 : 0) | (m.der ? 2 : 0) | (m.salta ? 4 : 0);
-const aMando = b => ({ izq: !!(b & 1), der: !!(b & 2), salta: !!(b & 4) });
+export const aBits = m => (m.izq ? 1 : 0) | (m.der ? 2 : 0) | (m.salta ? 4 : 0);
+export const aMando = b => ({ izq: !!(b & 1), der: !!(b & 2), salta: !!(b & 4) });
 // Una calcomanía se toma una sola vez, aunque al recalcular resulte que la tomó otra fruta.
 const clave = e => e.tipo === 'calco' ? `calco ${e.x},${e.y}` : `${e.tipo} ${e.fruta ?? ''}`;
 

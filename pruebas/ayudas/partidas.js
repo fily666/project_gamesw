@@ -1,10 +1,9 @@
 // © 2026 FilyRincon. Todos los derechos reservados.
 // Las partidas grabadas del bot: qué presionó en cada paso, en corto. Se repiten para comprobar que cada nivel se puede ganar.
 import { readFileSync } from 'node:fs';
+import { aBits, aMando } from '../../publico/src/en-linea/sincronia.js';
 
 const CARPETA = new URL('../partidas/', import.meta.url);
-const aBits = m => (m.izq ? 1 : 0) | (m.der ? 2 : 0) | (m.salta ? 4 : 0);
-const aMando = b => ({ izq: !!(b & 1), der: !!(b & 2), salta: !!(b & 4) });
 
 /** [{ izq, der, salta }…] → '0x1c 6xa …': las teclas y cuántos pasos, en base 36. */
 export function aprieta(mandos) {

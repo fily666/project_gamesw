@@ -11,9 +11,11 @@
   },
   "scripts": {
     "configura": "node herramientas/configura.js",
+    "arma": "node herramientas/arma.js",
     "prestart": "npm run -s configura",
     "demo": "node herramientas/servidor.js --demo",
     "start": "node herramientas/servidor.js",
+    "publicado": "npm run -s arma && node herramientas/servidor.js --publicado",
     "graba": "node herramientas/graba.js",
     "revisa": "node herramientas/revisa.js",
     "pretest": "npm run -s configura",

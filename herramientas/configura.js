@@ -1,6 +1,6 @@
 // © 2026 FilyRincon. Todos los derechos reservados.
 // Pasa los datos de Supabase del archivo .env a publico/src/en-linea/config.js, porque el navegador
-// no puede leer .env. Corre solo con npm start, npm test y al publicar. En Vercel no hay .env:
+// no puede leer .env. Corre solo con npm start, npm test, npm run arma y al publicar. En Vercel no hay .env:
 // los datos salen de sus variables de entorno.
 import { readFileSync, writeFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
@@ -35,7 +35,7 @@ export function leeDatos() {
 /** La ley pide decir a dónde escribir por los datos personales. */
 export const sinContacto = pagina => pagina.includes('CORREO-DE-CONTACTO');
 
-function configura() {
+export function configura() {
   const publica = process.env.VERCEL || process.argv.includes('--exige');
   if (sinContacto(readFileSync(PRIVACIDAD, 'utf8'))) {
     const aviso = 'Falta tu correo de contacto: cambia CORREO-DE-CONTACTO en publico/legal/privacidad.html.';

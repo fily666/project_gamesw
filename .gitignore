@@ -1,5 +1,7 @@
 node_modules/
 .vercel/
+# Se genera desde publico/ con npm run arma
+dist/
 .env*
 !.env.example
 .DS_Store

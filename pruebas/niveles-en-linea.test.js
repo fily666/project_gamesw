@@ -6,10 +6,7 @@ import { RETRASO } from '../publico/src/en-linea/sincronia.js';
 import { DT } from '../publico/src/fisica/constantes.js';
 import { NIVELES } from '../publico/src/niveles/index.js';
 import { leePartida } from './ayudas/partidas.js';
-import { estadoJugando, juegaEnRed, REDES } from './ayudas/red-simulada.js';
-
-const QUIETA = { izq: false, der: false, salta: false };
-const cuenta = (eventos, tipo) => eventos.filter(e => e.tipo === tipo).length;
+import { cuenta, estadoJugando, juegaEnRed, QUIETA, REDES } from './ayudas/red-simulada.js';
 
 // Se repiten las partidas grabadas del bot, cada fruta desde su lado y cada nivel con una red distinta.
 const redDe = n => Object.entries(REDES)[n % Object.keys(REDES).length];

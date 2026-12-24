@@ -9,6 +9,7 @@ export function nodo(que, datos = {}, ...hijos) {
   for (const [clave, valor] of Object.entries(datos)) {
     if (valor === false || valor == null) continue;
     if (clave === 'al') e.addEventListener('click', valor);
+    else if (clave === 'style') e.style.cssText = valor;            // como atributo lo bloquea la política de seguridad de vercel.json
     else if (clave in e && typeof valor !== 'string') e[clave] = valor;
     else e.setAttribute(clave, valor === true ? '' : valor);
   }

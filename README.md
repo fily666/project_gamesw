@@ -75,7 +75,17 @@ El dedo se puede deslizar de una flecha a la otra sin levantarlo, y tocar entre 
 
 Si se agrega a la pantalla de inicio, abre como una aplicación, sin las barras del navegador.
 
-Las cuentas y el juego en línea necesitan Supabase. Cómo conectarlo y publicar está en [PUBLICAR.md](PUBLICAR.md).
+Las cuentas y el juego en línea necesitan Supabase.
+
+## Publicar
+
+Cada cambio en `main` se publica solo en Vercel, que corre `npm run arma` y muestra la carpeta `dist/`. Para verla antes en tu computador:
+
+```bash
+npm run publicado
+```
+
+La guía completa, la parte legal y la de seguridad están fuera de este repositorio, en la carpeta `documentos/` que queda al lado.
 
 ## Derechos de autor
 
@@ -102,7 +112,7 @@ npm run graba 6 7 p2   # solo los niveles 6 y 7 y la pista 2
 ## Carpetas
 
 ```text
-publico/            lo único que se publica
+publico/            el juego, como se edita
   index.html          la página
   app.webmanifest     nombre, icono y posición al agregarlo a la pantalla de inicio
   sw.js               abre el juego sin internet con la copia que quedó en el dispositivo
@@ -155,9 +165,16 @@ publico/            lo único que se publica
 supabase/
   instalar.sql        tablas, reglas y permisos de las cuentas; se pega en Supabase
 pruebas/
-herramientas/       servidor local (también el de la demo), paso de .env a config.js, revisión de Supabase y librería
+herramientas/       un programa por comando
+  servidor.js         npm start, npm run demo y npm run publicado
+  configura.js        pasa los datos de .env a config.js
+  arma.js             hace dist/ con lo que se publica
+  revisa.js           dice si Supabase está al día
+  graba.js            el bot juega y graba los niveles
+  libreria.js         empaqueta la librería de Supabase
+dist/               lo único que se publica; se genera, no se edita ni se sube a git
 .env                datos de tu proyecto de Supabase; no se sube a git
-vercel.json         cómo se publica
+vercel.json         cómo se publica, y los bloqueos de seguridad del navegador
 LICENSE             de quién es el juego y qué no se puede hacer con él
 ```
 

@@ -4,6 +4,9 @@ import { crearSincronia } from '../../publico/src/en-linea/sincronia.js';
 import { crearMundo } from '../../publico/src/fisica/mundo.js';
 import nivel1 from '../../publico/src/niveles/cuartos/cuarto-1.js';
 
+export const QUIETA = { izq: false, der: false, salta: false };
+export const cuenta = (eventos, tipo) => eventos.filter(e => e.tipo === tipo).length;
+
 export const REDES = {
   'misma casa': { demora: 1, varia: 1 },
   'misma ciudad': { demora: 4, varia: 3 },

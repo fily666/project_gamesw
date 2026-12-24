@@ -1,14 +1,14 @@
 // © 2026 FilyRincon. Todos los derechos reservados.
 // Servidor local mínimo. El navegador no carga módulos de JavaScript desde file://,
 // por eso el juego se abre con `npm start` y no con doble clic.
-// Con --demo no usa Supabase: trae uno de mentira con cuentas, amigos y salas, y todo se borra al cerrarlo.
+// Con --publicado muestra dist/, tal como queda en internet; con --demo no usa Supabase: trae uno de mentira con cuentas, amigos y salas, y todo se borra al cerrarlo.
 import { createServer } from 'node:http';
 import { readFileSync } from 'node:fs';
 import { readFile } from 'node:fs/promises';
 import { extname, resolve, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-const RAIZ = resolve(fileURLToPath(new URL('../publico', import.meta.url)));
+const RAIZ = resolve(fileURLToPath(new URL(process.argv.includes('--publicado') ? '../dist' : '../publico', import.meta.url)));
 const PUERTO = Number(process.env.PUERTO) || 5173, DEMO = process.argv.includes('--demo');
 const TIPOS = {
   '.html': 'text/html; charset=utf-8',

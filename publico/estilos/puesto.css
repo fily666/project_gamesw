@@ -185,6 +185,8 @@ canvas {
   border-radius: 50%;
   border: 3px solid var(--crema);
 }
+.dato .de-limon { background: var(--limon); }
+.dato .de-mora { background: #8d4be6; }
 
 .botones {
   margin-left: auto;
