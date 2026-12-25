@@ -18,11 +18,16 @@ export function aparta({ frutas }, i, yo) {
   return Math.max(0, .6 - Math.abs(f.x - o.x) - Math.abs(f.y - o.y)) * (i % 2 ? T : -T);
 }
 
+/** Dónde van sus pies, en píxeles de dibujo, entre un paso de física y el siguiente. */
+export function pies(estado, i, alfa, yo) {
+  const f = estado.frutas[i];
+  return { x: (f.px + (f.x - f.px) * alfa) * T + aparta(estado, i, yo), y: (f.py + (f.y - f.py) * alfa + f.escalon) * T };
+}
+
 /** `lleva` es { gorro, gafas, cual }: lo que trae puesto del avatar, ya dibujado, y qué piezas son. */
 export function fruta(c, estado, i, alfa, t, lleva = null, yo) {
   if (estado.caida?.fruta === i) return;
-  const f = estado.frutas[i];
-  const x = (f.px + (f.x - f.px) * alfa) * T + aparta(estado, i, yo), y = (f.py + (f.y - f.py) * alfa + f.escalon) * T;
+  const f = estado.frutas[i], { x, y } = pies(estado, i, alfa, yo);
   const v = Math.max(-1, Math.min(1, f.vy / 13));
   const estira = f.suelo ? 1 + Math.sin(t * 3 + i * 2) * .015 : 1 + Math.abs(v) * .1;
 

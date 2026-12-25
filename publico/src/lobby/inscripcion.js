@@ -2,6 +2,7 @@
 // La primera vez: nombre, avatar y clave. Al final entrega el carnet con el ID.
 import { AVATAR, CAPAS } from '../avatar/catalogo.js';
 import { dibujaAvatar, imagenAvatar } from '../avatar/dibujo.js';
+import { yaLosVio } from '../interfaz/aviso-legal.js';
 import { ventana } from '../interfaz/avisos.js';
 import { comparte, conEspacio, copia, firma, icono, legal, nodo, ocupado, soloNumeros } from '../interfaz/nodos.js';
 import { LARGO_NOMBRE, limpiaNombre } from '../perfil.js';
@@ -49,13 +50,13 @@ export function inscripcion({ cuenta, listo, entrar }) {
     return b;
   }));
 
-  const sinCuenta = async () => { await cuenta.cambia({ nombre: limpiaNombre(nombre.entrada.value) || 'Invitado', avatar, invitado: true }); listo(); };
+  const sinCuenta = async () => { await cuenta.cambia({ nombre: limpiaNombre(nombre.entrada.value) || 'Invitado', avatar, invitado: true }); yaLosVio(); listo(); };
   const inscribir = boton => {
     const n = limpiaNombre(nombre.entrada.value), c = clave.entrada.value, mal = !n ? ['nombre', nombre.entrada] : c.length < 6 ? ['clave', clave.entrada] : !acepto.checked ? ['acepta', acepto] : null;
     if (mal) { error.textContent = falla(mal[0]); mal[1].focus(); return; }
     error.textContent = '';
     ocupado(boton, async () => {
-      try { await cuenta.inscribe({ nombre: n, clave: c, avatar }); vistaTotal.replaceChildren(carnet({ yo: cuenta.yo, listo })); }
+      try { await cuenta.inscribe({ nombre: n, clave: c, avatar }); yaLosVio(); vistaTotal.replaceChildren(carnet({ yo: cuenta.yo, listo })); }
       catch (e) { error.textContent = falla(e); }
     });
   };

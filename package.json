@@ -1,6 +1,6 @@
 {
   "name": "salpicon",
-  "version": "0.9.0",
+  "version": "0.10.0",
   "description": "Juego cooperativo de plataformas y puzzles para dos frutas",
   "author": "FilyRincon",
   "license": "UNLICENSED",
@@ -17,6 +17,7 @@
     "start": "node herramientas/servidor.js",
     "publicado": "npm run -s arma && node herramientas/servidor.js --publicado",
     "graba": "node herramientas/graba.js",
+    "rutas": "node herramientas/rutas.js",
     "revisa": "node herramientas/revisa.js",
     "pretest": "npm run -s configura",
     "test": "node --test --test-timeout=30000 --test-force-exit \"pruebas/**/*.test.js\"",

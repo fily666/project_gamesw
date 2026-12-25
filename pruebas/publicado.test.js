@@ -23,8 +23,8 @@ describe('lo que se publica', () => {
   });
   after(() => rmSync(carpeta, { recursive: true, force: true }));
 
-  test('el código va en un solo archivo, sin la carpeta de trabajo ni mapas para reconstruirla', () => {
-    assert.deepEqual(archivos.filter(a => a.startsWith('src/')).sort(), ['src/main.js', 'src/sin-servidor.js']);
+  test('el código va en un solo archivo, sin la carpeta de trabajo ni mapas para reconstruirla. Aparte, solo las rutas de los bots', () => {
+    assert.deepEqual(archivos.filter(a => a.startsWith('src/')).sort(), ['src/main.js', 'src/rutas-datos.js', 'src/sin-servidor.js']);
     assert.deepEqual(archivos.filter(a => !['.html', '.css', '.js', '.png', '.svg', '.woff2', '.txt', '.webmanifest'].includes(extname(a))), []);
     for (const a of archivos.filter(a => /\.(js|css|html)$/.test(a))) assert.doesNotMatch(lee(a), /sourceMappingURL/, a);
   });
@@ -38,12 +38,30 @@ describe('lo que se publica', () => {
     assert.match(lee('vendor/supabase-realtime.js').split('\n', 1)[0], /LICENCIAS\.txt/);
     assert.ok(archivos.includes('vendor/LICENCIAS.txt'));
   });
-  test('cada página encuentra lo que pide, y la librería está donde main.js la busca', () => {
+  test('cada página encuentra lo que pide, y lo que main.js descarga después está donde lo busca', () => {
     for (const pagina of archivos.filter(a => a.endsWith('.html'))) for (const [, enlace] of lee(pagina).matchAll(/(?:href|src)="(?!https?:|mailto:|#)([^"]+)"/g)) {
       assert.ok(existsSync(new URL(enlace.split('#')[0], pathToFileURL(join(carpeta, pagina)))), `${pagina} → ${enlace}`);
     }
-    const [, libreria] = lee('src/main.js').match(/import\("([^"]+)"\)/);
-    assert.ok(existsSync(join(carpeta, 'src', libreria)), libreria);
+    const pide = [...lee('src/main.js').matchAll(/\bimport\("([^"]+)"\)/g)].map(([, ruta]) => ruta);
+    assert.deepEqual([...new Set(pide)].sort(), ['../vendor/supabase-realtime.js', './rutas-datos.js']);
+    for (const ruta of pide) assert.ok(existsSync(join(carpeta, 'src', ruta)), ruta);
+  });
+  test('las rutas de los bots solo se descargan al jugar con uno, y son las mismas que se prueban aquí', async () => {
+    const juego = lee('src/main.js');
+    assert.ok(archivos.filter(a => a.endsWith('.html')).every(a => !lee(a).includes('rutas-datos')), 'ninguna página las pide al abrir');
+    // Si quedaran adentro, abrir el juego costaría casi el doble aunque nadie jugara con un bot.
+    const trozo = readFileSync(new URL('publico/src/bot/rutas-datos.js', RAIZ), 'utf8').match(/(?:\d[0-9a-z]+ ){12}/)?.[0];
+    assert.ok(trozo, 'no se reconocen las teclas grabadas en rutas-datos.js');
+    assert.ok(!juego.includes(trozo) && lee('src/rutas-datos.js').includes(trozo));
+    const publicadas = await import(pathToFileURL(join(carpeta, 'src/rutas-datos.js'))), propias = await import('../publico/src/bot/rutas-datos.js');
+    assert.deepEqual({ ...publicadas }, { ...propias });
+  });
+  test('un archivo que main.js no debe llevar adentro detiene todo, en vez de publicarse por descuido', async () => {
+    // Pedidas como cualquier otro módulo, las rutas se descargarían siempre.
+    const { APARTE } = await import('../herramientas/arma.js'), resolveDir = fileURLToPath(new URL('publico/src/bot', RAIZ));
+    const prueba = contents => build({ stdin: { contents, resolveDir }, bundle: true, format: 'esm', write: false, logLevel: 'silent', plugins: [APARTE] });
+    await assert.rejects(prueba(`import * as r from './rutas-datos.js'; console.log(r);`), /import\(\)/);
+    assert.match((await prueba(`import('./rutas-datos.js');`)).outputFiles[0].text, /import\("\.\/rutas-datos\.js"\)/);
   });
   test('la portada solo se conecta con su proyecto de Supabase', () => {
     assert.ok(lee('index.html').includes('content="connect-src \'self\' https://abcdefgh.supabase.co wss://abcdefgh.supabase.co"'));

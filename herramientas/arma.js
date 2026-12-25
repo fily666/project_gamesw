@@ -1,5 +1,6 @@
 // © 2026 FilyRincon. Todos los derechos reservados.
-// `npm run arma` deja en dist/ lo que se publica: el código de publico/ en un solo archivo, comprimido y sin comentarios.
+// `npm run arma` deja en dist/ lo que se publica: el código de publico/ en un solo archivo, comprimido y sin comentarios. Aparte van solo
+// las rutas de los bots, que se descargan al jugar con uno.
 // Solo pasa lo que se nombra aquí. Un archivo de otro tipo detiene todo, para que nada se publique por descuido.
 import { build, transform } from 'esbuild';
 import { copyFile, mkdir, readdir, readFile, rm, writeFile } from 'node:fs/promises';
@@ -13,10 +14,19 @@ const FIRMA = '/*! © 2026 FilyRincon. Todos los derechos reservados. */';
 const TAL_CUAL = ['.png', '.svg', '.woff2', '.txt', '.webmanifest'];
 const COMUN = { minify: true, charset: 'utf8', target: 'es2022', legalComments: 'inline' };
 
-/** La librería de Supabase queda aparte: solo se descarga al jugar en línea, y conserva la licencia de sus autores. */
-const LIBRERIA_APARTE = {
-  name: 'libreria-aparte',
-  setup(b) { b.onResolve({ filter: /\/vendor\/[\w-]+\.js$/ }, ({ path }) => ({ path: `../vendor/${path.split('/').at(-1)}`, external: true })); },
+/** Lo de src/ que no va dentro de main.js, y dónde queda en dist/. Si alguno falta, no se publica nada. */
+const SUELTOS = { 'src/sin-servidor.js': 'src/sin-servidor.js', 'src/bot/rutas-datos.js': 'src/rutas-datos.js' };
+/**
+ * Lo que main.js descarga solo cuando hace falta. La librería de Supabase, al jugar en línea, y conserva la licencia de sus autores.
+ * Las rutas de los bots, al jugar con uno: pesan casi tanto como el juego.
+ */
+export const APARTE = {
+  name: 'aparte',
+  setup(b) {
+    b.onResolve({ filter: /\/vendor\/[\w-]+\.js$/ }, ({ path }) => ({ path: `../vendor/${path.split('/').at(-1)}`, external: true }));
+    b.onResolve({ filter: /\/rutas-datos\.js$/ }, ({ kind }) => kind === 'dynamic-import' ? { path: './rutas-datos.js', external: true }
+      : { errors: [{ text: 'rutas-datos.js solo se pide con import(): si no, se descargaría siempre, aunque nadie juegue con un bot.' }] });
+  },
 };
 
 /** Sin comentarios ni sangría. La portada solo se puede conectar con tu proyecto de Supabase, no con cualquiera. */
@@ -30,13 +40,13 @@ export async function arma(destino = DESTINO, { url } = leeDatos()) {
   await rm(destino, { recursive: true, force: true });
   await build({
     ...COMUN, entryPoints: [join(ORIGEN, 'src/main.js')], outfile: join(destino, 'src/main.js'),
-    bundle: true, format: 'esm', plugins: [LIBRERIA_APARTE], banner: { js: FIRMA }, logLevel: 'warning',
+    bundle: true, format: 'esm', plugins: [APARTE], banner: { js: FIRMA }, logLevel: 'warning',
   });
   const archivos = (await readdir(ORIGEN, { recursive: true, withFileTypes: true })).filter(a => a.isFile() && !a.name.startsWith('.'))
     .map(a => join(a.parentPath, a.name).slice(ORIGEN.length + 1).split(sep).join('/'))
-    .filter(a => !a.startsWith('src/') || a === 'src/sin-servidor.js');               // el resto de src/ ya va dentro de main.js
+    .filter(a => !a.startsWith('src/')).concat(Object.keys(SUELTOS));                // el resto de src/ ya va dentro de main.js
   for (const a of archivos) {
-    const desde = join(ORIGEN, a), hasta = join(destino, a), tipo = extname(a);
+    const desde = join(ORIGEN, a), hasta = join(destino, SUELTOS[a] ?? a), tipo = extname(a);
     await mkdir(dirname(hasta), { recursive: true });
     if (TAL_CUAL.includes(tipo) || a.startsWith('vendor/')) await copyFile(desde, hasta);
     else if (tipo === '.html') await writeFile(hasta, limpiaPagina(await readFile(desde, 'utf8'), url));

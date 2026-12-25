@@ -4,10 +4,11 @@ import { DT } from '../fisica/constantes.js';
 import { crearMundo, tramoDe } from '../fisica/mundo.js';
 import { loQueLleva } from '../avatar/puesto.js';
 import { ASPECTO, crearCamara } from './camara.js';
+import { burbuja } from './burbuja.js';
 import { charcos } from './charcos.js';
 import { crearChispas } from './chispas.js';
 import { pintaFondo } from './fondo.js';
-import { aparta, fruta } from './frutas.js';
+import { aparta, fruta, pies } from './frutas.js';
 import { gelatinas, siguenTemblando } from './gelatina.js';
 import { mecanismos } from './mecanismos.js';
 import { COLOR_DE, dibujaPitillo, flecha, marea, moscas, moviles } from './moviles.js';
@@ -22,12 +23,13 @@ export function crearEscena(lienzo) {
   const calma = matchMedia('(prefers-reduced-motion: reduce)');
   let terreno = null, pintado = null, reloj = 0, giros = [], rebotes = [], sacude = 0, tramoVisto = null;
   let lleva = [], dichos = [];                   // lo puesto en cada fruta y lo que acaba de decir
+  let infladas = [];                             // la burbuja de cada fruta en el cuadro anterior: { n, baja }
 
   /**
    * `alfa` (0 a 1) es cuánto se avanzó hacia el siguiente paso de física. `yo` es la fruta que sigue la cámara, o null para
-   * verlas a todas. `pistas` son los letreros del comienzo.
+   * verlas a todas. `pistas` son los letreros del comienzo. `burbujas` dice, de 0 a 1, cuánto se ve la de cada fruta.
    */
-  function dibuja(mundo, alfa, dt, { pistas = null, yo = null } = {}) {
+  function dibuja(mundo, alfa, dt, { pistas = null, yo = null, burbujas = [] } = {}) {
     const { nivel, estado } = mundo;
     if (nivel !== pintado) pinta(nivel);
     if (!calma.matches) reloj += dt;
@@ -49,14 +51,22 @@ export function crearEscena(lienzo) {
     if (estado.viaje > 0) tramo(crearMundo(nivel, { tramo: estado.tramo + 1 }).estado, 1, estado.calcos);
     tramo(estado, alfa, estado.calcos, giros);
     nivel.tramos?.forEach((_, n) => { if (n + 1 < nivel.tramos.length && Math.abs(n - estado.tramo) < 2) dibujaPitillo(c, nivel, n, camara.ve, estado.viaje > 0 && n === estado.tramo); });
-    for (let i = estado.frutas.length - 1; i >= 0; i--) if (i !== yo) fruta(c, estado, i, alfa, reloj, lleva[i], yo);
+    for (let i = estado.frutas.length - 1; i >= 0; i--) if (i !== yo && !(burbujas[i] > 0)) fruta(c, estado, i, alfa, reloj, lleva[i], yo);
     if (yo !== null) fruta(c, estado, yo, alfa, reloj, lleva[yo], yo);    // la propia, encima de las demás
     const tt = estado.tt - (1 - alfa) * DT;
     moscas(c, aqui, tt, camara.ve);
     charcos(c, nivel, reloj, camara.ve);
     marea(c, aqui, tt, reloj, camara);
+    // La que va en burbuja pasa por delante de todo: charcos, moscas y espuma.
+    infladas = burbujas.map((n, i) => { const antes = infladas[i] ?? { n: 0, baja: false }; return { n, baja: n < antes.n || (n === antes.n && antes.baja) }; });
+    infladas.forEach(({ n, baja }, i) => {
+      if (!(n > 0) || i === yo || !estado.frutas[i] || estado.caida?.fruta === i) return;
+      const { x, y } = pies(estado, i, alfa, yo);
+      fruta(c, estado, i, alfa, reloj, lleva[i], yo);
+      burbuja(c, x, y, n, reloj, { revienta: baja, quieta: calma.matches });
+    });
     chispas.dibuja(c, dt);
-    if (pistas) letreros(c, estado, pistas, yo);
+    if (pistas) letreros(c, estado, pistas, yo, camara);
     dichos = dichos.filter(d => d && performance.now() < d.hasta);
     for (const d of dichos) bocadillo(c, estado, d, camara);
     quienNoSeVe(estado);
@@ -139,16 +149,20 @@ function bocadillo(c, estado, { fruta: i, texto }, camara) {
 }
 
 /** Letreros sobre cada fruta al empezar, hasta que se mueva: sus tres teclas, o quién la mueve si se juega en línea. */
-function letreros(c, estado, pistas, yo) {
+function letreros(c, estado, pistas, yo, camara) {
   if (estado.fase !== 'juega' || estado.t > 6 || estado.viaje > 0) return;
   c.globalAlpha = Math.min(1, 6 - estado.t);
   c.font = '800 13px Figtree,sans-serif'; c.textAlign = 'center'; c.textBaseline = 'middle';
+  const nombres = [];
   estado.frutas.forEach((f, i) => {
     if (!pistas[i] || f.zancada > .8) return;
     const solo = pistas[i].length === 1, ancho = solo ? c.measureText(pistas[i][0]).width + 14 : 19;
     pistas[i].forEach((letra, k) => {
       // Las frutas que salen del mismo punto llevan su letrero más arriba, para que se lean todos.
-      const x = f.x * T + aparta(estado, i, yo) + (solo ? 0 : (k - 1) * 21), y = f.y * T - (k === 1 ? 82 : 64) - Math.floor(i / 2) * (solo ? 24 : 42);
+      let x = f.x * T + aparta(estado, i, yo) + (solo ? 0 : (k - 1) * 21);
+      let y = f.y * T - (k === 1 ? 82 : 64) - Math.floor(i / 2) * (solo ? 24 : 42);
+      // Y un nombre largo no se sale por el borde, y sube si taparía el de al lado.
+      if (solo) { if (camara.ve(f.x, f.y, 0)) x = Math.max(camara.x0 * T + ancho / 2 + 4, Math.min((camara.x0 + camara.ancho) * T - ancho / 2 - 4, x)); while (nombres.some(n => Math.abs(n.x - x) < (n.ancho + ancho) / 2 && Math.abs(n.y - y) < 21)) y -= 24; nombres.push({ x, y, ancho }); }
       bloque(c, x - ancho / 2, y - 8, ancho, 19, 5, VINO);
       bloque(c, x - ancho / 2, y - 10, ancho, 19, 5, '#fff');
       c.fillStyle = '#3b0c2b'; c.fillText(letra, x, y);

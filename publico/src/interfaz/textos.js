@@ -1,4 +1,6 @@
 // © 2026 FilyRincon. Todos los derechos reservados.
+import { AVISA } from '../en-linea/espera.js';
+
 export const NOMBRES = ['Limón', 'Mora', 'Naranja', 'Fresa'];
 
 export const minutos = s => Math.floor(s / 60) + ':' + String(Math.floor(s % 60)).padStart(2, '0');
@@ -19,11 +21,11 @@ export const A_MEDIAS = (nombre, tramo, total) => ({ titulo: nombre, texto: `La 
 
 /* Los modos de juego: [nombre, detalle]. */
 export const AL_AZAR = {
-  titulo: 'Juego al azar', texto: 'Te juntamos con gente que también está buscando partida. ¿Con cuántas personas?',
+  titulo: 'Juego al azar', texto: 'Te buscamos con quién jugar. ¿De a cuántos?',
   modos: {
-    pareja: ['Con 1 persona', 'Cada quien mueve una fruta.'],
-    trio: ['Con 2 personas', 'Entra Naranja a ayudar.'],
-    grupo: ['Con 3 personas', 'Las cuatro frutas juntas.'],
+    pareja: ['De a dos', 'Cada quien mueve una fruta.'],
+    trio: ['De a tres', 'Entra Naranja a ayudar.'],
+    grupo: ['De a cuatro', 'Las cuatro frutas juntas.'],
     carrera: ['Carrera 2 contra 2', 'Dos parejas en la misma pista. Gana la más rápida.'],
   },
 };
@@ -64,12 +66,16 @@ export const PAREJAS = ['Una pareja', 'La otra pareja'];
 
 /* Con gente desconocida */
 export const BUSCANDO = { titulo: 'Buscando con quién jugar' };
-/** `esperan` cuenta a quien busca aquí. */
-export const cuantasBuscan = (esperan, cupo, segundos) => esperan > 1 ? `Ya hay ${esperan} de ${cupo}. ${cupo - esperan === 1 ? 'Falta una persona.' : `Faltan ${cupo - esperan}.`}`
-  : segundos < 20 ? 'Esto puede tardar un poco.' : 'Todavía no hay nadie más buscando. Puedes esperar aquí: suena cuando llegue alguien.';
-export const ENCONTRAMOS = { titulo: '¡Encontramos con quién!', texto: 'La partida empieza sola.' };
+/** `esperan` cuenta a quien busca aquí, o es 0 si no se sabe o si la gente está en otro modo. No dice que falten personas: puede no llegar ninguna. */
+export const cuantasBuscan = (esperan, cupo, segundos) => esperan > 1 ? `Ya hay ${esperan} de ${cupo}. ${cupo - esperan === 1 ? 'Falta' : 'Faltan'} ${cupo - esperan}.`
+  : segundos < AVISA ? 'Esto puede tardar un poco.' : `${esperan ? 'Todavía no hay nadie más buscando. ' : ''}Espera un momento: la partida empieza sola.`;
+/** Es el mismo con personas y con bots, así que no puede decir que son personas. */
+export const ENCONTRAMOS = { titulo: '¡A jugar!', texto: 'La partida empieza sola.' };
 export const NO_LLEGO = 'Alguien no alcanzó a entrar. Buscamos otra vez.';
 export const SIN_GENTE = { titulo: 'Quedaste sin compañía', texto: 'Las demás personas salieron de la sala.' };
+
+export const SIN_RUTAS = { titulo: 'No se pudo empezar la partida', texto: 'Revisa tu internet y vuelve a intentar.' };
+
 export const PAREJA_CAIDA = quien => ({ titulo: `Se perdió el contacto con ${quien}`, texto: 'Si no vuelve en unos segundos, termina la carrera.' });
 
 /* Se publicó una versión y alguien tenía el juego abierto desde antes. */
@@ -88,8 +94,6 @@ export const ERRORES = {
   llena: 'Esa sala ya está llena. Si la abriste en otra ventana, ciérrala y vuelve a entrar.',
   'sin-red': 'No se pudo conectar. Revisa tu internet y vuelve a intentar.',
   'sin-configurar': 'Falta conectar Supabase: llena el archivo .env y reinicia el juego.',
-  'sin-cuentas': 'El juego al azar todavía no está encendido. Mientras tanto, juega con un código.',
-  espera: 'Fueron muchos intentos seguidos. Espera un minuto.',
 };
 
 const LIQUIDO = { J: 'el jabón', L: 'el jugo de limón', M: 'el jugo de mora' };

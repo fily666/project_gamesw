@@ -6,7 +6,7 @@ Tiene treinta niveles de unos **5 a 9 minutos**, cada uno un viaje: el mapa se v
 
 | Forma de jugar | Cómo es |
 |---|---|
-| **Juego al azar** | Junta con 1, 2 o 3 personas que también estén buscando, sin conocerse ni pasarse códigos. También hay carrera al azar |
+| **Juego al azar** | Junta con 1, 2 o 3 personas que también estén buscando, sin conocerse ni pasarse códigos. También hay carrera al azar. Si a los 40 segundos, más o menos, no aparece nadie, el juego completa la partida con bots |
 | **Con amigos** | De 2 a 4, cada quien en su dispositivo, con un código de 4 letras o una invitación |
 | **Carrera** | Pareja contra pareja en la misma pista, cada una por su lado. Gana la que llegue primero, y cada cinco calcomanías le lanzan espuma a la pantalla de la otra. Hay ocho pistas |
 | **En este dispositivo** | Las dos frutas en un celular, o de 2 a 4 en un teclado. Si se deja a medias, se puede seguir desde esa parte |
@@ -56,6 +56,16 @@ Al abrir el juego por primera vez se pide un nombre, una fruta y una clave, y se
 Los niveles tienen récords nuevos: los de los niveles cortos que hubo hasta la versión 0.8 se guardan aparte y no se mezclan.
 
 Sin internet se puede jugar en un dispositivo; lo ganado se manda solo cuando vuelve la conexión. Después de la primera visita, el juego publicado también abre sin internet.
+
+### Los bots
+
+Cuando no hay nadie buscando, el juego al azar no deja esperando: a los 40 segundos, más o menos, asigna bots y la partida empieza sola. Si ya hay alguien esperando y solo falta que se complete el grupo, espera unos 60. Lo mismo pasa si la búsqueda falla. Sirve para los cuatro modos. En la carrera, tu pareja es un bot que juega de verdad y el avance de la pareja rival es simulado.
+
+- Nadie escoge jugar con un bot, y en la partida no se señala quién lo es. Tampoco se afirma que sea una persona. La Ayuda, los Términos y la Política de privacidad dicen, en general, que el juego puede completar una partida con bots. Ese aviso no se quita: el porqué está en `documentos/bots.md`.
+- Dan las monedas normales, sin las 15 extra por jugar con alguien. Tampoco cuentan para la misión «Gana con alguien en otro dispositivo».
+- Si uno se traba, una burbuja lo lleva a donde debe estar. No hay que repetir nada por su culpa.
+- La pausa detiene todo, como en un solo dispositivo.
+- Todo pasa en el dispositivo de quien juega. No gasta cupo de Supabase.
 
 ### Amigos y charla
 
@@ -107,7 +117,10 @@ Si cambias la física, un cuarto o una pieza **a propósito**, el bot tiene que 
 ```bash
 npm run graba          # todo; tarda bastante
 npm run graba 6 7 p2   # solo los niveles 6 y 7 y la pista 2
+npm run rutas          # siempre después: le pasa lo grabado a los bots que juegan con la gente
 ```
+
+Son dos bots distintos. El que graba está en `pruebas/ayudas/`, mueve todas las frutas y nunca sale a internet. El que juega con la gente está en `publico/src/bot/` y solo mueve la suya. `node herramientas/mide-bot.js` lo pone a jugar con personas simuladas y dice cómo le fue.
 
 ## Carpetas
 
@@ -147,11 +160,23 @@ publico/            el juego, como se edita
       local.js          en un dispositivo
       en-linea.js       de dos a cuatro, cada quien en el suyo
       carrera.js        pareja contra pareja
+      con-bot.js        una persona y uno o más bots, sin conexión con nadie
+      carrera-con-bot.js  carrera con un bot de pareja y un rival simulado
+    bot/              quien juega cuando no hay con quién
+      cerebro.js        qué tecla presiona en cada paso
+      ensayo.js         prueba un movimiento con la física antes de hacerlo
+      burbuja.js        lo lleva a donde debe estar si se traba
+      rutas.js          descarga las rutas cuando hacen falta
+      rutas-datos.js    las rutas de todos los niveles; lo escribe npm run rutas
+      rival.js          el avance simulado de la pareja rival
+      personajes.js     los apodos, y un avatar al azar para cada uno
     en-linea/         jugar en varios dispositivos
       config.js         datos de Supabase; se genera desde .env
       cliente.js        la conexión con Supabase, una para todo
       menu.js           los pasos en pantalla: crear, invitar, buscar al azar, entrar, esperar, volver
       modos.js          cuántas personas caben en cada modo
+      espera.js         a los cuántos segundos entran los bots
+      sala-con-bots.js  una sala sin conexión con nadie, que por fuera es igual a la otra
       codigo.js         las letras del código de una sala
       sala.js           junta a las personas de una sala
       directo.js        conexión directa entre dos navegadores
@@ -170,7 +195,9 @@ herramientas/       un programa por comando
   configura.js        pasa los datos de .env a config.js
   arma.js             hace dist/ con lo que se publica
   revisa.js           dice si Supabase está al día
-  graba.js            el bot juega y graba los niveles
+  graba.js            el bot de las pruebas juega y graba los niveles
+  rutas.js            pasa lo grabado a los bots que juegan con la gente
+  mide-bot.js         mide qué tan bien juegan esos bots
   libreria.js         empaqueta la librería de Supabase
 dist/               lo único que se publica; se genera, no se edita ni se sube a git
 .env                datos de tu proyecto de Supabase; no se sube a git
@@ -188,6 +215,10 @@ LICENSE             de quién es el juego y qué no se puede hacer con él
 | Mover una plataforma o un botón de un cuarto | `publico/src/niveles/cuartos/cuarto-1.js` … `cuarto-30.js` ** |
 | Dar más o menos tiempo | el `1.7` de `herramientas/graba.js`: es cuánto más que el bot se le da a la gente ** |
 | Cambiar cuánta gente cabe en un modo | `publico/src/en-linea/modos.js` y `lm_empareja`, en `supabase/instalar.sql` * |
+| Cambiar a los cuántos segundos entran los bots | `ENTRA` (40), `CON_GENTE` (60, si ya hay alguien más esperando) y `MARGEN` (4, lo que puede variar), en `publico/src/en-linea/espera.js` |
+| Cambiar los nombres o los avatares de los bots | `publico/src/bot/personajes.js` |
+| Cambiar las frases de la partida, que son las mismas para las personas y los bots | `FRASES`, en `publico/src/interfaz/textos.js`. Solo se agregan al final: entre dispositivos viaja el número |
+| Que la pareja rival simulada sea más rápida o más lenta | `HOLGURA`, `HOLGURA_MARCA` y `ajusta()`, en `publico/src/partida/carrera-con-bot.js` |
 | Cambiar cuánto dura la espuma o la cuenta regresiva de la carrera | `publico/src/partida/carrera.js` y `salpicaEspuma()`, en `publico/src/main.js` |
 | Cambiar los botones del celular | `publico/estilos/celular.css` |
 | Cambiar la cara de Limón o de Mora en la partida | `publico/src/dibujo/frutas.js` |
@@ -197,6 +228,7 @@ LICENSE             de quién es el juego y qué no se puede hacer con él
 | Cambiar cuántas monedas da una partida | `lm_partida`, en `supabase/instalar.sql` * |
 | Cambiar un precio | `publico/src/avatar/catalogo.js` y la lista de precios de `supabase/instalar.sql` * |
 | Cambiar un mensaje | `publico/src/interfaz/textos.js` en la partida, `publico/src/lobby/textos.js` en el inicio |
+| Avisar que cambiaron los Términos o la Privacidad | `CAMBIO` y el texto, en `publico/src/interfaz/aviso-legal.js`. Le sale una vez a quien ya jugaba |
 | Cambiar las instrucciones | `publico/index.html`, dentro de `<dialog id="ayuda">` |
 | Cambiar un sonido | `publico/src/sonido.js` |
 | Cambiar los términos, la privacidad o el correo de contacto | `publico/legal/`, y la fecha de arriba de la página |
@@ -205,7 +237,7 @@ LICENSE             de quién es el juego y qué no se puede hacer con él
 
 Si cambias los niveles, la física o los mensajes entre dispositivos, súbele uno a `VERSION`, en `publico/src/en-linea/sala.js`. Así, a quien tenga el juego abierto desde antes le avisa que debe recargar la página.
 
-\*\* Después corre `npm run graba` con los niveles que cambiaste y luego `npm test`.
+\*\* Después corre `npm run graba` con los niveles que cambiaste, luego `npm run rutas` y por último `npm test`. Si se te olvida `npm run rutas`, una prueba avisa.
 
 **El nombre viejo:** el juego se llamó Limón y Mora hasta la versión 0.9.0. Por dentro siguen el esquema `limonymora` de la base de datos y las claves `limon-y-mora:…` del navegador. No los cambies: ahí están las cuentas y el avance de la gente.
 
@@ -225,12 +257,24 @@ En el juego al azar cada navegador pregunta cada 2 segundos por la función `lm_
 
 Por eso todo lo que hay en `fisica/` debe dar **exactamente** lo mismo en cualquier navegador: nada de `Math.random`, la hora, ni `Math.sin`, `Math.exp` o parecidas. Solo sumas, restas, multiplicaciones, divisiones y comparaciones.
 
+## Cómo funcionan los bots
+
+El bot corre en el navegador de quien juega. No hay servidor ni inteligencia artificial: sigue una ruta que ya se sabe que gana, sacada de las partidas grabadas en `pruebas/partidas/`.
+
+- **Prueba antes de moverse.** Copia la partida, corre la física de verdad con las teclas que piensa presionar y solo se mueve si sale bien.
+- **Mira a la persona.** Le sostiene los botones, la espera si se quedó atrás y, si ella suelta algo, vuelve a pensar.
+- **Si nada sirve,** pide la burbuja.
+
+Las rutas pesan casi tanto como el juego. Por eso van en un archivo aparte, que solo se descarga al jugar con bots. Sin internet, si no alcanzaron a descargarse, sale un cartel para reintentar o salir, y lo demás del juego sigue igual.
+
+El detalle está fuera de este repositorio, en `documentos/bots.md`.
+
 ## Agregar un nivel
 
 1. Copia `publico/src/niveles/cuartos/cuarto-1.js` como `cuarto-31.js`, cámbiale el `id` y dibuja el mapa. La leyenda está arriba del archivo. Ese será el cuarto con acertijo del nivel.
 2. Conecta los mecanismos por color: un botón **da** `'turquesa'` y una persiana, un ascensor o un ventilador **oye** `'turquesa'`. Hay cuatro colores: turquesa, tomate, lima y azul.
 3. Agrégalo a la lista de `publico/src/niveles/index.js` y dile en `viajes.js` qué piezas lleva (`LLEVA`). Las partes de antes y de después se arman solas. Caben hasta cien niveles.
 4. Escribe en `pruebas/ayudas/guiones.js` cómo se gana el cuarto: a dónde va cada fruta y en qué orden. El bot busca solo qué teclas presionar para llegar.
-5. Corre `npm run graba 31` y luego `npm test`: avisan si el mapa quedó mal cerrado, si algo no tiene piso, si un botón no abre nada o si no se puede ganar.
+5. Corre `npm run graba 31`, luego `npm run rutas` y por último `npm test`: avisan si el mapa quedó mal cerrado, si algo no tiene piso, si un botón no abre nada o si no se puede ganar.
 
 Para que nadie quede atrapado, piensa qué pasa si una fruta avanza sin la otra. En el cuarto 3, por ejemplo, hay un botón arriba para que Limón le abra a Mora si subió solo. Con las cajas, un escalón de una casilla evita que las empujen hasta donde ya no sirven, como en el cuarto 11. Y ojo con las que caen: si las dos frutas empujan a la vez, la caja llega hasta 4 casillas más allá del borde. Si de todos modos una caja queda mal puesta, siempre está **Reiniciar esta parte**.

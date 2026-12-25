@@ -37,6 +37,17 @@ test('los enlaces de las páginas legales existen', () => {
   }
 });
 
+test('el aviso de un cambio importante no se adelanta a las páginas, y lleva a donde se explica', () => {
+  const MESES = ['enero', 'febrero', 'marzo', 'abril', 'mayo', 'junio', 'julio', 'agosto', 'septiembre', 'octubre', 'noviembre', 'diciembre'];
+  const codigo = lee('publico/src/interfaz/aviso-legal.js'), [, cambio] = codigo.match(/CAMBIO = '(\d{4}-\d\d-\d\d)'/);
+  for (const pagina of ['terminos', 'privacidad']) {
+    const texto = lee(`publico/legal/${pagina}.html`), [, dia, mes, año] = texto.match(/Vigentes? desde el (\d+) de (\w+) de (\d{4})/);
+    assert.ok(cambio <= `${año}-${String(MESES.indexOf(mes) + 1).padStart(2, '0')}-${dia.padStart(2, '0')}`, `${pagina} es de antes del aviso`);
+    const [, parte] = codigo.match(new RegExp(`${pagina}\\.html#(\\w+)`));
+    assert.ok(texto.includes(`id="${parte}"`), `${pagina}#${parte}`);
+  }
+});
+
 test('no se publica sin decir a dónde escribir', () => {
   assert.equal(sinContacto('escribe a CORREO-DE-CONTACTO'), true);
   assert.equal(sinContacto('escribe a alguien@ejemplo.com'), false);

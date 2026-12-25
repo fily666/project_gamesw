@@ -9,6 +9,7 @@ import { sueltaTodo } from './entrada/mandos.js';
 import { escuchaTactil, esTactil, soloDedos } from './entrada/tactil.js';
 import { escuchaTeclado, TECLAS } from './entrada/teclado.js';
 import { metaCalcos, resultado, tramoDe } from './fisica/mundo.js';
+import { avisaCambioLegal } from './interfaz/aviso-legal.js';
 import { escuchaVentana } from './interfaz/avisos.js';
 import { abreAyuda, ayudaAbierta, escuchaAyuda } from './interfaz/ayuda.js';
 import { cartel } from './interfaz/cartel.js';
@@ -124,19 +125,19 @@ function muestraFinal() {
   const { nivel, estado } = partida.mundo, siguiente = siguienteDe(nivel), r = resultado(partida.mundo), juntas = estado.calcos.filter(Boolean).length;
   anotaTiempo();
   if (!partida.enLinea) guarda(A_MEDIAS(nivel.id), null);
-  const { premio, ...record } = cuenta.termina({ nivel: nivel.id, gana: true, vasos: r.vasos, segundos: Math.round(estado.t * 100) / 100, calcos: juntas, juntos: partida.enLinea });
+  const { premio, ...record } = cuenta.termina({ nivel: nivel.id, gana: true, vasos: r.vasos, segundos: Math.round(estado.t * 100) / 100, calcos: juntas, juntos: partida.enLinea && !partida.conBot });
   const datos = { juntas, total: nivel.calcos.length, piden: metaCalcos(nivel), meta: nivel.metaSegundos, caidas: estado.caidas };
   const texto = { ...textos.textoGana(r, datos, record, !!siguiente), extra: [premiado(premio), ...agregar()] };
-  if (!siguiente) return conSeguir(texto, seguir('Jugar otra vez'));
-  conSeguir(texto, { texto: 'Siguiente nivel', al: conGente(() => partida.enLinea ? partida.elige(siguiente) : empieza(siguiente)) }, { ...seguir('Repetir'), suave: true });
+  if (!siguiente) return conSeguir(texto, seguir('Jugar otra vez'), ...menu.otraPartida);
+  conSeguir(texto, { texto: 'Siguiente nivel', al: conGente(() => partida.enLinea ? partida.elige(siguiente) : empieza(siguiente)) }, { ...seguir('Repetir'), suave: true }, ...menu.otraPartida);
 }
 function muestraCarrera(r) {
   const { nivel } = partida.mundo;
   anotaTiempo();
   sonido.suena({ tipo: r.gana ? 'gana' : 'pierde' });
   // Si la otra pareja se retiró no hay tiempo que anotar. Va el máximo: así cualquier tiempo de verdad lo reemplaza.
-  const { premio } = cuenta.termina({ nivel: nivel.id, gana: r.gana, vasos: 1, segundos: Math.round((r.nuestra.segundos ?? SIN_TIEMPO) * 100) / 100, calcos: r.nuestra.juntas, juntos: true });
-  conSeguir({ ...textos.textoCarrera(r), extra: [premiado(premio), ...agregar()] }, seguir('Revancha'));
+  const { premio } = cuenta.termina({ nivel: nivel.id, gana: r.gana, vasos: 1, segundos: Math.round((r.nuestra.segundos ?? SIN_TIEMPO) * 100) / 100, calcos: r.nuestra.juntas, juntos: !partida.conBot });
+  conSeguir({ ...textos.textoCarrera(r), extra: [premiado(premio), ...agregar()] }, seguir('Revancha'), ...menu.otraPartida);
 }
 
 /** Lo que se ganó. Las monedas las confirma la cuenta, así que llegan un momento después. */
@@ -152,7 +153,7 @@ function premiado(promesa) {
 }
 /** Con quienes todavía no son amigos: un botón para seguir en contacto y, si los juntó el azar, otro para no volver a verlos. */
 function agregar() {
-  if (!partida.enLinea || !cuenta.activa) return [];
+  if (!partida.enLinea || partida.conBot || !cuenta.activa) return [];
   const { amigos } = lobby, nuevas = menu.otras.filter(o => o.id && o.id !== cuenta.yo.id && !amigos.de(o.id));
   if (!nuevas.length) return [];
   const fila = o => {
@@ -191,10 +192,11 @@ function alCambiar(que, dato) {
   sueltaTodo();
   anotaTiempo();
   if (que === 'resultado') return muestraCarrera(dato);
+  if (que === 'sin-rutas') return muestra({ ...textos.SIN_RUTAS, botones: [{ texto: 'Reintentar', al() { muestra({ ...textos.CONECTANDO, botones: [salir] }); partida.seguir(); } }, salir] });
   if (que === 'pausa' || que === 'pausa-ajena') {
-    return conSeguir(partida.carrera ? textos.PAUSA_EN_CARRERA : que === 'pausa' ? textos.PAUSA : textos.pausaAjena(menu.nombreDe(dato)), seguir('Seguir'),
+    return conSeguir(partida.carrera && !partida.conBot ? textos.PAUSA_EN_CARRERA : que === 'pausa' ? textos.PAUSA : textos.pausaAjena(menu.nombreDe(dato)), seguir('Seguir'),
       { texto: 'Reiniciar esta parte', al: reiniciar, suave: true },
-      ...partida.carrera ? [] : [{ texto: 'Empezar de nuevo', al: conGente(() => partida.reiniciar()), suave: true }],
+      ...partida.carrera && !partida.conBot ? [] : [{ texto: 'Empezar de nuevo', al: conGente(() => partida.reiniciar()), suave: true }],
       // En el celular no está a la vista, para no tocarlo por error al jugar.
       { texto: textoSonido(), al: b => { alternaSonido(); b.textContent = textoSonido(); }, suave: true, celular: true },
       salir);
@@ -286,7 +288,7 @@ function cuadro(ms) {
   if (partida.jugando && !partida.esperando && (jugados += dt) > 15) anotaTiempo();
   partida.avanza(dt).forEach(atiende);
   if (paraFinal > 0 && (paraFinal -= dt) <= 0) muestraFinal();
-  escena.dibuja(partida.vista(), partida.alfa, dt, { pistas: pistas(), yo: partida.yo });
+  escena.dibuja(partida.vista(), partida.alfa, dt, { pistas: pistas(), yo: partida.yo, burbujas: partida.burbujas });
   marcador(partida.mundo, partida.rival);
   const dice = letrero(performance.now());
   if ($('espera').textContent !== dice) { $('espera').textContent = dice; $('espera').hidden = !dice; }
@@ -301,9 +303,9 @@ $('bfrase').addEventListener('click', () => frases($('frases').hidden));
 $('frases').append(...textos.FRASES.map((frase, n) => nodo('button', { al: () => dice(n) }, nodo('kbd.con-teclas', {}, String(n + 1)), frase)));
 // En línea la partida puede arrancar porque el otro tocó Jugar: el audio se activa con cualquier clic o tecla.
 for (const tipo of ['click', 'keydown']) addEventListener(tipo, sonido.despierta);
-// En línea se puede mirar otra ventana sin detener al otro; solo se pausa si esta queda oculta.
-addEventListener('blur', () => { sueltaTodo(); if (partida.jugando && !partida.enLinea) partida.pausa(); });
-document.addEventListener('visibilitychange', () => { if (!document.hidden) return; if (partida.jugando) partida.pausa(); cuenta.suelta(); });
+// En línea se puede mirar otra ventana sin detener al otro; solo se pausa si esta queda oculta. A un bot no le molesta esperar.
+addEventListener('blur', () => { sueltaTodo(); if (partida.conBot || (partida.jugando && !partida.enLinea)) partida.pausa(); });
+document.addEventListener('visibilitychange', () => { if (!document.hidden) return; if (partida.jugando || partida.conBot) partida.pausa(); cuenta.suelta(); });
 addEventListener('pagehide', anotaTiempo);
 // La pantalla completa solo se puede pedir justo después de tocar algo, y la partida puede haber empezado sola.
 addEventListener('click', () => { if (enJuego()) ponHorizontal(); });
@@ -326,6 +328,7 @@ let sala = enlace.get('sala') ?? '', amigo = soloNumeros(enlace.get('amigo') ?? 
 /** Con un enlace ?sala=K7QM se pasa derecho a la invitación, y con ?amigo=67774460, a agregar a esa persona. */
 function abre() {
   aInicio();
+  avisaCambioLegal();
   const codigo = sala;
   sala = '';
   if (menu.invita(codigo) || amigo.length !== 8) return;

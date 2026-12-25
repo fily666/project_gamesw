@@ -35,9 +35,9 @@ export function inicio({ cuenta, amigos, ve, juega, inscribe }) {
     misiones.toggleAttribute('data-listo', listas > 0);
   }
   const raiz = nodo('div.inicio', {},
-    nodo('div.escenario', {}, regalo, nodo('h1.rotulo', {}, nodo('span', {}, 'Limón'), nodo('span', {}, 'y Mora')), misiones, gente),
+    nodo('div.escenario', {}, regalo, nodo('h1.rotulo', {}, 'Salpicón'), misiones, gente),
     nodo('div.tablero', {}, invitacion,
-      letrero('primero', dibujoModo('azar'), 'Juego al azar', 'Con 1, 2 o 3 personas que buscan partida, o en carrera.', juega.alAzar),
+      letrero('primero', dibujoModo('azar'), 'Juego al azar', 'De a dos, de a tres o de a cuatro, o en carrera.', juega.alAzar),
       letrero('segundo', dibujoModo('dos'), 'Con amigos', 'De 2 a 4, cada quien en su celular.', juega.conAmigos),
       letrero('tercero', dibujoModo('uno'), 'En este dispositivo', 'Todas las frutas aquí.', juega.aqui),
       nodo('button.letrero.cuarto', { al: juega.codigo }, nodo('span.fichas', { 'aria-hidden': 'true' }, [...'K7QM'].map(l => nodo('i', {}, l))), nodo('b', {}, 'Tengo un código'))));

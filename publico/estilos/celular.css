@@ -267,6 +267,26 @@
     max-width: 780px;
   }
 
+  /* Buscar gente desde una partida: igual que en cartel.css, que no sabe que la página está girada. */
+  .cartel>div:has(.buscando) {
+    max-width: 640px;
+  }
+
+  .buscando {
+    grid-template-columns: 170px minmax(0, 300px);
+    column-gap: 22px;
+    align-items: center;
+  }
+
+  .buscando canvas {
+    grid-row: 1/span 2;
+    width: 100%;
+  }
+
+  .buscando > :not(canvas) {
+    grid-column: 2;
+  }
+
   /* Con gente por agregar se desliza solo esa lista, para que los botones siempre se vean. No se usa sticky porque Safari no lo
      respeta con la página girada. */
   .cartel>div:has(.invita) {
@@ -303,6 +323,21 @@
     grid-template-columns: auto auto;
     align-items: center;
     gap: 6px;
+  }
+
+  /* En los más bajitos, los vasos en una línea: si no, los botones tapan la experiencia que se ganó. */
+  @container (max-height: 340px) {
+    .cartel .vasos svg {
+      width: 26px;
+      height: 33px;
+    }
+
+    .cartel .vasos li {
+      width: auto;
+      grid-template-columns: auto auto;
+      align-items: center;
+      gap: 6px;
+    }
   }
 
   .niveles {

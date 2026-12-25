@@ -272,6 +272,28 @@
   50% { transform: translateY(-7px); }
 }
 
+/* En un celular acostado, el dibujo al lado del texto: así los botones no quedan escondidos abajo. */
+@media (max-height: 500px) and (min-width: 600px) {
+  .cartel>div:has(.buscando) {
+    max-width: 640px;
+  }
+
+  .buscando {
+    grid-template-columns: 170px minmax(0, 300px);
+    column-gap: 22px;
+    align-items: center;
+  }
+
+  .buscando canvas {
+    grid-row: 1/span 2;
+    width: 100%;
+  }
+
+  .buscando > :not(canvas) {
+    grid-column: 2;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .buscando canvas {
     animation: none;
